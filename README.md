@@ -2,6 +2,8 @@
 
 Suite ligera e independiente de **servidores MCP y skills** para automatizar edición de video vertical (`9:16`) con IA sobre **ArtCraft** (**FilmCraft** + **EffectCraft**), sin depender del navegador ni del editor web `reels-studio`.
 
+> Visión, flujos objetivo y roadmap de iteración (`M0..M4`): [docs/SPECS.md](docs/SPECS.md)
+
 ## Arquitectura
 
 | Servidor MCP | Wrapper | Rol |
