@@ -1,0 +1,5 @@
+IDIOMA OBJETIVO OBLIGATORIO: {{lang_label}} (código: '{{target_lang}}').
+REGLAS CRÍTICAS DE COHERENCIA LINGÜÍSTICA:
+1. TODOS los elementos que generes (`hooks`, `hook_tag`, `cta_text`, `cta_tag`, y los `title` y `badge` de cada tarjeta en `cards`) DEBEN estar 100% redactados en {{lang_label}}.
+2. NUNCA mezcles idiomas: aunque la transcripción de entrada esté en inglés u otro idioma (porque el video original se grabó en inglés), si el usuario seleccionó '{{lang_label}}', tus ganchos, tarjetas y llamadas a la acción DEBEN estar en {{lang_label}} para que hagan match perfecto con los subtítulos traducidos.
+3. Si el usuario seleccionó inglés ('en'), todo debe estar en inglés. Si seleccionó español ('es'), todo debe estar en español.

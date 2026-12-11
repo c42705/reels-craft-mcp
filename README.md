@@ -1,0 +1,50 @@
+# Reels Craft MCP (`reels-craft` + ArtCraft)
+
+Suite ligera e independiente de **servidores MCP y skills** para automatizar edición de video vertical (`9:16`) con IA sobre **ArtCraft** (**FilmCraft** + **EffectCraft**), sin depender del navegador ni del editor web `reels-studio`.
+
+## Arquitectura
+
+| Servidor MCP | Wrapper | Rol |
+|---|---|---|
+| **`reels-craft`** | [bin/reels-craft-mcp](bin/reels-craft-mcp) | IA y preprocesamiento: auto-cut de silencios, normalización `-14 LUFS`, transcripción + `.srt` (Gemini), recorte de persona RGBA real (`RVM ONNX`), auto-reframe rostro `9:16`, descarga de B-roll (Pexels/Pixabay/Unsplash) y offload GPU opcional (SAM/Inpainting). |
+| **`filmcraft`** | [bin/filmcraft-mcp](bin/filmcraft-mcp) | Motor NLE de ArtCraft (`filmcraft-cli mcp`): crea y edita líneas de tiempo reales `.fcproj` (headless o `--bridge` conectado a la app viva). |
+| **`effectcraft`** | [bin/effectcraft-mcp](bin/effectcraft-mcp) | Compositor de motion graphics de ArtCraft (`effectcraft-cli mcp --autosave`): arma composiciones editables `.ecproj` con texto detrás del sujeto, keyframes, expresiones y renderizado. |
+
+## Requisitos
+
+1. **ArtCraft instalado** (Flatpak o binarios nativos `filmcraft-cli` y `effectcraft-cli` en `PATH`).
+2. **Python 3.10+** con `ffmpeg` y `ffprobe` en `PATH`.
+3. Dependencias opcionales para IA local (`person_cutout_alpha` y `auto_reframe`):
+   ```bash
+   pip install numpy onnxruntime pillow
+   ```
+4. Modelo `rvm_mobilenetv3_fp32.onnx` en `models/` (o variable `REELS_CRAFT_MODELS_DIR`; si existe `../reels-studio/ai-sidecar/models/rvm_mobilenetv3_fp32.onnx`, se reutiliza automáticamente en modo solo lectura).
+
+## Verificación rápida (`doctor`)
+
+```bash
+./scripts/doctor.sh
+```
+
+Verifica `ffmpeg`, `ffprobe`, Python y realiza un handshake MCP real (`initialize` + `tools/list`) contra `reels-craft`, `filmcraft` y `effectcraft`.
+
+## Configuración de claves IA
+
+Puedes configurar las claves sin guardar secretos en el repositorio usando variables de entorno o `~/.config/reels-craft-mcp/ai_config.json`:
+
+```json
+{
+  "geminiApiKey": "TU_KEY_GEMINI",
+  "pexelsApiKey": "TU_KEY_PEXELS",
+  "gpuProviderType": "",
+  "gpuProviderUrl": "",
+  "gpuProviderKey": ""
+}
+```
+
+## Cómo compartirlo con tus compañeros
+
+- **Opción A (Equipo técnico / con Antigravity, Claude Code o Cursor):**
+  Cada compañero instala ArtCraft, clona este repo (o lo instala con `pipx install .`), registra `.mcp.json` y ejecuta `./scripts/doctor.sh`. El procesamiento pesado (`ffmpeg` / `RVM ONNX`) ocurre 100% local en su PC.
+- **Opción B (Equipo no técnico — Backend hosteado):**
+  Corres este repo + `filmcraft-cli` / `effectcraft-cli --headless` en un servidor con tus claves centralizadas y entregas a tus compañeros la carpeta con el `.fcproj` / `.ecproj` + assets empaquetados para que solo lo abran en **ArtCraft**.

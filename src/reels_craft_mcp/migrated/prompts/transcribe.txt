@@ -1,0 +1,7 @@
+Transcribe con precisión milimétrica este audio de un Reel (duración total: {{duration}} segundos).
+{{lang_hint}}
+
+Reglas obligatorias para los segmentos:
+1. Divide el habla en segmentos dinámicos ideales para subtítulos de Reels (de 3 a 7 palabras por segmento, aprox. 1.0 a 2.8 segundos por segmento).
+2. Asigna `start_sec` y `end_sec` exactos en segundos (entre 0.0 y {{duration}}) sincronizados con la voz real.
+3. Escribe con ortografía, tildes y puntuación perfectas en {{lang_label}}, reconociendo términos de tecnología, IA, marketing y negocios.

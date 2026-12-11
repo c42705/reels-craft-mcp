@@ -1,0 +1,1 @@
+Detecta el idioma predominante de la transcripción y redacta todo el paquete creativo en ese mismo idioma exacto.

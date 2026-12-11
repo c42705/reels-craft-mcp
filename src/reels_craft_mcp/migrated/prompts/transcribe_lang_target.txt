@@ -1,0 +1,1 @@
+El idioma objetivo obligatorio para todos los subtítulos es {{lang_label}} ('{{target_lang}}'). Si el audio original está en otro idioma (por ejemplo, el orador habla en inglés pero el objetivo es {{lang_label}}), transcribe traduciendo directamente cada segmento al {{lang_label}} para que los subtítulos queden 100% en {{lang_label}}.

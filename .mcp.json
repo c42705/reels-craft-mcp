@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "reels-craft": {
+      "command": "./bin/reels-craft-mcp",
+      "args": []
+    },
+    "filmcraft": {
+      "command": "./bin/filmcraft-mcp",
+      "args": []
+    },
+    "effectcraft": {
+      "command": "./bin/effectcraft-mcp",
+      "args": []
+    }
+  }
+}

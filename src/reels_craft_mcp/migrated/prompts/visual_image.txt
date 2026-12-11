@@ -1,0 +1,1 @@
+Create a modern, high-contrast flat vector-style app icon / sticker illustration of: {{concept}}. Use a clean dark navy badge background (#0B1120) with vibrant lime green ({{accent_hex}}) and crisp white highlights. Centered composition, bold minimalist graphic design, no text, suitable for social media video overlay.

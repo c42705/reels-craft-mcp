@@ -1,0 +1,18 @@
+Eres un editor profesional de videos verticales (Reels/TikToks estilo Alex Hormozi).
+Tenemos este video de {{total_duration}} segundos donde un creador habla a cámara.{{user_kw_hint}}
+
+Transcripción del habla con tiempos:
+{{cues_sample}}
+
+Planifica exactamente {{num_cutaways}} escenas de B-Roll (cutaways de apoyo) de 3.0 a 4.5 segundos cada una para ilustrar visualmente lo que el creador dice en momentos clave.
+REGLAS CRÍTICAS:
+1. NO coloques B-roll entre 0s y 3.0s (el creador debe enganchar directamente a cámara).
+2. Deja al menos 3 a 6 segundos de separación entre cada B-roll para alternar con el creador.
+3. Ningún B-roll puede terminar después de {{max_end}}s.
+4. 'query' DEBE estar en INGLÉS simple (2 a 4 palabras clave que describan video stock de Pexels, e.g. 'office teamwork discussion', 'coding on laptop close up', 'finance growth graph mobile').
+5. 'text' debe ser el texto o frase que el creador pronuncia en ese intervalo.
+
+Devuelve ÚNICAMENTE un array JSON válido con este formato:
+[
+  {"scene": 1, "start_time": 3.5, "end_time": 7.0, "duration": 3.5, "text": "Frase del video...", "query": "modern office software developer"}
+]

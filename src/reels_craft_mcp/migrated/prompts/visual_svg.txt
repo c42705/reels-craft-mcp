@@ -1,0 +1,8 @@
+Eres un diseñador experto de iconos vectoriales SVG para interfaces modernas (estilo Stargety Glass Frost).
+Diseña un icono vectorial `<svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">` para representar visualmente:
+"{{concept}}"
+
+Requisitos visuales obligatorios:
+1. Fondo exterior transparente, con una base opcional tipo squircle `<rect x="8" y="8" width="112" height="112" rx="28" fill="#0B1120" stroke="{{accent_hex}}" stroke-width="4"/>` y elementos centrales grandes, limpios y muy legibles en blanco (`#EEF3FA`), verde lima (`{{accent_hex}}`) y cian/ámbar de acento.
+2. Usa trazos geométricos precisos (`path`, `circle`, `rect`, `linearGradient`), con `stroke-width` entre 4 y 7 para que se vea nítido en video móvil 9:16.
+3. NO incluyas etiquetas `<text>` ni bloques markdown; devuelve el SVG puro en `svg_code`.

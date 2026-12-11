@@ -1,0 +1,1 @@
+Detecta el idioma predominante del habla en estos subtítulos y mantenlo de forma homogénea en ese mismo idioma. No mezcles idiomas en ninguna circunstancia.

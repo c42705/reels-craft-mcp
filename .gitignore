@@ -1,0 +1,30 @@
+# Runtime data, outputs, and local secrets
+data/
+models/*.onnx
+*.env
+.env*
+ai_config.json
+gemini_config.json
+broll_providers.json
+pexels_config.json
+
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+
+# Media and ArtCraft project outputs
+*.mov
+*.mp4
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.fcproj
+*.ecproj
+*.srt

@@ -1,0 +1,447 @@
+"""AI Sidecar workflows: Raw first-cut, Idea-to-Reel, and Descript transcription."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from config import OUTPUTS_DIR, media_url_for, resolve_media_path, sync_migrated_env
+import broll_engine as be
+import director_engine as de
+import earshot_metrics as em
+import gemini_engine as ge
+import subtitle_layout as sl
+import tts_engine as te
+
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+FFPROBE = shutil.which("ffprobe") or "ffprobe"
+_RE_SILENCE_START = re.compile(r"silence_start:\s*([0-9]+(?:\.[0-9]+)?)")
+_RE_SILENCE_END = re.compile(r"silence_end:\s*([0-9]+(?:\.[0-9]+)?)")
+
+
+def probe_media(path: Path) -> Dict[str, Any]:
+    """Probe duration, dimensions, fps, codec, and audio presence using ffprobe."""
+    proc = subprocess.run(
+        [FFPROBE, "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate:format=duration", "-of", "json", str(path)],
+        capture_output=True, text=True, timeout=20,
+    )
+    data = json.loads(proc.stdout or "{}")
+    streams = data.get("streams") or []
+    v_stream = next((s for s in streams if s.get("codec_type") == "video"), {})
+    has_audio = any(s.get("codec_type") == "audio" for s in streams)
+    duration = float((data.get("format") or {}).get("duration") or 0.0)
+    fps_raw = str(v_stream.get("r_frame_rate") or "30/1")
+    fps = 30.0
+    if "/" in fps_raw:
+        num, den = fps_raw.split("/", 1)
+        if float(den or 1) > 0:
+            fps = float(num or 30) / float(den or 1)
+    elif fps_raw:
+        fps = float(fps_raw)
+    return {
+        "duration": round(max(0.0, duration), 3),
+        "width": int(v_stream.get("width") or 1080),
+        "height": int(v_stream.get("height") or 1920),
+        "fps": round(max(1.0, fps), 2),
+        "videoCodec": str(v_stream.get("codec_name") or "").lower(),
+        "hasAudio": has_audio,
+    }
+
+
+def ensure_browser_mp4_proxy(src_path: Path, info: Dict[str, Any]) -> Optional[Path]:
+    """Ensure a fast WebCodecs/Chrome-compatible H.264 MP4 proxy for .MOV/HEVC sources."""
+    if src_path.suffix.lower() == ".mp4" and str(info.get("videoCodec") or "").lower() in ("h264", "avc1"):
+        return None
+    proxies_dir = OUTPUTS_DIR / "proxies"
+    proxies_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        file_size = src_path.stat().st_size
+    except OSError:
+        file_size = 0
+    proxy_path = proxies_dir / f"{src_path.stem[:48]}_{file_size}_h264.mp4"
+    if proxy_path.is_file() and proxy_path.stat().st_size > 10_000:
+        return proxy_path
+    audio_flags = ["-c:a", "aac", "-b:a", "128k"] if info.get("hasAudio") else ["-an"]
+    cmd = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_path),
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        *audio_flags, str(proxy_path),
+    ]
+    subprocess.run(cmd, check=True, timeout=300)
+    return proxy_path if (proxy_path.is_file() and proxy_path.stat().st_size > 10_000) else None
+
+
+def detect_speech_segments(
+    src_path: Path,
+    duration: float,
+    *,
+    has_audio: bool = True,
+    silence_db: float = -32.0,
+    min_silence_dur: float = 0.45,
+    pad_sec: float = 0.08,
+) -> List[Tuple[float, float]]:
+    """Detect active speech [start, end] intervals via FFmpeg silencedetect."""
+    dur = max(0.0, float(duration))
+    if dur <= 0.0:
+        return []
+    if not has_audio or dur < 0.6:
+        return [(0.0, round(dur, 3))]
+
+    proc = subprocess.run(
+        [FFMPEG, "-hide_banner", "-i", str(src_path), "-vn", "-af", f"silencedetect=noise={silence_db}dB:d={min_silence_dur}", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+    )
+    silences: List[Tuple[float, float]] = []
+    cur_start: Optional[float] = None
+    for line in (proc.stderr or "").splitlines():
+        if m_st := _RE_SILENCE_START.search(line):
+            cur_start = float(m_st.group(1))
+        elif (m_en := _RE_SILENCE_END.search(line)) and cur_start is not None:
+            silences.append((cur_start, float(m_en.group(1))))
+            cur_start = None
+    if cur_start is not None:
+        silences.append((cur_start, dur))
+    if not silences:
+        return [(0.0, round(dur, 3))]
+
+    active: List[Tuple[float, float]] = []
+    cursor = 0.0
+    for s_start, s_end in silences:
+        if s_start - cursor > 0.12:
+            a_st, a_en = max(0.0, cursor - pad_sec), min(dur, s_start + pad_sec)
+            if a_en - a_st >= 0.12:
+                active.append((a_st, a_en))
+        cursor = max(cursor, s_end)
+    if dur - cursor > 0.12:
+        a_st = max(0.0, cursor - pad_sec)
+        if dur - a_st >= 0.12:
+            active.append((a_st, dur))
+    if not active:
+        return [(0.0, round(dur, 3))]
+
+    merged: List[Tuple[float, float]] = [active[0]]
+    for st, en in active[1:]:
+        if st - merged[-1][1] <= 0.15:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], en))
+        else:
+            merged.append((st, en))
+    return [(round(st, 3), round(en, 3)) for st, en in merged if en - st >= 0.12] or [(0.0, round(dur, 3))]
+
+
+def _words_from_segments(raw_cues: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    tokens: List[Dict[str, Any]] = []
+    for cue in raw_cues:
+        if isinstance(cue.get("words"), list) and cue["words"]:
+            for w in cue["words"]:
+                txt = str(w.get("word") or w.get("w") or "").strip()
+                if txt:
+                    tokens.append({"w": txt, "start": float(w["start"]), "end": float(w["end"])})
+            continue
+        words = [w for w in str(cue.get("text") or "").split() if w.strip()]
+        if not words:
+            continue
+        st = float(cue.get("start") or 0.0)
+        en = max(st + 0.1, float(cue.get("end") or (st + 0.5)))
+        step = (en - st) / len(words)
+        for idx, word in enumerate(words):
+            tokens.append({"w": word, "start": round(st + idx * step, 3), "end": round(st + (idx + 1) * step, 3)})
+    return tokens
+
+
+def _format_openreel_cues(raw_cues: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    tokens = _words_from_segments(raw_cues)
+    if not tokens:
+        return []
+    out: List[Dict[str, Any]] = []
+    for idx, cue in enumerate(sl.group_word_cues(tokens)):
+        words_fmt = [{"word": str(w["w"]), "start": float(w["start"]), "end": float(w["end"])} for w in (cue.get("words") or [])]
+        out.append({
+            "id": f"cue_{idx + 1:03d}",
+            "start": float(cue["start"]),
+            "end": float(cue["end"]),
+            "text": str(cue["text"]),
+            "lines": cue.get("lines") or [str(cue["text"])],
+            "words": words_fmt,
+        })
+    return out
+
+
+def _offline_fallback_cues(segments: List[Tuple[float, float]], fallback_text: str = "") -> List[Dict[str, Any]]:
+    text = str(fallback_text or "").strip()
+    if text:
+        words = text.split()
+        total_dur = sum(max(0.1, en - st) for st, en in segments) or 1.0
+        step = total_dur / max(1, len(words))
+        cursor, raw = 0.0, []
+        for idx in range(0, len(words), 5):
+            chunk = words[idx:idx + 5]
+            st = round(cursor, 3)
+            en = round(min(total_dur, cursor + len(chunk) * step), 3)
+            raw.append({"start": st, "end": max(st + 0.2, en), "text": " ".join(chunk)})
+            cursor = en
+        return raw
+
+    raw, t_cursor = [], 0.0
+    for idx, (st, en) in enumerate(segments):
+        dur = max(0.2, en - st)
+        raw.append({"start": round(t_cursor, 3), "end": round(t_cursor + dur, 3), "text": f"Speech segment {idx + 1}"})
+        t_cursor += dur
+    return raw
+
+
+def _transcribe_wav_chunked(
+    wav_path: Path,
+    duration: float,
+    language: str,
+    *,
+    use_gemini: bool = True,
+    chunk_sec: float = 25.0,
+) -> Tuple[List[Dict[str, Any]], str]:
+    if not (use_gemini and ge.is_configured()):
+        return [], "offline-fallback"
+    try:
+        if duration <= chunk_sec:
+            cues = ge.transcribe_audio_with_gemini(wav_path, duration, language=language)
+            if cues:
+                return cues, "gemini"
+        else:
+            all_cues: List[Dict[str, Any]] = []
+            offset, idx = 0.0, 0
+            with tempfile.TemporaryDirectory() as tmpd:
+                while offset < duration - 0.05:
+                    cdur = min(chunk_sec, duration - offset)
+                    chunk_wav = Path(tmpd) / f"chunk_{idx:03d}.wav"
+                    subprocess.run(
+                        [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{offset:.3f}", "-t", f"{cdur:.3f}",
+                         "-i", str(wav_path), "-ar", "16000", "-ac", "1", str(chunk_wav)],
+                        check=True, timeout=60,
+                    )
+                    for c in ge.transcribe_audio_with_gemini(chunk_wav, cdur, language=language):
+                        all_cues.append({"start": round(float(c["start"]) + offset, 3), "end": round(float(c["end"]) + offset, 3), "text": c["text"]})
+                    offset += cdur
+                    idx += 1
+            if all_cues:
+                return all_cues, "gemini"
+    except Exception:
+        pass
+    return [], "offline-fallback"
+
+
+def _extract_normalized_active_audio(src_path: Path, segments: List[Tuple[float, float]], out_wav: Path, has_audio: bool) -> None:
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    if not has_audio:
+        total_dur = sum(max(0.1, en - st) for st, en in segments) or 1.0
+        subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+             "anullsrc=channel_layout=stereo:sample_rate=48000", "-t", f"{total_dur:.3f}", "-c:a", "pcm_s16le", str(out_wav)],
+            check=True, timeout=60,
+        )
+        return
+
+    filters = [f"[0:a]atrim=start={st:.3f}:end={en:.3f},asetpts=PTS-STARTPTS[a{i}]" for i, (st, en) in enumerate(segments)]
+    nodes = [f"[a{i}]" for i in range(len(segments))]
+    if len(nodes) == 1:
+        filters.append(f"{nodes[0]}highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+    else:
+        filters.append(f"{''.join(nodes)}concat=n={len(nodes)}:v=0:a=1[aconcat]")
+        filters.append("[aconcat]highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+
+    subprocess.run(
+        [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_path), "-filter_complex", ";".join(filters),
+         "-map", "[aout]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
+        check=True, timeout=180,
+    )
+
+
+def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Clean Raw first-cut: silence cut + -14 LUFS normalization + subtitles only."""
+    sync_migrated_env()
+    opts = options or {}
+    src_path = resolve_media_path(video_rel_or_path)
+    if not src_path.is_file():
+        raise FileNotFoundError(f"Video not found: {video_rel_or_path}")
+
+    info = probe_media(src_path)
+    orig_dur = float(info["duration"])
+    raw_ranges = detect_speech_segments(
+        src_path, orig_dur, has_audio=bool(info["hasAudio"]),
+        silence_db=float(opts.get("silenceDb", -32.0)), min_silence_dur=float(opts.get("minSilenceDur", 0.45)),
+    )
+
+    norm_wav = OUTPUTS_DIR / f"raw_{src_path.stem}_{int(time.time() * 1000)}_norm.wav"
+    _extract_normalized_active_audio(src_path, raw_ranges, norm_wav, bool(info["hasAudio"]))
+    metrics = em.analyze_audio_ebur128(norm_wav)
+    health = em.evaluate_audio_health(metrics)
+
+    segments: List[Dict[str, Any]] = []
+    t_cursor = 0.0
+    for idx, (src_in, src_out) in enumerate(raw_ranges):
+        seg_dur = round(max(0.05, src_out - src_in), 3)
+        segments.append({
+            "id": f"seg_{idx + 1:03d}", "start": round(t_cursor, 3), "end": round(t_cursor + seg_dur, 3),
+            "duration": seg_dur, "sourceStart": src_in, "sourceEnd": src_out,
+        })
+        t_cursor = round(t_cursor + seg_dur, 3)
+
+    active_dur = round(t_cursor, 3)
+    language = str(opts.get("language") or "es")
+    transcribed, transcriber_used = _transcribe_wav_chunked(
+        norm_wav, active_dur, language, use_gemini=bool(opts.get("useGemini", True)),
+    )
+    if not transcribed:
+        transcribed = _offline_fallback_cues(raw_ranges, str(opts.get("fallbackText") or ""))
+    cues = _format_openreel_cues(transcribed)
+
+    proxy_path = ensure_browser_mp4_proxy(src_path, info)
+    src_url, audio_url = media_url_for(src_path), media_url_for(norm_wav)
+    browser_url = media_url_for(proxy_path) if proxy_path else None
+    v_clips = [{"id": s["id"], "src": src_url, "start": s["start"], "end": s["end"], "in": s["sourceStart"], "out": s["sourceEnd"]} for s in segments]
+    a_clips = [{"id": "norm_audio_01", "src": audio_url, "start": 0.0, "end": active_dur, "in": 0.0, "out": active_dur}]
+
+    return {
+        "ok": True, "workflow": "raw", "source": str(src_path), "mediaUrl": src_url,
+        "browserMediaUrl": browser_url, "videoCodec": info.get("videoCodec"),
+        "normalizedAudioPath": str(norm_wav), "normalizedAudioUrl": audio_url,
+        "duration": active_dur, "originalDuration": orig_dur,
+        "removedSec": round(max(0.0, orig_dur - active_dur), 3),
+        "segments": segments, "cues": cues, "audioHealth": {"metrics": metrics, **health},
+        "language": language, "transcriber": transcriber_used,
+        "timeline": {
+            "duration": active_dur,
+            "tracks": [
+                {"id": "v1", "type": "video", "name": "Raw Cut", "clips": v_clips},
+                {"id": "a1", "type": "audio", "name": "Normalized Speech (-14 LUFS)", "clips": a_clips},
+            ],
+            "subtitles": cues,
+        },
+    }
+
+
+def run_idea_workflow(prompt_or_script: str, options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Plan an editable OpenReel timeline from a prompt or script via director/TTS/B-roll."""
+    sync_migrated_env()
+    opts = options or {}
+    text = str(prompt_or_script or "").strip()
+    if not text:
+        raise ValueError("prompt_or_script cannot be empty.")
+
+    brief: Dict[str, Any] = {
+        "topic": text,
+        "platform": str(opts.get("platform") or "tiktok"),
+        "language": str(opts.get("language") or "es"),
+        "tone": str(opts.get("tone") or "storytelling"),
+        "duration": float(opts.get("duration") or 20.0),
+        "voice": str(opts.get("voice") or "es-ES-AlvaroNeural"),
+    }
+    if "\n" in text or len(text.split()) > 25:
+        brief["script"] = text
+
+    graph = de.plan(brief, opts)
+    scenes = graph.get("scenes") or []
+    script_text = str(graph.get("script") or text)
+    voice_path, voice_url, tts_warning = None, None, None
+    raw_cues: List[Dict[str, Any]] = []
+
+    if opts.get("generateVoice", True) and not opts.get("skipTts", False):
+        try:
+            tts_out = OUTPUTS_DIR / f"idea_voice_{int(time.time() * 1000)}.mp3"
+            tts_res = te.synthesize_speech(script_text, voice=brief["voice"], output_path=tts_out)
+            if tts_res.get("ok") and tts_res.get("audio_path"):
+                vp = Path(tts_res["audio_path"])
+                voice_path, voice_url = str(vp), media_url_for(vp)
+                raw_cues = tts_res.get("cues") or []
+            else:
+                tts_warning = str(tts_res.get("error") or "TTS synthesis skipped.")
+        except Exception as exc:
+            tts_warning = f"TTS fallback (offline): {exc}"
+
+    if not raw_cues:
+        for sc in scenes:
+            copy = sc.get("copy") or {}
+            sc_txt = str(copy.get("text") or copy.get("title") or "").strip()
+            if sc_txt:
+                raw_cues.append({"start": float(sc.get("start") or 0.0), "end": float(sc.get("end") or 1.0), "text": sc_txt})
+    cues = _format_openreel_cues(raw_cues)
+
+    broll_clips: List[Dict[str, Any]] = []
+    if opts.get("fetchBroll", True) and not opts.get("skipBroll", False):
+        for sc in scenes:
+            vis = sc.get("visual") or {}
+            query = str(vis.get("searchQuery") or vis.get("prompt") or brief["topic"])[:80]
+            try:
+                items = (be.search_broll_media(query, provider="auto", media_type="all", count=1) or {}).get("items") or []
+                if items:
+                    broll_clips.append({"sceneId": sc.get("id"), "query": query, **items[0]})
+            except Exception:
+                continue
+
+    duration = round(float(scenes[-1]["end"]) if scenes else brief["duration"], 3)
+    return {
+        "ok": True,
+        "workflow": "idea",
+        "planner": graph.get("planner", "offline"),
+        "title": graph.get("title") or brief["topic"][:60],
+        "script": script_text,
+        "scenes": scenes,
+        "voicePath": voice_path,
+        "voiceUrl": voice_url,
+        "ttsWarning": tts_warning,
+        "cues": cues,
+        "brollClips": broll_clips,
+        "duration": duration,
+        "timeline": {
+            "duration": duration,
+            "canvas": graph.get("canvas") or {"width": 1080, "height": 1920, "fps": 30},
+            "tracks": [
+                {"id": "v1", "type": "video", "name": "Visual Scenes", "clips": scenes},
+                {"id": "a1", "type": "audio", "name": "Voiceover", "clips": ([{"id": "vo_01", "src": voice_url, "start": 0.0, "end": duration}] if voice_url else [])},
+            ],
+            "subtitles": cues,
+        },
+    }
+
+
+def run_descript_transcribe(video_path: str, options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Return word-level Descript transcript for text-based clip trimming."""
+    sync_migrated_env()
+    opts = options or {}
+    src = resolve_media_path(video_path)
+    if not src.is_file():
+        raise FileNotFoundError(f"Media not found: {video_path}")
+
+    info = probe_media(src)
+    duration = max(0.2, float(info["duration"]))
+    language = str(opts.get("language") or "es")
+    use_gemini = bool(opts.get("useGemini", True))
+
+    with tempfile.TemporaryDirectory() as tmpd:
+        wav_path = Path(tmpd) / "transcript_16k.wav"
+        if info["hasAudio"]:
+            subprocess.run(
+                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-vn", "-ar", "16000", "-ac", "1", str(wav_path)],
+                check=True, timeout=90,
+            )
+            raw_cues, used = _transcribe_wav_chunked(wav_path, duration, language, use_gemini=use_gemini)
+        else:
+            raw_cues, used = [], "offline-fallback"
+
+    if not raw_cues:
+        raw_cues = _offline_fallback_cues([(0.0, duration)], str(opts.get("fallbackText") or ""))
+    proxy_path = ensure_browser_mp4_proxy(src, info)
+    cues = _format_openreel_cues(raw_cues)
+    return {
+        "ok": True,
+        "mediaUrl": media_url_for(src),
+        "browserMediaUrl": media_url_for(proxy_path) if proxy_path else None,
+        "cues": cues,
+        "fullText": " ".join(c["text"] for c in cues).strip(),
+        "language": language,
+        "duration": round(duration, 3),
+        "transcriber": used,
+    }

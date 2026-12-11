@@ -1,0 +1,10 @@
+Analiza este guion de Reel vertical de {{total_duration}} segundos:
+
+"{{script_text}}"
+
+Divídelo en exactamente {{num_scenes}} escenas visuales para buscar clips de B-Roll en Pexels. Devuelve ÚNICAMENTE un JSON válido con este formato:
+[
+  {"scene": 1, "duration": 4.0, "text": "Frase del guion...", "query": "modern office developer typing laptop"},
+  {"scene": 2, "duration": 4.5, "text": "Siguiente frase...", "query": "financial chart data screen growth"}
+]
+IMPORTANTE: Las consultas 'query' DEBEN estar en INGLÉS simple (2 a 4 palabras clave que describan la acción o fondo visual) y ser DIFERENTES entre cada escena.

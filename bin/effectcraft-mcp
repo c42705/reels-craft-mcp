@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if command -v effectcraft-cli >/dev/null 2>&1; then
+  exec effectcraft-cli mcp --autosave "$@"
+fi
+if command -v flatpak >/dev/null 2>&1 && flatpak info ai.storyteller.effectcraft >/dev/null 2>&1; then
+  exec flatpak run \
+    --filesystem=home \
+    --filesystem=/media \
+    --filesystem=/run/media \
+    --filesystem=/tmp \
+    --command=effectcraft-cli \
+    ai.storyteller.effectcraft mcp --autosave "$@"
+fi
+echo "effectcraft-cli not found natively or via Flatpak (ai.storyteller.effectcraft)." >&2
+exit 1

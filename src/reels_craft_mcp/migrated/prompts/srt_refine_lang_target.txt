@@ -1,0 +1,6 @@
+IDIOMA OBJETIVO OBLIGATORIO: {{lang_label}} (código: '{{target_lang}}').
+REGLAS CRÍTICAS DE IDIOMA Y TRADUCCIÓN:
+1. Todos los subtítulos de salida DEBEN estar 100% en {{lang_label}}.
+2. Si el texto de entrada está en otro idioma (por ejemplo, el video original se grabó en inglés, pero el usuario seleccionó '{{lang_label}}'), TRADUCE fielmente cada línea al {{lang_label}}.
+3. Si el video original ya está en {{lang_label}}, mantén el idioma y pule la ortografía y puntuación.
+4. NUNCA mezcles idiomas: no dejes subtítulos en inglés si el idioma seleccionado es {{lang_label}} (ni viceversa). Los subtítulos y los ganchos del video deben coincidir perfectamente en {{lang_label}}.

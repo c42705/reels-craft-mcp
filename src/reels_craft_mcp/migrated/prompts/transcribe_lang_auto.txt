@@ -1,0 +1,1 @@
+Detecta el idioma hablado automáticamente y transcribe en ese mismo idioma original.
