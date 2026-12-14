@@ -19,6 +19,7 @@ from config import (
     resolve_media_path,
 )
 from provider_check import test_sidecar_providers
+import project_manager as pm
 from srt_export import write_srt
 from workflows import probe_media as _probe_media
 from workflows import run_descript_transcribe, run_raw_workflow
@@ -70,29 +71,66 @@ def _probe(args: Dict[str, Any]) -> Dict[str, Any]:
     return {"ok": True, "path": str(src), "sizeBytes": src.stat().st_size, **_probe_media(src)}
 
 
+def _init_project(args: Dict[str, Any]) -> Dict[str, Any]:
+    return pm.init_project(
+        str(args.get("slug") or "reel"),
+        mode=str(args.get("mode") or "raw"),
+        source_path=args.get("sourcePath"),
+        projects_dir=args.get("projectsDir"),
+        project_dir=args.get("projectDir"),
+        custom_layout=args.get("customLayout"),
+        source_action=str(args.get("sourceAction") or "auto"),
+        include_cutouts=bool(args.get("includeCutouts", True)),
+        brand_kit=str(args.get("brandKit") or "stargety"),
+        caption_preset=str(args.get("captionPreset") or "educativo"),
+    )
+
+
+def _get_manifest(args: Dict[str, Any]) -> Dict[str, Any]:
+    pdir = str(args.get("projectDir") or "").strip()
+    if not pdir:
+        raise ValueError("projectDir is required")
+    return {"ok": True, "manifest": pm.load_manifest(pdir)}
+
+
 def _auto_cut(args: Dict[str, Any]) -> Dict[str, Any]:
+    project_dir = str(args.get("projectDir") or "").strip() or None
     res = run_raw_workflow(str(args.get("mediaPath") or ""), {
         "language": str(args.get("language") or "es"),
         "silenceDb": float(args.get("silenceDb", -32.0)),
         "minSilenceDur": float(args.get("minSilenceDur", 0.45)),
         "useGemini": bool(args.get("useGemini", True)),
         "fallbackText": str(args.get("fallbackText") or ""),
+        "detectRetakes": bool(args.get("detectRetakes", True)),
+        "projectDir": project_dir,
     })
     src = Path(str(res["source"]))
-    srt_path = OUTPUTS_DIR / f"{src.stem[:40]}_{int(time.time() * 1000)}.srt"
+    if project_dir:
+        p_root = Path(project_dir).expanduser().resolve()
+        layout = (pm.load_manifest(p_root) if (p_root / "edit_manifest.json").is_file() else {}).get("layout", pm.DEFAULT_LAYOUT)
+        srt_path = p_root / layout["captions"] / "captions.srt"
+    else:
+        srt_path = OUTPUTS_DIR / f"{src.stem[:40]}_{int(time.time() * 1000)}.srt"
+    srt_path.parent.mkdir(parents=True, exist_ok=True)
     write_srt(res.get("cues") or [], srt_path)
     return {
         "ok": True,
         "source": res["source"],
+        "mediaInfo": res.get("mediaInfo"),
         "originalDuration": res["originalDuration"],
         "activeDuration": res["duration"],
         "removedSec": res["removedSec"],
+        "voiceCleanFullPath": res.get("voiceCleanFullPath"),
         "normalizedAudioPath": res["normalizedAudioPath"],
         "srtPath": str(srt_path),
         "segments": res["segments"],
+        "retakes": res.get("retakes") or [],
+        "fillers": res.get("fillers") or [],
+        "wordsCount": len(res.get("words") or []),
         "cues": res["cues"],
         "audioHealth": res.get("audioHealth"),
         "transcriber": res.get("transcriber"),
+        "manifestPath": res.get("manifestPath"),
     }
 
 
@@ -119,8 +157,8 @@ def _cutout(args: Dict[str, Any]) -> Dict[str, Any]:
         "inSec": float(args.get("inSec", 0.0)),
         "outSec": args.get("outSec"),
         "fps": args.get("fps"),
-        "workWidth": int(args.get("workWidth", 360)),
-        "workHeight": int(args.get("workHeight", 640)),
+        "workWidth": int(args.get("workWidth", 540)),
+        "workHeight": int(args.get("workHeight", 960)),
         "downsampleRatio": float(args.get("downsampleRatio", 0.5)),
         "behindText": str(args.get("behindText") or ""),
         "renderBehindMov": bool(args.get("renderBehindMov", False)),
@@ -128,8 +166,28 @@ def _cutout(args: Dict[str, Any]) -> Dict[str, Any]:
         "buildChromaPreview": False,
         "forceLocal": bool(args.get("forceLocal", False)),
     })
+    alpha_mov = Path(str(res.get("alphaMovPath") or ""))
+    png_first: str | None = None
+    project_dir = str(args.get("projectDir") or "").strip()
+    if alpha_mov.is_file() and bool(args.get("exportPngSequence", True)):
+        if project_dir:
+            p_root = Path(project_dir).expanduser().resolve()
+            layout = (pm.load_manifest(p_root) if (p_root / "edit_manifest.json").is_file() else {}).get("layout", pm.DEFAULT_LAYOUT)
+            frames_dir = p_root / layout["cutouts"] / f"{alpha_mov.parent.name}_frames"
+        else:
+            frames_dir = alpha_mov.parent / "frames"
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+        subprocess.run(
+            [ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error", "-i", str(alpha_mov), str(frames_dir / "frame_%04d.png")],
+            check=True, timeout=120,
+        )
+        first = frames_dir / "frame_0001.png"
+        if first.is_file():
+            png_first = str(first)
     return {
         "ok": bool(res.get("ok", True)), "alphaMovPath": res.get("alphaMovPath"),
+        "pngSequenceFirstFrame": png_first,
         "behindTextPath": res.get("behindTextUrl"), "inSec": res.get("inSec"),
         "outSec": res.get("outSec"), "duration": res.get("duration"),
         "headBand": res.get("headBand"), "yRatio": res.get("yRatio"),
@@ -189,18 +247,39 @@ _RANGE = {
 ToolHandler = Callable[[Dict[str, Any]], Dict[str, Any]]
 TOOLS: List[Tuple[str, str, Dict[str, Any], ToolHandler]] = [
     ("health_and_doctor", "Check ffmpeg, Python AI deps, RVM ONNX model, FilmCraft/EffectCraft CLIs, and masked API key status.", {"type": "object", "properties": {}}, _health),
-    ("probe_media", "Probe local video/audio metadata (duration, width, height, fps, videoCodec, hasAudio).", _MP, _probe),
-    ("auto_cut_raw", "Silence removal, -14 LUFS speech WAV normalization, Gemini word transcript, and SRT export.", {
+    ("init_project", "Create or adopt a structured per-reel project folder and edit_manifest.json (<=500MB auto copy/hardlink, >500MB asks in G0).", {
+        "type": "object", "required": ["slug"],
+        "properties": {
+            "slug": {"type": "string"}, "mode": {"type": "string", "default": "raw"},
+            "sourcePath": {"type": "string"}, "projectsDir": {"type": "string"},
+            "projectDir": {"type": "string"}, "customLayout": {"type": "object"},
+            "sourceAction": {"type": "string", "default": "auto"},
+            "includeCutouts": {"type": "boolean", "default": True},
+            "brandKit": {"type": "string", "default": "stargety"},
+            "captionPreset": {"type": "string", "default": "educativo"},
+        },
+    }, _init_project),
+    ("get_project_manifest", "Read edit_manifest.json from a reel project directory.", {
+        "type": "object", "required": ["projectDir"],
+        "properties": {"projectDir": {"type": "string"}},
+    }, _get_manifest),
+    ("probe_media", "Probe local video/audio metadata (duration, width, height, fps, isVfr, isHdr, videoCodec, hasAudio).", _MP, _probe),
+    ("auto_cut_raw", "Asymmetric silence removal, 1:1 source-aligned voice WAV, hybrid word alignment, retake/filler detection, and SRT export.", {
         "type": "object", "required": ["mediaPath"],
-        "properties": {"mediaPath": {"type": "string"}, "language": {"type": "string", "default": "es"}, "silenceDb": {"type": "number", "default": -32.0}, "minSilenceDur": {"type": "number", "default": 0.45}, "useGemini": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"}},
+        "properties": {
+            "mediaPath": {"type": "string"}, "projectDir": {"type": "string"},
+            "language": {"type": "string", "default": "es"}, "silenceDb": {"type": "number", "default": -32.0},
+            "minSilenceDur": {"type": "number", "default": 0.45}, "useGemini": {"type": "boolean", "default": True},
+            "detectRetakes": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"},
+        },
     }, _auto_cut),
-    ("transcribe_media", "Generate word-timed transcript cues and an .srt file using Gemini.", {
+    ("transcribe_media", "Generate word-timed transcript cues (ElevenLabs Scribe / Deepgram / faster-whisper / Gemini) and .srt.", {
         "type": "object", "required": ["mediaPath"],
         "properties": {"mediaPath": {"type": "string"}, "language": {"type": "string", "default": "es"}, "useGemini": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"}},
     }, _transcribe),
-    ("person_cutout_alpha", "Extract lossless RGBA QuickTime alpha video (qtrle/argb) + head ratio for EffectCraft/FilmCraft.", {
+    ("person_cutout_alpha", "Extract RGBA person cutout (qtrle MOV + EffectCraft-ready RGBA PNG sequence) + head ratio.", {
         "type": "object", "required": ["mediaPath"],
-        "properties": {"mediaPath": {"type": "string"}, "inSec": {"type": "number", "default": 0.0}, "outSec": {"type": "number"}, "fps": {"type": "integer"}, "behindText": {"type": "string"}, "renderBehindMov": {"type": "boolean", "default": False}},
+        "properties": {"mediaPath": {"type": "string"}, "projectDir": {"type": "string"}, "inSec": {"type": "number", "default": 0.0}, "outSec": {"type": "number"}, "fps": {"type": "integer"}, "workWidth": {"type": "integer", "default": 540}, "exportPngSequence": {"type": "boolean", "default": True}, "behindText": {"type": "string"}, "renderBehindMov": {"type": "boolean", "default": False}},
     }, _cutout),
     ("auto_reframe_9x16", "Track speaker face and crop footage smoothly into a vertical 9:16 MP4.", {
         "type": "object", "required": ["mediaPath"],

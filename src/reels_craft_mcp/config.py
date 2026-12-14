@@ -45,12 +45,16 @@ os.environ.setdefault("REELS_PROMPTS_DIR", str(PROMPTS_DIR))
 
 SAVEABLE_CONFIG_KEYS = (
     "geminiApiKey",
+    "elevenlabsApiKey",
+    "deepgramApiKey",
     "pexelsApiKey",
     "pixabayApiKey",
     "unsplashAccessKey",
     "gpuProviderType",
     "gpuProviderUrl",
     "gpuProviderKey",
+    "projectsDir",
+    "brandKitsDir",
     "textModel",
     "transcribeModel",
     "imageModel",
@@ -88,12 +92,16 @@ def _merge_config_dict(cfg: Dict[str, Any], raw: Dict[str, Any]) -> None:
         return
     mapping = {
         "geminiApiKey": ("geminiApiKey", "gemini_api_key", "apiKey", "api_key"),
+        "elevenlabsApiKey": ("elevenlabsApiKey", "elevenlabs_api_key"),
+        "deepgramApiKey": ("deepgramApiKey", "deepgram_api_key"),
         "pexelsApiKey": ("pexelsApiKey", "pexels_api_key"),
         "pixabayApiKey": ("pixabayApiKey", "pixabay_api_key"),
         "unsplashAccessKey": ("unsplashAccessKey", "unsplash_access_key", "unsplashApiKey"),
         "gpuProviderType": ("gpuProviderType", "gpu_provider_type"),
         "gpuProviderUrl": ("gpuProviderUrl", "gpu_provider_url"),
         "gpuProviderKey": ("gpuProviderKey", "gpu_provider_key"),
+        "projectsDir": ("projectsDir", "projects_dir"),
+        "brandKitsDir": ("brandKitsDir", "brand_kits_dir"),
         "textModel": ("textModel", "text_model"),
         "transcribeModel": ("transcribeModel", "transcribe_model"),
         "imageModel": ("imageModel", "image_model"),
@@ -126,12 +134,16 @@ def load_ai_config(
     """Load sidecar config from local JSON, optional read-only ref repo, and env vars."""
     cfg: Dict[str, Any] = {
         "geminiApiKey": "",
+        "elevenlabsApiKey": "",
+        "deepgramApiKey": "",
         "pexelsApiKey": "",
         "pixabayApiKey": "",
         "unsplashAccessKey": "",
         "gpuProviderType": "",
         "gpuProviderUrl": "",
         "gpuProviderKey": "",
+        "projectsDir": "",
+        "brandKitsDir": "",
         "textModel": DEFAULT_TEXT_MODEL,
         "transcribeModel": DEFAULT_TRANSCRIBE_MODEL,
         "imageModel": DEFAULT_IMAGE_MODEL,
@@ -153,12 +165,16 @@ def load_ai_config(
 
     env_overrides = {
         "geminiApiKey": os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "",
+        "elevenlabsApiKey": os.environ.get("ELEVENLABS_API_KEY") or "",
+        "deepgramApiKey": os.environ.get("DEEPGRAM_API_KEY") or "",
         "pexelsApiKey": os.environ.get("PEXELS_API_KEY") or "",
         "pixabayApiKey": os.environ.get("PIXABAY_API_KEY") or "",
         "unsplashAccessKey": os.environ.get("UNSPLASH_ACCESS_KEY") or os.environ.get("UNSPLASH_API_KEY") or "",
         "gpuProviderType": os.environ.get("GPU_PROVIDER_TYPE") or "",
         "gpuProviderUrl": os.environ.get("GPU_PROVIDER_URL") or "",
         "gpuProviderKey": os.environ.get("GPU_PROVIDER_KEY") or "",
+        "projectsDir": os.environ.get("REELS_CRAFT_PROJECTS_DIR") or "",
+        "brandKitsDir": os.environ.get("REELS_CRAFT_BRAND_KITS_DIR") or "",
     }
     for key, env_val in env_overrides.items():
         if env_val.strip():
@@ -175,19 +191,24 @@ def sync_migrated_env(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
 
     env_map = {
         "GEMINI_API_KEY": resolved.get("geminiApiKey", ""),
+        "ELEVENLABS_API_KEY": resolved.get("elevenlabsApiKey", ""),
+        "DEEPGRAM_API_KEY": resolved.get("deepgramApiKey", ""),
         "PEXELS_API_KEY": resolved.get("pexelsApiKey", ""),
         "PIXABAY_API_KEY": resolved.get("pixabayApiKey", ""),
         "UNSPLASH_ACCESS_KEY": resolved.get("unsplashAccessKey", ""),
     }
+    rev_map = {
+        "GEMINI_API_KEY": "geminiApiKey",
+        "ELEVENLABS_API_KEY": "elevenlabsApiKey",
+        "DEEPGRAM_API_KEY": "deepgramApiKey",
+        "PEXELS_API_KEY": "pexelsApiKey",
+        "PIXABAY_API_KEY": "pixabayApiKey",
+        "UNSPLASH_ACCESS_KEY": "unsplashAccessKey",
+    }
     for env_key, val in env_map.items():
         if val:
             os.environ[env_key] = val
-        elif env_key in os.environ and resolved.get({
-            "GEMINI_API_KEY": "geminiApiKey",
-            "PEXELS_API_KEY": "pexelsApiKey",
-            "PIXABAY_API_KEY": "pixabayApiKey",
-            "UNSPLASH_ACCESS_KEY": "unsplashAccessKey",
-        }[env_key]) == "":
+        elif env_key in os.environ and resolved.get(rev_map[env_key]) == "":
             os.environ.pop(env_key, None)
 
     if "prompt_engine" in sys.modules:
@@ -248,6 +269,8 @@ def public_config(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Return non-secret public configuration and masked provider status."""
     raw = cfg if cfg is not None else load_ai_config()
     g_key = raw.get("geminiApiKey", "")
+    el_key = raw.get("elevenlabsApiKey", "")
+    dg_key = raw.get("deepgramApiKey", "")
     p_key = raw.get("pexelsApiKey", "")
     px_key = raw.get("pixabayApiKey", "")
     un_key = raw.get("unsplashAccessKey", "")
@@ -258,6 +281,12 @@ def public_config(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
 
     return {
         "geminiConfigured": bool(g_key),
+        "elevenlabsConfigured": bool(el_key),
+        "elevenlabsMaskedKey": mask_secret(el_key),
+        "deepgramConfigured": bool(dg_key),
+        "deepgramMaskedKey": mask_secret(dg_key),
+        "projectsDir": raw.get("projectsDir") or "",
+        "brandKitsDir": raw.get("brandKitsDir") or "",
         "geminiMaskedKey": mask_secret(g_key),
         "pexelsConfigured": bool(p_key),
         "pexelsMaskedKey": mask_secret(p_key),
