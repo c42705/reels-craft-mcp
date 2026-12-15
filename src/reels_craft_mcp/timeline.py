@@ -89,14 +89,40 @@ class _Assembler:
         horizontal = src_w * base / 100.0 > W * 1.05
         words = sa.map_words_to_timeline(self.m["words"], self.m["segments"])
         zoomed = False
+        # Fit mode: one blurred background per project, generated lazily.
+        # NOTE: the fit clip lands on V2 — if a beat also carries B-roll on V2
+        # the two will overlap.  The editor must resolve this manually.
+        blur_bg: Path | None = None
         for n, seg in enumerate(self.m["segments"], 1):
             label = (seg.get("text") or "").strip()[:32]
-            v = self.place(src, "V1", seg["start"], seg["end"], f"s{n:02d} · AROLL · {label}", seg["sourceStart"])
-            a = self.place(voice, "A1", seg["start"], seg["end"], f"s{n:02d} · VOZ · {label}", seg["sourceStart"])
-            self.fc.run("clip.link", clips=[v, a])
-            zoomed = self._punch_ins(v, seg, base, words, zoomed if n == 1 else not zoomed)
+            use_fit = False
             if horizontal:
-                self._reframe(v, src, seg, src_w * base / 100.0)
+                from reels_craft_mcp.face_reframe import analyze_reframe_track
+                from reels_craft_mcp.fit_background import fit_scale_percent, make_blur_background, needs_fit
+
+                track = analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
+                if needs_fit(track):
+                    use_fit = True
+                    if blur_bg is None:
+                        blur_bg = make_blur_background(src, self.root / self.m["layout"]["broll"] / "blur_bg.mp4")
+            if use_fit:
+                assert blur_bg is not None
+                bg = self.place(blur_bg, "V1", seg["start"], seg["end"], f"s{n:02d} · FONDO · {label}", seg["sourceStart"])
+                a = self.place(voice, "A1", seg["start"], seg["end"], f"s{n:02d} · VOZ · {label}", seg["sourceStart"])
+                self.fc.run("clip.link", clips=[bg, a])
+                v = self.place(src, "V2", seg["start"], seg["end"], f"s{n:02d} · ENCAJE · {label}", seg["sourceStart"])
+                # No punch-ins here: zooming a full-width slide crops its edge text.
+                self.param(v, "scale", fit_scale_percent(src_w))
+                self.param(v, "position", [540.0, 960.0])
+                if seg["start"] > 0:
+                    self.changes.append(seg["start"])
+            else:
+                v = self.place(src, "V1", seg["start"], seg["end"], f"s{n:02d} · AROLL · {label}", seg["sourceStart"])
+                a = self.place(voice, "A1", seg["start"], seg["end"], f"s{n:02d} · VOZ · {label}", seg["sourceStart"])
+                self.fc.run("clip.link", clips=[v, a])
+                zoomed = self._punch_ins(v, seg, base, words, zoomed if n == 1 else not zoomed)
+                if horizontal:
+                    self._reframe(v, src, seg, src_w * base / 100.0)
         return float(self.m["segments"][-1]["end"])
 
     def _punch_ins(self, clip: int, seg: Dict[str, Any], base: float, words: List[Dict[str, Any]], zoomed: bool) -> bool:
