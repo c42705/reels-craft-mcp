@@ -52,14 +52,14 @@ def _add_element(ec: CraftClient, el: Element, font: str, duration: float, visib
 
     start, end = el.at, el.at + ENTER
     if not (visible_at_start and el.at == 0):
-        _animate(ec, layer, "transform/opacity", start, 0, start + FADE_IN, 100)
+        _animate(ec, layer, "transform/opacity", start, 0, start + FADE_IN, el.opacity)
     if el.motion == "rise":
         _animate(ec, layer, "transform/position", start, [pos[0], pos[1] + 60], end, pos)
     elif el.motion == "pop":
         _animate(ec, layer, "transform/scale", start, [70, 70], end, [100, 100])
     elif el.motion == "grow_x":
         _animate(ec, layer, "transform/scale", start, [0, 100], end, [100, 100])
-    ec.run("prop.addKey", layer=layer, path="transform/opacity", time=snap(duration - EXIT), value=100)
+    ec.run("prop.addKey", layer=layer, path="transform/opacity", time=snap(duration - EXIT), value=el.opacity)
     ec.run("prop.addKey", layer=layer, path="transform/opacity", time=snap(duration - 1 / FPS), value=0)
     ec.run("keys.setEase", layer=layer, path="transform/opacity", time=snap(duration - EXIT), side="out", speed=0, influence=80)
 

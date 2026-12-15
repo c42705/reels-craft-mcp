@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable, Optional
 
 # Words that should not end a page when they can move to the next.
 _TAIL_WORDS = frozenset({
@@ -26,7 +26,7 @@ def _ends_sentence(text: str) -> bool:
     return bool(stripped) and stripped[-1] in _SENTENCE_END
 
 
-def _build_lines(page_words: list[dict[str, Any]]) -> list[str] | None:
+def _build_lines(page_words: list[dict[str, Any]], fits: Optional[Callable[[str], bool]] = None) -> list[str] | None:
     """Try to fit *page_words* into ≤ 2 lines of ≤ 20 chars each.
 
     Returns the list of lines, or ``None`` when the words cannot fit.
@@ -44,7 +44,8 @@ def _build_lines(page_words: list[dict[str, Any]]) -> list[str] | None:
         else:
             new_len = w_len
 
-        if new_len > _MAX_CHARS and current:
+        too_wide = fits is not None and not fits(" ".join(current + [w_text]))
+        if (new_len > _MAX_CHARS or too_wide) and current:
             lines.append(" ".join(current))
             if len(lines) >= _MAX_LINES:
                 return None
@@ -61,7 +62,7 @@ def _build_lines(page_words: list[dict[str, Any]]) -> list[str] | None:
 
 
 def paginate(
-    words: list[dict[str, Any]], style: str = "educativo"
+    words: list[dict[str, Any]], style: str = "educativo", fits_line: Optional[Callable[[str], bool]] = None
 ) -> list[dict[str, Any]]:
     """Split *words* into caption pages following the given *style* rules.
 
@@ -72,6 +73,8 @@ def paginate(
         return []
 
     max_words = 4 if style == "educativo" else 3
+    # fits_line measures the line as it will be drawn (uppercase in energico).
+    fits = (lambda line: fits_line(line.upper() if style == "energico" else line)) if fits_line else None
     pages: list[dict[str, Any]] = []
     i = 0
     n = len(words)
@@ -89,7 +92,7 @@ def paginate(
 
             # Check if adding this word still fits in ≤ 2 lines
             candidate = page_words + [w]
-            if _build_lines(candidate) is None:
+            if _build_lines(candidate, fits) is None:
                 break
 
             page_words.append(w)
@@ -116,7 +119,7 @@ def paginate(
                 page_words = page_words[:keep]
 
         # Build text
-        lines = _build_lines(page_words)
+        lines = _build_lines(page_words, fits)
         if lines is None:
             # Should not happen, but fall back to one word per line
             lines = [w["word"] for w in page_words]

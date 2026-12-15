@@ -41,6 +41,7 @@ class Element:
     backdrop: bool = False  # full-frame background, ignored by layout checks
     justify: str = "center"
     stroke: str = ""  # outline colour for text placed straight on footage
+    opacity: float = 100.0  # resting opacity (a translucent backdrop lets the speaker show through)
 
     @property
     def bbox(self) -> BBox:
@@ -151,7 +152,7 @@ def title(p: Dict[str, Any], b: Dict[str, str], duration: float) -> List[Element
         Element("SHP · Acento", "rounded", (CENTER_X, 572), (220, 14), b["accent"], 0.15, motion="grow_x"),
     ]
     if has_sub:
-        out.append(_text("TXT · Subtítulo", p["subtitle"], (CENTER_X, 630), (MAX_WIDTH, 80), 52, b["accent"], at=0.25, font=b["font"], max_lines=1, stroke=b["background"]))
+        out.append(_text("TXT · Subtítulo", p["subtitle"], (CENTER_X, 632), (MAX_WIDTH, 84), 58, b["accent"], at=0.25, font=b["font"], max_lines=1, stroke=b["background"]))
     return out
 
 
@@ -272,6 +273,23 @@ TEMPLATE_PARAMS: Dict[str, str] = {
 
 
 FULLSCREEN = {"list", "comparison", "steps"}
+BACKDROP_OPACITY = 84.0  # speaker stays visible, dimmed, behind full-screen cards
+LEAD_IN = 0.7  # the panel arrives this long before its first spoken item
+FULL_TOP = 700.0  # full-screen cards start under the chin so the dimmed face stays readable
+
+
+def _fit_band(elements: List[Element], top: float, bottom: float) -> bool:
+    """Scale and centre *elements* inside [top, bottom]; False (untouched) if text would get too small."""
+    y1, y2 = min(e.bbox[1] for e in elements), max(e.bbox[3] for e in elements)
+    scale = min(1.0, (bottom - top) / (y2 - y1))
+    if scale <= 0 or any(e.kind == "text" and e.font_size * scale < 34 for e in elements):
+        return False
+    shift = (top + bottom) / 2
+    for e in elements:
+        e.center = (CENTER_X + (e.center[0] - CENTER_X) * scale, shift + (e.center[1] - (y1 + y2) / 2) * scale)
+        e.size = (e.size[0] * scale, e.size[1] * scale)
+        e.font_size, e.leading = round(e.font_size * scale, 1), round(e.leading * scale, 1)
+    return True
 BELOW_FACE = (890.0, 1205.0)  # default free band under the face of a 9:16 talking head
 
 
@@ -281,19 +299,19 @@ def _adapt_to_footage(template: str, elements: List[Element], p: Dict[str, Any],
         return elements
     layout = str(p.get("layout") or ("fullscreen" if template in FULLSCREEN else "below_face"))
     if layout == "fullscreen":
-        return [Element("BG · Fondo", "rect", (540, 960), (1080, 1920), b["background"], motion="none", backdrop=True), *elements]
+        # Do not cover the speaker with a half-empty panel: everything waits until just
+        # before the first item that is revealed on a spoken word.
+        items = [e.at for e in elements if not e.name.startswith("TXT · Encabezado")]
+        lead = max(0.0, min(items, default=0.0) - LEAD_IN)
+        for e in elements:
+            e.at = max(e.at, lead)
+        _fit_band(elements, float(p.get("faceBottom") or FULL_TOP), BELOW_FACE[1])
+        backdrop = Element("BG · Fondo", "rect", (540, 960), (1080, 1920), b["background"], lead, motion="none", backdrop=True, opacity=BACKDROP_OPACITY)
+        return [backdrop, *elements]
     if layout != "below_face":
         raise ValueError("«layout» debe ser below_face o fullscreen")
-    top, bottom = float(p.get("faceBottom") or BELOW_FACE[0]), BELOW_FACE[1]
-    y1, y2 = min(e.bbox[1] for e in elements), max(e.bbox[3] for e in elements)
-    scale = min(1.0, (bottom - top) / (y2 - y1))
-    if scale <= 0 or any(e.kind == "text" and e.font_size * scale < 34 for e in elements):
+    if not _fit_band(elements, float(p.get("faceBottom") or BELOW_FACE[0]), BELOW_FACE[1]):
         raise ValueError("El gráfico no cabe debajo de la cara: usa layout=fullscreen o acorta el texto")
-    shift = (top + bottom) / 2
-    for e in elements:
-        e.center = (CENTER_X + (e.center[0] - CENTER_X) * scale, shift + (e.center[1] - (y1 + y2) / 2) * scale)
-        e.size = (e.size[0] * scale, e.size[1] * scale)
-        e.font_size, e.leading = round(e.font_size * scale, 1), round(e.leading * scale, 1)
     return elements
 
 

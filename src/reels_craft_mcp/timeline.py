@@ -12,6 +12,7 @@ from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.caption_pages import paginate
 from reels_craft_mcp.craft_client import REPO_ROOT, CraftClient
 from reels_craft_mcp.graphic_templates import text_width
+from reels_craft_mcp.safe_zones import zone
 from reels_craft_mcp.graphics import BACKGROUND_ID, FPS, beats_with_times, build_background, sync_graphics
 from reels_craft_mcp.srt_export import write_srt
 from reels_craft_mcp.voice_track import timeline_words
@@ -273,8 +274,17 @@ class _Assembler:
 
     def captions(self, words: List[Dict[str, Any]], style: str) -> List[Dict[str, Any]]:
         """Native, editable captions inside the safe caption band."""
-        pages = paginate(words, style)
         look = CAPTION_STYLES[style]
+        left, _top, right, _bottom = zone("captions")
+
+        # Captions are centred on W/2 but the band is asymmetric (wider margin on the
+        # right for the platform buttons), so the usable width is twice the nearer edge.
+        usable = 2 * min(W / 2 - left, right - W / 2)
+
+        def fits_line(line: str) -> bool:
+            return text_width(line, look["size"], "Inter", look["fontStyle"]) + 2 * look["outline"] <= usable
+
+        pages = paginate(words, style, fits_line)
         self.fc.run("captions.newTrack", format="Subtitle", name="S1_Captions", language=str(self.m.get("language") or "es"))
         self.fc.run(
             "captions.setStyle", track="C1", font="Inter", color="#FFFFFF", background=False, outlineColor="#0B1120",
