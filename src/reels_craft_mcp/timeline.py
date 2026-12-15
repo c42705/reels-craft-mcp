@@ -100,8 +100,10 @@ class _Assembler:
                 from reels_craft_mcp.face_reframe import analyze_reframe_track
                 from reels_craft_mcp.fit_background import fit_scale_percent, make_blur_background, needs_fit
 
-                track = analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
-                if needs_fit(track):
+                # framing "fit" (set per project) skips face analysis: slides and graphics are not people.
+                forced = self.m.get("framing") == "fit"
+                track = {} if forced else analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
+                if forced or needs_fit(track):
                     use_fit = True
                     if blur_bg is None:
                         blur_bg = make_blur_background(src, self.root / self.m["layout"]["broll"] / "blur_bg.mp4")
@@ -110,6 +112,8 @@ class _Assembler:
                 bg = self.place(blur_bg, "V1", seg["start"], seg["end"], f"s{n:02d} · FONDO · {label}", seg["sourceStart"])
                 a = self.place(voice, "A1", seg["start"], seg["end"], f"s{n:02d} · VOZ · {label}", seg["sourceStart"])
                 self.fc.run("clip.link", clips=[bg, a])
+                # Punch-ins go on the blurred background, which has no text to crop.
+                zoomed = self._punch_ins(bg, seg, 100.0, words, zoomed if n == 1 else not zoomed)
                 v = self.place(src, "V2", seg["start"], seg["end"], f"s{n:02d} · ENCAJE · {label}", seg["sourceStart"])
                 # No punch-ins here: zooming a full-width slide crops its edge text.
                 self.param(v, "scale", fit_scale_percent(src_w))

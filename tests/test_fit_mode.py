@@ -88,3 +88,15 @@ class TestMakeBlurBackground(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExplicitSubjectSignal(unittest.TestCase):
+    def test_no_subject_frames_means_fit(self) -> None:
+        from reels_craft_mcp.fit_background import needs_fit
+        track = {"keyframes": [{"time": i, "xRatio": 0.1 + 0.2 * (i % 4), "found": False} for i in range(10)]}
+        self.assertTrue(needs_fit(track))
+
+    def test_real_subject_means_reframe(self) -> None:
+        from reels_craft_mcp.fit_background import needs_fit
+        track = {"keyframes": [{"time": i, "xRatio": 0.4, "found": i % 2 == 0} for i in range(10)]}
+        self.assertFalse(needs_fit(track))

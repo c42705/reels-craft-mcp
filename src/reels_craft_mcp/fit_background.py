@@ -27,6 +27,10 @@ def needs_fit(track: dict[str, Any]) -> bool:
     kfs: list[dict[str, Any]] = track.get("keyframes") or []
     if not kfs:
         return True
+    if any("found" in kf for kf in kfs):
+        # Explicit signal from face_reframe: fit unless a real subject shows up in >= 20 % of frames.
+        share = sum(1 for kf in kfs if kf.get("found")) / len(kfs)
+        return share < 0.2
     ratios = [float(kf["xRatio"]) for kf in kfs]
     if all(r == 0.5 for r in ratios):
         return True

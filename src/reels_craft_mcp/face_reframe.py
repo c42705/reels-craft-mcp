@@ -129,25 +129,30 @@ def _sample_rgb_frames(
     return frames
 
 
-def estimate_subject_center_x(
+def _estimate_subject(
     rgb_frame: np.ndarray,
     detector_fn: Callable[[np.ndarray], float | None] | None = None,
-) -> float:
-    """Estimate normalized horizontal subject center in [0.0, 1.0]."""
+) -> tuple[float, bool]:
+    """Return (normalized subject x in [0, 1], whether a real subject was found).
+
+    `found` is True only for a detector hit or a skin-tone subject. The contrast
+    fallback always returns a point, so it reports found=False: slides and
+    graphics are not people.
+    """
     if detector_fn is not None:
         detected = detector_fn(rgb_frame)
         if detected is not None and not isinstance(detected, bool):
             val = float(detected)
             if math.isfinite(val):
-                return _clamp01(val)
+                return _clamp01(val), True
 
     arr = np.asarray(rgb_frame, dtype=np.float32)
     if arr.ndim < 2 or arr.shape[0] == 0 or arr.shape[1] == 0:
-        return 0.5
+        return 0.5, False
     if arr.ndim == 2:
         arr = np.stack([arr, arr, arr], axis=-1)
     elif arr.shape[2] < 3:
-        return 0.5
+        return 0.5, False
 
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
     y = 0.299 * r + 0.587 * g + 0.114 * b
@@ -171,9 +176,17 @@ def estimate_subject_center_x(
     if skin_count >= max(8, int(0.004 * height * width)):
         skin_cols = skin_mask.astype(np.float32).sum(axis=0)
         x_skin = float((skin_cols * x_coords).sum() / float(skin_count))
-        return _clamp01(x_skin if x_contrast is None else (0.8 * x_skin + 0.2 * x_contrast))
+        return _clamp01(x_skin if x_contrast is None else (0.8 * x_skin + 0.2 * x_contrast)), True
 
-    return _clamp01(x_contrast) if x_contrast is not None else 0.5
+    return (_clamp01(x_contrast) if x_contrast is not None else 0.5), False
+
+
+def estimate_subject_center_x(
+    rgb_frame: np.ndarray,
+    detector_fn: Callable[[np.ndarray], float | None] | None = None,
+) -> float:
+    """Estimate normalized horizontal subject center in [0.0, 1.0]."""
+    return _estimate_subject(rgb_frame, detector_fn)[0]
 
 
 def analyze_reframe_track(
@@ -197,10 +210,10 @@ def analyze_reframe_track(
     prev_x: float | None = None
 
     for t, frame in samples:
-        raw_x = estimate_subject_center_x(frame, detector_fn=detector_fn)
+        raw_x, found = _estimate_subject(frame, detector_fn=detector_fn)
         smoothed = _clamp01(raw_x if prev_x is None else (alpha * raw_x + (1.0 - alpha) * prev_x))
         prev_x = smoothed
-        keyframes.append({"time": round(float(t), 3), "xRatio": round(smoothed, 4)})
+        keyframes.append({"time": round(float(t), 3), "xRatio": round(smoothed, 4), "found": found})
 
     if not keyframes:
         keyframes.append({"time": 0.0, "xRatio": 0.5})
