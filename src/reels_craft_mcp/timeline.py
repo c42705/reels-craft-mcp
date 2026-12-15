@@ -23,6 +23,7 @@ SFX_DIR = REPO_ROOT / "skills" / "reels-craft" / "assets" / "sfx"
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
 MAX_STATIC = 4.5
 PUNCH = 1.10
+PACING_STATIC = {"calmado": 7.0, "medio": MAX_STATIC, "rapido": 3.0}  # longest hold without a punch-in
 CAPTION_STYLES: Dict[str, Dict[str, Any]] = {  # px in the 1080x1920 frame
     "educativo": {"fontStyle": "Bold", "size": 64, "outline": 6},
     "energico": {"fontStyle": "Black", "size": 72, "outline": 10},
@@ -97,13 +98,13 @@ class _Assembler:
             label = (seg.get("text") or "").strip()[:32]
             use_fit = False
             if horizontal:
-                from reels_craft_mcp.face_reframe import analyze_reframe_track
                 from reels_craft_mcp.fit_background import fit_scale_percent, make_blur_background, needs_fit
 
-                # framing "fit" (set per project) skips face analysis: slides and graphics are not people.
-                forced = self.m.get("framing") == "fit"
-                track = {} if forced else analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
-                if forced or needs_fit(track):
+                # The plan's framing wins: fit = whole frame (slides, screens), reframe = always
+                # follow the person, auto = per segment from the face analysis.
+                framing = self._framing()
+                track = {} if framing == "fit" else self._track(src, seg)
+                if framing == "fit" or (framing == "auto" and needs_fit(track)):
                     use_fit = True
                     if blur_bg is None:
                         blur_bg = make_blur_background(src, self.root / self.m["layout"]["broll"] / "blur_bg.mp4")
@@ -126,7 +127,7 @@ class _Assembler:
                 self.fc.run("clip.link", clips=[v, a])
                 zoomed = self._punch_ins(v, seg, base, words, zoomed if n == 1 else not zoomed)
                 if horizontal:
-                    self._reframe(v, src, seg, src_w * base / 100.0)
+                    self._reframe(v, seg, src_w * base / 100.0, track)
         return float(self.m["segments"][-1]["end"])
 
     def _punch_ins(self, clip: int, seg: Dict[str, Any], base: float, words: List[Dict[str, Any]], zoomed: bool) -> bool:
@@ -138,10 +139,14 @@ class _Assembler:
         last = float(seg["start"])
         if last > 0:
             self.changes.append(last)
+        personality = (self.m.get("editPlan") or {}).get("personality") or {}
+        if personality.get("punchIns") is False:
+            return zoomed
+        max_static = PACING_STATIC.get(str(personality.get("pacing") or "medio"), MAX_STATIC)
         starts = [w["start"] for w in words if seg["start"] < w["start"] < seg["end"] - 0.8]
-        while seg["end"] - last > MAX_STATIC:
-            options = [t for t in starts if last + 1.5 <= t <= last + MAX_STATIC]
-            at = options[-1] if options else last + MAX_STATIC
+        while seg["end"] - last > max_static:
+            options = [t for t in starts if last + 1.5 <= t <= last + max_static]
+            at = options[-1] if options else last + max_static
             if at >= seg["end"] - 0.5:
                 break
             self.param(clip, "scale", scale(zoomed), at)
@@ -151,14 +156,32 @@ class _Assembler:
             last = at
         return zoomed
 
-    def _reframe(self, clip: int, src: Path, seg: Dict[str, Any], scaled_w: float) -> None:
-        """Follow the speaker with editable horizontal position keyframes."""
+    def _framing(self) -> str:
+        """Plan framing, else the legacy manifest key, else the face analysis, else auto."""
+        plan = self.m.get("editPlan") or {}
+        analysis = self.m.get("sourceAnalysis") or {}
+        return str(plan.get("framing") or self.m.get("framing") or analysis.get("recommendedFraming") or "auto")
+
+    def _track(self, src: Path, seg: Dict[str, Any]) -> Dict[str, Any]:
+        """Face keyframes for one segment: YuNet samples from analyze_source, else the legacy detector."""
+        analysis = self.m.get("sourceAnalysis") or {}
+        if analysis.get("samples"):
+            from reels_craft_mcp.person_check import segment_track
+
+            return segment_track(analysis, seg["sourceStart"], seg["sourceEnd"])
         from reels_craft_mcp.face_reframe import analyze_reframe_track
 
-        track = analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
+        return analyze_reframe_track(src, in_sec=seg["sourceStart"], out_sec=seg["sourceEnd"], sample_fps=1.0)
+
+    def _reframe(self, clip: int, seg: Dict[str, Any], scaled_w: float, track: Dict[str, Any]) -> None:
+        """Follow the speaker with editable horizontal position keyframes."""
         limit, prev = (scaled_w - W) / 2, None
         keys = []
-        for kf in track["keyframes"]:
+        kfs = track.get("keyframes") or []
+        # Frames without a face would pull the crop back to the centre: hold the last face instead.
+        if any(kf.get("found") for kf in kfs):
+            kfs = [kf for kf in kfs if kf.get("found", True)]
+        for kf in kfs:
             x = W / 2 + max(-limit, min(limit, (0.5 - kf["xRatio"]) * scaled_w))
             if prev is None or abs(x - prev) > 12:
                 keys.append((min(seg["start"] + kf["time"], seg["end"] - 1 / FPS), x))

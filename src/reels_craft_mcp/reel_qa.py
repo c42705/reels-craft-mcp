@@ -22,6 +22,9 @@ from reels_craft_mcp.workflows import probe_media
 MIN_FREE_GB = 3.0
 
 
+# Longest allowed static stretch per planned pacing (a calm video may hold a shot longer).
+_PACING_QA = {"calmado": 7.5, "medio": 5.0, "rapido": 3.5}
+
 def _check(cid: str, ok: bool, detail: str, blocking: bool = True) -> Dict[str, Any]:
     return {"id": cid, "ok": ok, "detail": detail, "blocking": blocking}
 
@@ -212,7 +215,10 @@ def qa_report(project_dir: str) -> Dict[str, Any]:
     lufs, peak = measure_loudness(video)
     checks = [
         _check("hook_visible", bool(hook_g) and min(g["timelineRange"][0] for g in hook_g) <= 1 / 30, "El gráfico del hook empieza en el fotograma 0" if hook_g else "El hook no tiene texto en pantalla"),
-        qa_checks.check_visual_change(manifest["edit"]["visualChanges"], manifest["edit"]["duration"]),
+        qa_checks.check_visual_change(
+            manifest["edit"]["visualChanges"], manifest["edit"]["duration"],
+            max_static=_PACING_QA.get(str(((manifest.get("editPlan") or {}).get("personality") or {}).get("pacing") or "medio"), 5.0),
+        ),
         qa_checks.check_pauses(words, intentional=inside),
         qa_checks.check_caption_coverage(words, pages),
         qa_checks.check_safe_zones(boxes),

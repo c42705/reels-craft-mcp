@@ -50,6 +50,46 @@ def _write_plan(root: Path, manifest: Dict[str, Any]) -> None:
         (brief / "guion.md").write_text(f"# {plan['title']}\n\n{body}\n", encoding="utf-8")
 
 
+_FRAMING_FROM_DETECTION = {"person": "reframe", "fit": "fit", "mixed": "auto"}
+
+
+def _analyze_source(args: Args) -> Dict[str, Any]:
+    """Raw mode, before planning: is there a person on screen? Stores the answer in the manifest."""
+    from reels_craft_mcp import person_check
+
+    root = Path(_dir(args)).expanduser().resolve()
+    manifest = pm.load_manifest(root)
+    source = manifest.get("source") or {}
+    src = root / source["relativePath"] if source.get("relativePath") else Path(str(source.get("path") or ""))
+    result = person_check.detect_people(src, fps=float(args.get("fps") or 1.0))
+    rec = person_check.recommend_framing(result)
+    framing = _FRAMING_FROM_DETECTION.get(rec["framing"], "auto")
+    manifest["sourceAnalysis"] = {
+        "detector": "yunet",
+        "frames": result.get("frames", 0),
+        "withFace": result.get("withFace", 0),
+        "share": rec["share"],
+        "medianFaceWidth": rec["medianFaceWidth"],
+        "recommendedFraming": framing,
+        "reason": rec["reason"],
+        "samples": result.get("samples") or [],
+    }
+    pm.save_manifest(root, manifest)
+    return {
+        "ok": True,
+        "personDetected": rec["share"] >= 0.2,
+        "share": rec["share"],
+        "recommendedFraming": framing,
+        "reason": rec["reason"],
+        "next": (
+            "Decide en el plan 'framing' (auto|reframe|fit) según el guion, no solo la detección: "
+            "recorta (reframe) cuando la persona y su expresión importan; usa fit si hay texto, "
+            "pantallas o planos abiertos. Añade 'personality' (tone, pacing calmado|medio|rapido, "
+            "punchIns, captionStyle) acorde con lo que se dice."
+        ),
+    }
+
+
 def _approve(args: Args) -> Dict[str, Any]:
     root = Path(_dir(args)).expanduser().resolve()
     check = reel_qa.preflight_check(str(root))
@@ -107,6 +147,7 @@ def _schema(required: List[str], **props: Any) -> Dict[str, Any]:
 
 _STR, _BOOL, _IDS = {"type": "string"}, {"type": "boolean", "default": False}, {"type": "array", "items": {"type": "string"}}
 REEL_TOOLS: List[Tuple[str, str, Dict[str, Any], Callable[[Args], Dict[str, Any]]]] = [
+    ("analyze_source", "Raw mode, run after auto_cut_raw and BEFORE writing the plan: YuNet face detection over the source. Says whether a person is on screen and recommends framing (reframe|fit|auto). The plan then decides framing and personality from the script.", _schema([], fps={"type": "number", "default": 1.0}), _analyze_source),
     ("save_edit_plan", "G1: validate and save the beat plan as a draft (beats, 3-5 hook variants, graphics per beat). Saving always clears a previous approval. Templates: " + "; ".join(f"{k}({v})" for k, v in TEMPLATE_PARAMS.items()), _schema(["plan"], plan={"type": "object"}), _save_plan),
     ("preflight_check", "G1: check plan, media, disk, safe zones, licences and FilmCraft/EffectCraft before asking for approval.", _schema([]), lambda a: reel_qa.preflight_check(_dir(a))),
     ("approve_edit_plan", "G1: record the USER's explicit approval. Never call it without the user having approved this exact plan.", _schema(["approvedBy"], approvedBy=_STR), _approve),

@@ -29,3 +29,8 @@ build/
 *.ecproj
 *.srt
 !skills/reels-craft/assets/sfx/*.wav
+
+# Herramientas locales (instaladas por scripts/install.sh, no se versionan)
+tools/motion/node_modules/
+tools/motion/out/
+tools/vision/.venv/

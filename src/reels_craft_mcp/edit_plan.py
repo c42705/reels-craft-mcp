@@ -13,6 +13,10 @@ _VALID_INTENTS = frozenset(
 )
 _ID_RE = re.compile(r"^b\d{2}$")
 _IGNORED_HASH_KEYS = frozenset({"approval", "status"})
+# reframe: 9:16 crop following the face; fit: whole frame over a blurred background;
+# auto: decide per segment from the YuNet face analysis (analyze_source).
+FRAMINGS = ("auto", "reframe", "fit")
+PACINGS = ("calmado", "medio", "rapido")
 
 
 def _is_finite_num(v: Any) -> bool:
@@ -58,6 +62,19 @@ def validate_plan(plan: Any, templates: Collection[str]) -> list[str]:
         errors.append('"hookVariants" debe ser una lista de textos.')
     elif not 3 <= len(hv) <= 5:
         errors.append('Debe haber entre 3 y 5 "hookVariants".')
+
+    # Optional creative direction: how the source is framed and the video's own personality.
+    if plan.get("framing") not in (None, *FRAMINGS):
+        errors.append(f'"framing" debe ser uno de {", ".join(FRAMINGS)}.')
+    pers = plan.get("personality")
+    if pers is not None:
+        if not isinstance(pers, dict):
+            errors.append('"personality" debe ser un objeto (tone, pacing, punchIns, captionStyle, notes).')
+        else:
+            if pers.get("pacing") not in (None, *PACINGS):
+                errors.append(f'"personality.pacing" debe ser uno de {", ".join(PACINGS)}.')
+            if "punchIns" in pers and not isinstance(pers["punchIns"], bool):
+                errors.append('"personality.punchIns" debe ser true o false.')
 
     beats = plan.get("beats")
     if not isinstance(beats, list) or len(beats) == 0:

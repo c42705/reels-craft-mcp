@@ -9,7 +9,7 @@ Requiere el plan aprobado por el usuario (router `reels-craft`, G1).
 
 ## Herramientas permitidas
 
-`init_project`, `get_project_manifest`, `probe_media`, `auto_cut_raw`, `transcribe_media`, `correct_transcript`,
+`init_project`, `get_project_manifest`, `probe_media`, `auto_cut_raw`, `analyze_source`, `transcribe_media`, `correct_transcript`,
 `save_edit_plan`, `preflight_check`, `approve_edit_plan`, `build_graphics`, `assemble_reel`,
 `export_reel`, `qa_report`, `set_music`, `add_credit`, `search_broll`, `auto_reframe_9x16`, `voice_enhance_lufs`.
 
@@ -18,9 +18,11 @@ Requiere el plan aprobado por el usuario (router `reels-craft`, G1).
 1. **Corta y alinea (antes de planificar beats):**
    - `auto_cut_raw` con `mediaPath`, `language="auto"` y `projectDir`. Devuelve `segments` (intervalos `[sourceStart, sourceEnd]`), `retakes`, `fillers`, `words`, `cues` y `languageWarning`.
    - Revisa `languageWarning`: si el idioma detectado no es el esperado, regenera con `language=<código>` o pregunta.
+   - `analyze_source` con `projectDir`: detecta con YuNet (local) si hay una persona en pantalla y recomienda `reframe`, `fit` o `auto`.
 2. **Revisa la transcripción:** lee el texto de `segments` y corrige nombres propios y términos mal oídos con `correct_transcript` (`corrections=[{heard, correct}]`). Si no sabes qué se dijo, pregunta.
 3. **Planifica beats sobre los límites de los cortes:**
    - Cada beat debe empezar/terminar en un límite de `segments` (no a mitad de un segmento).
+   - Fija `framing` y `personality` en el plan según el guion y el resultado de `analyze_source` (ver "Encuadre y personalidad" en `reels-craft`). No recortes por defecto.
    - Las tomas descartadas (`retakes`) van solas a `V4_alt` al montar. El primer beat es el `hook`.
 4. **G1 (router):** `save_edit_plan` → `preflight_check` → muestra la tabla → espera aprobación → `approve_edit_plan`.
 5. **Gráficos:** `build_graphics` (crea `.ecproj` + render alfa para cada `graphic` del plan).

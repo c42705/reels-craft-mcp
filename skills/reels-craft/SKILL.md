@@ -56,6 +56,11 @@ mode: "raw" | "text"
 style: "educativo" | "energico"
 targetDurationSec: [min, max]          # números
 hookVariants: string[]                 # 3 a 5 variantes
+framing?: "auto" | "reframe" | "fit"   # opcional; ver "Encuadre y personalidad"
+personality?: {                        # opcional; cada vídeo tiene la suya
+  tone?: string, pacing?: "calmado"|"medio"|"rapido",
+  punchIns?: bool, captionStyle?: string, notes?: string
+}
 beats: [                               # al menos 1; el primero debe ser hook
   {
     "id": "b01" | "b02" | ...          # formato bNN
@@ -105,3 +110,14 @@ Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`
 - `references/project-layout.md` — carpetas, pistas y reglas de versionado.
 - `references/motion-tokens.md` — tiempos de animación, captions, marca, audio.
 - `references/mcp-recipes.md` — parámetros exactos de FilmCraft/EffectCraft.
+
+## Encuadre y personalidad (modo raw)
+
+`analyze_source` (YuNet, local) dice si hay una persona en pantalla y recomienda un encuadre. La detección es un dato; **la decisión la toma el plan según lo que se dice**:
+
+- `reframe`: recorte 9:16 que sigue la cara. Cuando la persona, su expresión y su energía son el contenido.
+- `fit`: el cuadro completo sobre fondo difuminado. Cuando hay diapositivas, pantallas, texto o planos abiertos que no se deben recortar, aunque aparezca alguien.
+- `auto`: decide por segmento con las caras detectadas (material mixto).
+
+No todos los vídeos se recortan. Define también `personality` a partir del guion: una charla reflexiva va `calmado` y con pocos o ningún punch-in (`punchIns: false`); un consejo rápido va `rapido`. El ritmo (`pacing`) cambia cada cuánto hay un punch-in y el umbral de QA de planos estáticos (7,5 s / 5 s / 3,5 s). Explica al usuario el encuadre y la personalidad elegidos al presentar el plan.
+
