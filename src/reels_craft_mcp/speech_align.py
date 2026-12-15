@@ -175,7 +175,11 @@ def _transcribe_faster_whisper(
         str(wav_path),
         language=lang,
         word_timestamps=True,
-        vad_filter=True,
+        # Silero VAD drops quiet speech (a lowered voice mid-sentence vanished from SOC_666);
+        # the silence cut already removes the pauses, so transcribe everything.
+        vad_filter=False,
+        beam_size=5,
+        condition_on_previous_text=False,
     )
     words: List[Dict[str, Any]] = []
     for seg in segments:
@@ -191,6 +195,9 @@ def _transcribe_faster_whisper(
                 continue
             words.append({"word": txt, "start": round(st, 3), "end": round(en, 3)})
     return words
+
+
+MAX_UNHEARD_TRIM = 1.0  # longest untranscribed edge of a speech range that is still treated as silence
 
 
 def cover_words(
@@ -218,7 +225,13 @@ def cover_words(
     for a, b in merged:  # trim leftover silence so joined cuts leave at most 0.35 s
         inside = [w for w in words if a - 0.02 <= float(w["start"]) and float(w["end"]) <= b + 0.02]
         if inside:
-            a, b = max(a, float(inside[0]["start"]) - 0.1), min(b, float(inside[-1]["end"]) + 0.24)
+            # Only trim short margins: a long margin with no words is speech the
+            # transcriber missed (quiet voice), and cutting it loses real content.
+            first, last = float(inside[0]["start"]) - 0.1, float(inside[-1]["end"]) + 0.24
+            if first - a <= MAX_UNHEARD_TRIM:
+                a = max(a, first)
+            if b - last <= MAX_UNHEARD_TRIM:
+                b = min(b, last)
         out.append((round(a, 3), round(b, 3)))
     return out
 

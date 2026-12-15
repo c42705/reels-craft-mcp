@@ -105,6 +105,12 @@ class TestSpeechAlign(unittest.TestCase):
         self.assertEqual(out, [(0.9, 2.4), (4.94, 5.42)])
         self.assertEqual(sa.cover_words([(0.0, 6.0)], words, 8.0), [(0.9, 5.54)])
 
+    def test_untranscribed_speech_is_kept(self) -> None:
+        # The detector heard sound for 4 s but the transcriber only caught the first two
+        # words: the remaining 3 s are quiet speech, not silence, and must stay.
+        words = [{"word": "three", "start": 22.1, "end": 22.4}, {"word": "sources,", "start": 22.45, "end": 22.8}]
+        self.assertEqual(sa.cover_words([(22.08, 26.07)], words, 60.0), [(22.08, 26.07)])
+
     def test_replace_phrase_keeps_timing(self) -> None:
         words = [{"word": "at", "start": 0.0, "end": 0.2}, {"word": "Stargaty,", "start": 0.2, "end": 0.8}]
         self.assertEqual(sa.replace_phrase(words, "stargaty", "Stargety,"), 1)

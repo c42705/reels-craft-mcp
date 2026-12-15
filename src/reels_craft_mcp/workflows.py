@@ -256,12 +256,25 @@ def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] =
     metrics = em.analyze_audio_ebur128(voice_wav)
     health = em.evaluate_audio_health(metrics)
 
-    language, language_warning = sa.choose_language(str(opts.get("language") or "auto"), *sa.detect_language(voice_wav))
+    # Transcribe the untouched source audio: the denoised voice WAV (afftdn) erases a
+    # lowered voice, and the transcriber then misses whole phrases. Same 1:1 timing.
+    asr_wav = voice_wav.with_name(voice_wav.stem + "_asr16k.wav")
+    if info["hasAudio"]:
+        subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_path), "-vn",
+             "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(asr_wav)],
+            check=True, timeout=180,
+        )
+    else:
+        asr_wav = voice_wav
+    language, language_warning = sa.choose_language(str(opts.get("language") or "auto"), *sa.detect_language(asr_wav))
     source_words, transcriber_used = sa.transcribe_words_hybrid(
-        voice_wav, language=language,
+        asr_wav, language=language,
         elevenlabs_key=str(cfg.get("elevenlabsApiKey") or ""),
         deepgram_key=str(cfg.get("deepgramApiKey") or ""),
     )
+    if asr_wav != voice_wav:
+        asr_wav.unlink(missing_ok=True)
     if not source_words and bool(opts.get("useGemini", True)):
         gem_cues, transcriber_used = _transcribe_wav_chunked(voice_wav, orig_dur, language, use_gemini=True)
         source_words = [{"word": w["w"], "start": w["start"], "end": w["end"]} for w in _words_from_segments(gem_cues)]
