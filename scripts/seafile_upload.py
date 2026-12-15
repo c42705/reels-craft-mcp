@@ -110,6 +110,17 @@ class SeafileClient:
         return {"file": local.name, "response": result}
 
 
+def _read_dotenv(path: Path) -> Dict[str, str]:
+    """KEY=value lines from the git-ignored .env; the environment still wins."""
+    values: Dict[str, str] = {}
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and key.strip() and not key.lstrip().startswith("#"):
+                values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("files", nargs="+", type=Path, help="archivos locales a subir")
@@ -139,10 +150,11 @@ def main(argv: List[str] | None = None) -> int:
         print("Para subirlos de verdad añade --yes.")
         return 0
 
-    base = os.environ.get("SEAFILE_URL", "").strip()
-    token = os.environ.get("SEAFILE_TOKEN", "").strip()
+    dotenv = _read_dotenv(Path(__file__).resolve().parent.parent / ".env")
+    base = (os.environ.get("SEAFILE_URL") or dotenv.get("SEAFILE_URL", "")).strip()
+    token = (os.environ.get("SEAFILE_TOKEN") or dotenv.get("SEAFILE_TOKEN", "")).strip()
     if not base or not token:
-        print("Faltan SEAFILE_URL y SEAFILE_TOKEN en el entorno. No se ha subido nada.", file=sys.stderr)
+        print("Faltan SEAFILE_URL y SEAFILE_TOKEN (entorno o .env). Usa scripts/seafile_token.py. No se ha subido nada.", file=sys.stderr)
         return 3
     client = SeafileClient(base, token)
     try:
