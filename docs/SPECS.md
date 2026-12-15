@@ -315,7 +315,7 @@ skills/
 ```
 
 > [!NOTE]
-> Hoy existe `skills/behind-person-comp/SKILL.md`; debe renombrarse o fusionarse en `reel-hook-behind`.
+> `behind-person-comp` y `raw-to-reel-artcraft` se retiraron: las sustituyen `reel-hook-behind` y `reel-talking-head`. Pendiente: `reel-reframe-vertical`.
 
 #### Reglas de diseño de cada `SKILL.md`
 * **Gates obligatorios:** ninguna skill construye nada sin pasar por G0/G1 del router. Ante una duda que cambie el resultado, se pregunta al usuario.
@@ -369,7 +369,7 @@ Una tool `qa_report` (M2) evalúa el proyecto o el preview y bloquea la entrega 
 - [x] **Inventario de capacidades de FilmCraft/EffectCraft** (pistas deshabilitadas, marcadores, keyframes de volumen/transform, pistas de texto, clips enlazados, **decodificación de ProRes 4444 con alfa**, formatos de render con alfa de EffectCraft) → `skills/reels-craft/references/mcp-recipes.md`.
 - [x] **Carpeta de proyecto + manifiesto:** creación de la estructura por defecto (o adopción de una propuesta por el usuario), `edit_manifest.json` con `layout` y trazabilidad, y `REELS_CRAFT_PROJECTS_DIR` (`project_manager.py`, tools `init_project` y `get_project_manifest`).
 - [x] **Audio alineado a la fuente:** `auto_cut_raw` emite `voice_clean_full.wav` con la duración de la fuente (`workflows.py`).
-- [x] **Timestamps por palabra fiables (híbrido):** API por defecto (**ElevenLabs Scribe** —misma API key que TTS— o **Deepgram Nova-3**) + fallback local ligero (**`faster-whisper`** en CPU, verificado en E2E con 223 palabras). Los cues se guardan en tiempo de fuente (`speech_align.py`).
+- [x] **Timestamps por palabra fiables (híbrido):** API por defecto (**ElevenLabs Scribe** —misma API key que TTS— o **Deepgram Nova-3**) + fallback local ligero (**`faster-whisper`** en CPU, verificado en E2E). El idioma se detecta solo (`language: auto`): la primera prueba E2E forzó español sobre un vídeo en inglés y sus subtítulos no eran válidos. Los cortes nunca eliminan una palabra reconocida (`cover_words`). Los cues se guardan en tiempo de fuente (`speech_align.py`).
 - [x] Detección de retakes y muletillas en `auto_cut_raw` (`speech_align.py`).
 - [x] Ejecutar el pipeline E2E con `SOC_602...MOV` (G0 → G1 → G2 → G3):
   1. `reels-craft.auto_cut_raw` → 21 segmentos, voz alineada, 223 palabras (`faster-whisper`) y `.srt`.
@@ -380,22 +380,25 @@ Una tool `qa_report` (M2) evalúa el proyecto o el preview y bloquea la entrega 
 - [x] Revisar la calidad del borde del matte: subido default a `workWidth=540` (recorte nítido en pelo, lentes y hombros a `1080×1920`) y secuencia PNG RGBA para EffectCraft.
 - [x] Documentar las peculiaridades reales de comandos/parámetros de `filmcraft` y `effectcraft` en `mcp-recipes.md`.
 
-### M2 — Gates, calidad editorial, plantillas y motion (`SIGUIENTE`)
-- [ ] Router `reels-craft` con **G0 (preguntas) y G1 (plan + preflight, aprobación obligatoria)**.
-- [ ] Tool `plan_edit` (beats + variantes de hook + tratamiento visual) reutilizando `director_engine.py` y `creative_pack.txt`.
-- [ ] Tool `preflight_check` (media, VFR/HDR, disco, capacidades, keys, safe zones del plan, licencias).
-- [ ] Estructura `skills/` (router + sub-skills de la sección 3.11), catálogo base de SFX con licencia, `safe_zones.json` (preset `universal`) como fuente única y `motion-tokens.md`.
-- [ ] Biblioteca de plantillas `.ectemplate` / `.ecproj` (títulos detrás del sujeto, lower thirds, captions palabra por palabra, plantillas explicativas de la sección 3.9), versionadas en `templates/` del repo.
-- [ ] Tool `refresh_graphic_render` (`.ecproj` → render `vNNN+1` con alfa → re-vínculo en `V3`).
-- [ ] Generador de captions estilizados como texto nativo editable, sincronizados a las palabras alineadas.
-- [ ] Punch-ins y reencuadre como keyframes en FilmCraft a partir de `panKeyframes` / `headBand`.
-- [ ] Tool `qa_report` (sección 3.12) + informe de revisión.
-- [ ] Fuente de música con licencia y selección por mood del plan (hoy `search_broll` solo cubre lo visual).
+### M2 — Gates, calidad editorial, plantillas y motion (`EN CURSO`)
+- [x] Router `reels-craft` con **G0 (preguntas) y G1 (plan + preflight, aprobación obligatoria)**.
+- [x] Plan por beats: lo redacta el agente y `save_edit_plan` lo valida; `approve_edit_plan` registra la aprobación con hash (cambiar el plan la anula).
+- [x] Tool `preflight_check` (media, VFR/HDR, disco, apps, safe zones del plan, licencia de la música). Pendiente: comprobar API keys.
+- [x] Estructura `skills/`, SFX propios (CC0), `safe_zones.json` y `motion-tokens.md`. Pendiente: `reel-reframe-vertical` y que `migrated/` lea `safe_zones.json`.
+- [x] Siete plantillas declarativas (`graphic_templates.py`): título, lista, contador, comparativa, pasos, callout y texto detrás. Pendiente: lower third, tarjeta con icono, barra de progreso y control maestro de marca dentro del `.ecproj`.
+- [x] Tool `refresh_graphic_render` (`.ecproj` → render `vNNN+1` con alfa → re-vínculo en `V3`).
+- [x] Captions nativos editables sincronizados a las palabras. Pendiente: resaltar la palabra activa (FilmCraft solo aplica estilo por pista).
+- [x] Punch-ins y reencuadre como keyframes en FilmCraft. Pendiente: probar el reencuadre con una entrevista horizontal real.
+- [x] Tool `qa_report` (sección 3.12), hoja de contactos e `informe.md`.
+- [ ] Fuente de música con licencia y selección por mood. Hoy `set_music` acepta un archivo del usuario y crea el ducking con keyframes.
+
+> [!NOTE]
+> Propuesta detallada de mejora creativa (dinamismo, B-roll libre, música, captions cinéticos, Blender): [docs/PLAN_M3_CREATIVO.md](PLAN_M3_CREATIVO.md). Pendiente de evaluación.
 
 ### M3 — Flujo Texto → Reel (la IA inventa todo)
-- [ ] Exponer como tools el guion por beats (`narrative_script` / `creative_pack`) y la TTS por frase con timestamps (**ElevenLabs** con clonación de voz + **Gemini TTS** + fallback gratis `edge-tts`, reutilizando `tts_engine.py`, `tts_voices.py`, `tts_vtt.py`).
+- [x] Guion por beats y TTS por beat con timestamps (`synthesize_plan_voice`: `edge-tts` probado; Gemini TTS disponible sin probar). Pendiente: **ElevenLabs** y clonación de voz.
 - [ ] Visuales por beat: stock + ilustraciones/iconos (`illustrations_engine.py`) + **imágenes IA con Gemini Image** (animadas en EffectCraft/FilmCraft; sin video IA por ahora) + plantillas explicativas, con alternativas en `V4_alt`.
-- [ ] Skill `reel-from-text` con G0/G1 (aprobación del guion) y regeneración por beat ("regenerar `b04`").
+- [x] Skill `reel-from-text` con G0/G1 y regeneración por beat.
 - [ ] Sustitución de la voz TTS por grabación propia sin rehacer los visuales.
 
 ### M4 — Portabilidad y modo hosteado

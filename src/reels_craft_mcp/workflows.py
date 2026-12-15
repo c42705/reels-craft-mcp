@@ -256,7 +256,7 @@ def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] =
     metrics = em.analyze_audio_ebur128(voice_wav)
     health = em.evaluate_audio_health(metrics)
 
-    language = str(opts.get("language") or "es")
+    language, language_warning = sa.choose_language(str(opts.get("language") or "auto"), *sa.detect_language(voice_wav))
     source_words, transcriber_used = sa.transcribe_words_hybrid(
         voice_wav, language=language,
         elevenlabs_key=str(cfg.get("elevenlabsApiKey") or ""),
@@ -266,6 +266,7 @@ def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] =
         gem_cues, transcriber_used = _transcribe_wav_chunked(voice_wav, orig_dur, language, use_gemini=True)
         source_words = [{"word": w["w"], "start": w["start"], "end": w["end"]} for w in _words_from_segments(gem_cues)]
 
+    raw_ranges = sa.cover_words(raw_ranges, source_words, orig_dur)
     raw_segments: List[Dict[str, Any]] = []
     for idx, (src_in, src_out) in enumerate(raw_ranges):
         raw_segments.append({
@@ -295,8 +296,7 @@ def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] =
     if project_dir and manifest is not None:
         manifest.setdefault("source", {})["mediaInfo"] = info
         manifest["audio"] = {"voiceCleanFull": pm._rel_if_inside(project_dir, voice_wav) or str(voice_wav), "health": {"metrics": metrics, **health}}
-        manifest["segments"] = segments
-        manifest["retakes"] = retakes
+        manifest.update(language=language, segments=segments, retakes=retakes)
         manifest["fillers"] = fillers
         manifest["words"] = source_words
         manifest["cues"] = cues
@@ -309,7 +309,7 @@ def run_raw_workflow(video_rel_or_path: str, options: Optional[Dict[str, Any]] =
         "removedSec": round(max(0.0, orig_dur - active_dur), 3),
         "segments": segments, "retakes": retakes, "fillers": fillers,
         "words": source_words, "cues": cues, "audioHealth": {"metrics": metrics, **health},
-        "language": language, "transcriber": transcriber_used,
+        "language": language, "languageWarning": language_warning, "transcriber": transcriber_used,
         "manifestPath": str(project_dir / "edit_manifest.json") if (project_dir and manifest is not None) else None,
     }
 
@@ -408,7 +408,7 @@ def run_descript_transcribe(video_path: str, options: Optional[Dict[str, Any]] =
 
     info = probe_media(src)
     duration = max(0.2, float(info["duration"]))
-    language = str(opts.get("language") or "es")
+    language, language_warning = str(opts.get("language") or "auto"), ""
     use_gemini = bool(opts.get("useGemini", True))
 
     with tempfile.TemporaryDirectory() as tmpd:
@@ -420,6 +420,7 @@ def run_descript_transcribe(video_path: str, options: Optional[Dict[str, Any]] =
                 check=True, timeout=90,
             )
             cfg = load_ai_config()
+            language, language_warning = sa.choose_language(language, *sa.detect_language(wav_path))
             source_words, used = sa.transcribe_words_hybrid(
                 wav_path, language=language,
                 elevenlabs_key=str(cfg.get("elevenlabsApiKey") or ""),
@@ -441,7 +442,7 @@ def run_descript_transcribe(video_path: str, options: Optional[Dict[str, Any]] =
         "words": source_words,
         "cues": cues,
         "fullText": " ".join(c["text"] for c in cues).strip(),
-        "language": language,
+        "language": language, "languageWarning": language_warning,
         "duration": round(duration, 3),
         "transcriber": used,
     }

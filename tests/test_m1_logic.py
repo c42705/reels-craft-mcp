@@ -99,6 +99,28 @@ class TestSpeechAlign(unittest.TestCase):
         self.assertEqual([w["word"] for w in mapped], ["hola", "mundo"])
         self.assertAlmostEqual(mapped[0]["start"], 0.05, places=2)
 
+    def test_cuts_never_remove_words(self) -> None:
+        words = [{"word": "reduce", "start": 1.0, "end": 1.5}, {"word": "three", "start": 1.55, "end": 1.8}, {"word": "weeks", "start": 1.9, "end": 2.3}, {"word": "alone", "start": 5.0, "end": 5.3}]
+        out = sa.cover_words([(0.9, 1.52), (1.88, 2.4)], words, 8.0)
+        self.assertEqual(out, [(0.9, 2.4), (4.94, 5.42)])
+        self.assertEqual(sa.cover_words([(0.0, 6.0)], words, 8.0), [(0.9, 5.54)])
+
+    def test_replace_phrase_keeps_timing(self) -> None:
+        words = [{"word": "at", "start": 0.0, "end": 0.2}, {"word": "Stargaty,", "start": 0.2, "end": 0.8}]
+        self.assertEqual(sa.replace_phrase(words, "stargaty", "Stargety,"), 1)
+        self.assertEqual(words[1], {"word": "Stargety,", "start": 0.2, "end": 0.8})
+        self.assertEqual(sa.replace_phrase(words, "ausente", "x"), 0)
+        words = [{"word": "hand-ups", "start": 0.0, "end": 0.5}]
+        self.assertEqual(sa.replace_phrase(words, "hand-ups", "hand-offs"), 1)
+
+    def test_language_follows_the_audio(self) -> None:
+        self.assertEqual(sa.choose_language("auto", "en", 0.99), ("en", ""))
+        self.assertEqual(sa.choose_language("auto", "", 0.0), ("auto", ""))
+        self.assertEqual(sa.choose_language("es", "es", 0.99), ("es", ""))
+        language, warning = sa.choose_language("es", "en", 0.99)
+        self.assertEqual(language, "es")
+        self.assertIn("'en'", warning)
+
 
 if __name__ == "__main__":
     unittest.main()

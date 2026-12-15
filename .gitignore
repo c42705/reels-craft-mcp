@@ -28,3 +28,4 @@ build/
 *.fcproj
 *.ecproj
 *.srt
+!skills/reels-craft/assets/sfx/*.wav

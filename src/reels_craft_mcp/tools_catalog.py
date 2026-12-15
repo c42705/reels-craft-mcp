@@ -21,6 +21,7 @@ from config import (
 from provider_check import test_sidecar_providers
 import project_manager as pm
 from srt_export import write_srt
+from reels_craft_mcp.tools_reel import REEL_TOOLS
 from workflows import probe_media as _probe_media
 from workflows import run_descript_transcribe, run_raw_workflow
 
@@ -96,7 +97,7 @@ def _get_manifest(args: Dict[str, Any]) -> Dict[str, Any]:
 def _auto_cut(args: Dict[str, Any]) -> Dict[str, Any]:
     project_dir = str(args.get("projectDir") or "").strip() or None
     res = run_raw_workflow(str(args.get("mediaPath") or ""), {
-        "language": str(args.get("language") or "es"),
+        "language": str(args.get("language") or "auto"),
         "silenceDb": float(args.get("silenceDb", -32.0)),
         "minSilenceDur": float(args.get("minSilenceDur", 0.45)),
         "useGemini": bool(args.get("useGemini", True)),
@@ -128,6 +129,8 @@ def _auto_cut(args: Dict[str, Any]) -> Dict[str, Any]:
         "fillers": res.get("fillers") or [],
         "wordsCount": len(res.get("words") or []),
         "cues": res["cues"],
+        "language": res.get("language"),
+        "languageWarning": res.get("languageWarning"),
         "audioHealth": res.get("audioHealth"),
         "transcriber": res.get("transcriber"),
         "manifestPath": res.get("manifestPath"),
@@ -137,7 +140,7 @@ def _auto_cut(args: Dict[str, Any]) -> Dict[str, Any]:
 def _transcribe(args: Dict[str, Any]) -> Dict[str, Any]:
     media_path = str(args.get("mediaPath") or "")
     res = run_descript_transcribe(media_path, {
-        "language": str(args.get("language") or "es"),
+        "language": str(args.get("language") or "auto"),
         "useGemini": bool(args.get("useGemini", True)),
         "fallbackText": str(args.get("fallbackText") or ""),
     })
@@ -146,7 +149,7 @@ def _transcribe(args: Dict[str, Any]) -> Dict[str, Any]:
     write_srt(res.get("cues") or [], srt_path)
     return {
         "ok": True, "source": str(src), "duration": res["duration"],
-        "language": res["language"], "transcriber": res["transcriber"],
+        "language": res["language"], "languageWarning": res["languageWarning"], "transcriber": res["transcriber"],
         "fullText": res["fullText"], "srtPath": str(srt_path), "cues": res["cues"],
     }
 
@@ -268,14 +271,14 @@ TOOLS: List[Tuple[str, str, Dict[str, Any], ToolHandler]] = [
         "type": "object", "required": ["mediaPath"],
         "properties": {
             "mediaPath": {"type": "string"}, "projectDir": {"type": "string"},
-            "language": {"type": "string", "default": "es"}, "silenceDb": {"type": "number", "default": -32.0},
+            "language": {"type": "string", "default": "auto"}, "silenceDb": {"type": "number", "default": -32.0},
             "minSilenceDur": {"type": "number", "default": 0.45}, "useGemini": {"type": "boolean", "default": True},
             "detectRetakes": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"},
         },
     }, _auto_cut),
     ("transcribe_media", "Generate word-timed transcript cues (ElevenLabs Scribe / Deepgram / faster-whisper / Gemini) and .srt.", {
         "type": "object", "required": ["mediaPath"],
-        "properties": {"mediaPath": {"type": "string"}, "language": {"type": "string", "default": "es"}, "useGemini": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"}},
+        "properties": {"mediaPath": {"type": "string"}, "language": {"type": "string", "default": "auto"}, "useGemini": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"}},
     }, _transcribe),
     ("person_cutout_alpha", "Extract RGBA person cutout (qtrle MOV + EffectCraft-ready RGBA PNG sequence) + head ratio.", {
         "type": "object", "required": ["mediaPath"],
@@ -302,4 +305,5 @@ TOOLS: List[Tuple[str, str, Dict[str, Any], ToolHandler]] = [
         "type": "object", "properties": {"provider": {"type": "string", "default": "all"}},
     }, _test_prov),
 ]
+TOOLS += REEL_TOOLS
 TOOL_MAP: Dict[str, ToolHandler] = {name: fn for name, _, _, fn in TOOLS}

@@ -180,13 +180,89 @@ def _transcribe_faster_whisper(
     words: List[Dict[str, Any]] = []
     for seg in segments:
         for w in seg.words or []:
-            txt = str(w.word or "").strip()
+            raw = str(w.word or "")
+            txt = raw.strip()
             if not txt:
                 continue
             st = float(w.start or 0.0)
             en = max(st + 0.02, float(w.end or (st + 0.1)))
+            if words and (not raw.startswith(" ") or txt[0] in "-%"):  # "100" + " %", "top" + " -tier"
+                words[-1] = {"word": words[-1]["word"] + txt, "start": words[-1]["start"], "end": round(en, 3)}
+                continue
             words.append({"word": txt, "start": round(st, 3), "end": round(en, 3)})
     return words
+
+
+def cover_words(
+    ranges: List[Tuple[float, float]], words: List[Dict[str, Any]], duration: float, pad_in: float = 0.06, pad_out: float = 0.12,
+) -> List[Tuple[float, float]]:
+    """Grow the kept ranges so that a silence cut never removes a spoken word."""
+    spans = [list(r) for r in ranges]
+    for w in words:
+        start, end = float(w["start"]), float(w["end"])
+        if any(a <= start + 0.02 and end - 0.02 <= b for a, b in spans):
+            continue
+        lo, hi = max(0.0, start - pad_in), min(duration, end + pad_out)
+        near = min(spans, key=lambda s: max(s[0] - hi, lo - s[1]), default=None)
+        if near is not None and max(near[0] - hi, lo - near[1]) <= 0.3:
+            near[0], near[1] = min(near[0], lo), max(near[1], hi)
+        else:
+            spans.append([lo, hi])
+    merged: List[List[float]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1] + 0.02:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    out = []
+    for a, b in merged:  # trim leftover silence so joined cuts leave at most 0.35 s
+        inside = [w for w in words if a - 0.02 <= float(w["start"]) and float(w["end"]) <= b + 0.02]
+        if inside:
+            a, b = max(a, float(inside[0]["start"]) - 0.1), min(b, float(inside[-1]["end"]) + 0.24)
+        out.append((round(a, 3), round(b, 3)))
+    return out
+
+
+def replace_phrase(words: List[Dict[str, Any]], old: str, new: str) -> int:
+    """Correct a misheard phrase in place, keeping its time span. Returns how many were replaced."""
+    def key(text: str) -> str:
+        return normalize_text(text).replace(" ", "")  # "hand-ups" is one word but normalizes to two
+
+    target, fresh, hits, i = [key(w) for w in old.split() if key(w)], new.split(), 0, 0
+    if not target or not fresh:
+        raise ValueError("Indica el texto que se oyó mal y su corrección")
+    while i + len(target) <= len(words):
+        if [key(str(w["word"])) for w in words[i:i + len(target)]] != target:
+            i += 1
+            continue
+        start, end = float(words[i]["start"]), float(words[i + len(target) - 1]["end"])
+        step = (end - start) / len(fresh)
+        words[i:i + len(target)] = [{"word": w, "start": round(start + k * step, 3), "end": round(start + (k + 1) * step, 3)} for k, w in enumerate(fresh)]
+        i += len(fresh)
+        hits += 1
+    return hits
+
+
+def detect_language(wav_path: Path) -> Tuple[str, float]:
+    """Spoken language and its probability, or ("", 0.0) when Whisper is unavailable."""
+    try:
+        from faster_whisper import WhisperModel  # type: ignore
+
+        _segments, info = WhisperModel("small", device="cpu", compute_type="int8").transcribe(str(wav_path), vad_filter=True)
+        return str(info.language), float(info.language_probability)
+    except Exception:
+        return "", 0.0
+
+
+def choose_language(requested: str, detected: str, probability: float) -> Tuple[str, str]:
+    """Language to transcribe in, plus a warning when the request contradicts the audio."""
+    wanted = (requested or "auto").strip().lower()
+    sure = bool(detected) and probability >= 0.8
+    if wanted == "auto":
+        return (detected if sure else "auto"), ""
+    if sure and detected != wanted[:2]:
+        return wanted, f"Se pidió '{wanted}', pero el audio parece '{detected}' ({probability:.0%}). Usa language=auto o los subtítulos saldrán mal."
+    return wanted, ""
 
 
 def transcribe_words_hybrid(

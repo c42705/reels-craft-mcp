@@ -48,7 +48,7 @@
 
 // 4. Importar captions y aplicar preset educativo (safe zone universal 1220–1420 px)
 {"id": "captions.import", "params": {"path": "/abs/path/06_captions/captions.srt", "name": "S1_Captions", "language": "es"}}
-{"id": "captions.setStyle", "params": {"track": "C1", "font": "Inter", "fontStyle": "Bold", "size": 56, "color": "#FFFFFF", "background": false, "outline": 5, "outlineColor": "#0B1120", "align": "center", "anchor": "bottom", "margin": 0.24}}
+{"id": "captions.setStyle", "params": {"track": "C1", "font": "Inter", "fontStyle": "Bold", "size": 36, "color": "#FFFFFF", "background": false, "outline": 3.4, "outlineColor": "#0B1120", "align": "center", "anchor": "bottom", "margin": 0.2646, "lineSpacing": 1.15}}
 
 // 5. Guardar proyecto y exportar preview
 {"id": "file.saveAs", "params": {"path": "/abs/path/07_edit/soc602.fcproj"}}
@@ -57,7 +57,10 @@
 
 ### Peculiaridades verificadas en E2E (FilmCraft `v0.21.1`)
 - **`media_import`** devuelve `{"items": [id1, id2, ...], "errors": []}` en el **mismo orden** que `paths`; usar esos IDs directamente en `timeline.place`.
-- **`captions.setStyle`:** `background` viene `true` por defecto (caja oscura semitransparente); pasar `"background": false` para captions limpios. Con `anchor: "bottom"` y `margin: 0.24`, 2 líneas a `56 px` caen exactamente dentro de la zona segura `1220–1420 px`.
+- **`captions.setStyle`:** `background` viene `true` por defecto (caja oscura semitransparente); pasar `"background": false` para captions limpios. **`size` y `outline` son relativos a 1080 líneas:** en `1080×1920` se ven multiplicados por `1.78` (`size: 36` son `64 px`). Con `margin: 0.2646`, 2 líneas de `64 px` quedan dentro de `1220–1420 px`.
+- **Subtítulos contiguos:** si el final de uno coincide con el inicio del siguiente, `captions.add` puede fallar con `a caption already covers this time`; acorta medio milisegundo.
+- **Idioma:** transcribir con el idioma equivocado produce texto sin sentido sin dar error. Usa `language: "auto"` y revisa `languageWarning`.
+- **Portabilidad:** el `.fcproj` guarda rutas relativas; la carpeta se puede mover completa.
 - **ProRes 4444 RGBA en `V3`:** FilmCraft decodifica nativamente los renders `ProRes 4444` (`channels: "rgba"`, `color: "straight"`) de EffectCraft con transparencia real sobre `V1`.
 - **`media.relink` (`force: true`):** actualiza el clip en `V3` de `v001.mov` a `v002.mov` conservando posición y duración sin tocar el timeline.
 

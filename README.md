@@ -12,13 +12,19 @@ Suite ligera e independiente de **servidores MCP y skills** para automatizar edi
 | **`filmcraft`** | [bin/filmcraft-mcp](bin/filmcraft-mcp) | Motor NLE de ArtCraft (`filmcraft-cli mcp`): crea y edita líneas de tiempo reales `.fcproj` (headless o `--bridge` conectado a la app viva). |
 | **`effectcraft`** | [bin/effectcraft-mcp](bin/effectcraft-mcp) | Compositor de motion graphics de ArtCraft (`effectcraft-cli mcp --autosave`): arma composiciones editables `.ecproj` con texto detrás del sujeto, keyframes, expresiones y renderizado. |
 
+## Pipeline editable
+
+`init_project` → (`auto_cut_raw` con vídeo) → `save_edit_plan` → `preflight_check` → **aprobación del usuario** → `approve_edit_plan` → (`synthesize_plan_voice` desde texto) → `build_graphics` → `assemble_reel` → `export_reel` → `qa_report`.
+
+El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj` editable por gráfico y su render ProRes 4444 con alfa. Si editas un `.ecproj`, `refresh_graphic_render` genera la versión siguiente y la re-vincula. Guía para agentes: [skills/reels-craft/SKILL.md](skills/reels-craft/SKILL.md).
+
 ## Requisitos
 
 1. **ArtCraft instalado** (Flatpak o binarios nativos `filmcraft-cli` y `effectcraft-cli` en `PATH`).
 2. **Python 3.10+** con `ffmpeg` y `ffprobe` en `PATH`.
-3. Dependencias opcionales para IA local (`person_cutout_alpha` y `auto_reframe`):
+3. Dependencias opcionales para IA local (recorte, reencuadre, transcripción y voz):
    ```bash
-   pip install numpy onnxruntime pillow
+   pip install numpy onnxruntime pillow faster-whisper edge-tts
    ```
 4. Modelo `rvm_mobilenetv3_fp32.onnx` en `models/` (o variable `REELS_CRAFT_MODELS_DIR`; si existe `../reels-studio/ai-sidecar/models/rvm_mobilenetv3_fp32.onnx`, se reutiliza automáticamente en modo solo lectura).
 

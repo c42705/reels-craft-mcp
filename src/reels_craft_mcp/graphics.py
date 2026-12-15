@@ -1,0 +1,276 @@
+"""Write motion-graphic templates as editable EffectCraft projects and alpha renders."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional
+
+from reels_craft_mcp import edit_plan
+from reels_craft_mcp import project_manager as pm
+from reels_craft_mcp.craft_client import CraftClient, CraftError
+from reels_craft_mcp import speech_align as sa
+from reels_craft_mcp.graphic_templates import BRANDS, TEMPLATES, Element, build_elements
+from reels_craft_mcp.voice_track import timeline_words
+
+FPS = 30
+ENTER = 0.35  # motion tokens, SPECS §3.9
+EXIT = 0.15
+FADE_IN = 0.1  # short, so a scene change never leaves an empty frame
+BACKGROUND_ID = "bg_fondo"
+
+
+def snap(seconds: float) -> float:
+    """Round to the frame grid."""
+    return round(float(seconds) * FPS) / FPS
+
+
+def _animate(ec: CraftClient, layer: int, path: str, t0: float, v0: Any, t1: float, v1: Any, ease_out: bool = True) -> None:
+    ec.run("prop.addKey", layer=layer, path=path, time=snap(t0), value=v0)
+    ec.run("prop.addKey", layer=layer, path=path, time=snap(t1), value=v1)
+    eased, side = (t1, "in") if ease_out else (t0, "out")
+    ec.run("keys.setEase", layer=layer, path=path, time=snap(eased), side=side, speed=0, influence=80)
+
+
+def _add_element(ec: CraftClient, el: Element, font: str, duration: float, visible_at_start: bool) -> None:
+    cx, cy = el.center
+    if el.kind == "text":
+        lines = el.text.count("\n") + 1
+        pos = [cx if el.justify == "center" else cx - el.size[0] / 2, cy - (lines - 1) * el.leading / 2 + el.font_size * 0.364]
+        extra: Dict[str, Any] = {}
+        if el.stroke:
+            extra = {"stroke": el.stroke, "applyStroke": True, "strokeWidth": 10, "strokeOverFill": False}
+        layer = ec.run(
+            "layer.newText", text=el.text, name=el.name, position=pos, font=font, style=el.style,
+            size=el.font_size, leading=el.leading, fill=el.fill, justify=el.justify, **extra,
+        )["layer"]
+        if el.expression:
+            ec.run("prop.setExpression", layer=layer, path="text/sourceText", expression=el.expression)
+    else:
+        pos = [cx, cy]
+        layer = ec.run("layer.newShape", kind=el.kind, name=el.name, size=list(el.size), fill=el.fill, position=pos)["layer"]
+
+    start, end = el.at, el.at + ENTER
+    if not (visible_at_start and el.at == 0):
+        _animate(ec, layer, "transform/opacity", start, 0, start + FADE_IN, 100)
+    if el.motion == "rise":
+        _animate(ec, layer, "transform/position", start, [pos[0], pos[1] + 60], end, pos)
+    elif el.motion == "pop":
+        _animate(ec, layer, "transform/scale", start, [70, 70], end, [100, 100])
+    elif el.motion == "grow_x":
+        _animate(ec, layer, "transform/scale", start, [0, 100], end, [100, 100])
+    ec.run("prop.addKey", layer=layer, path="transform/opacity", time=snap(duration - EXIT), value=100)
+    ec.run("prop.addKey", layer=layer, path="transform/opacity", time=snap(duration - 1 / FPS), value=0)
+    ec.run("keys.setEase", layer=layer, path="transform/opacity", time=snap(duration - EXIT), side="out", speed=0, influence=80)
+
+
+def _render(ec: CraftClient, comp: str, output: Path, alpha: bool = True) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    ec.run(
+        "renderQueue.add", comp=comp, format="prores", proresProfile="4444" if alpha else "lt",
+        channels="rgba" if alpha else "rgb", color="straight", includeProjectLink=True, audio="off", output=str(output),
+    )
+    res = ec.run("renderQueue.render", timeout=1800, wait=True)
+    if res.get("failed") or not output.is_file():
+        raise CraftError(f"EffectCraft no pudo renderizar {output.name}: {json.dumps(res)[:400]}")
+
+
+def _new_comp(ec: CraftClient, name: str, duration: float) -> None:
+    ec.tool("open_project", {"new": True})
+    ec.run("comp.new", name=name, width=1080, height=1920, frameRate=FPS, duration=duration)
+
+
+def beats_with_times(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Plan beats with resolved timeline times (text mode gets them from the voice)."""
+    times = manifest.get("beatTimes") or {}
+    out = []
+    for beat in (manifest.get("editPlan") or {}).get("beats") or []:
+        merged = {**beat, **(times.get(beat["id"]) or {})}
+        if merged.get("start") is None or merged.get("end") is None:
+            raise ValueError(f"El beat {beat['id']} no tiene tiempos: genera antes la voz con synthesize_plan_voice")
+        out.append(merged)
+    return out
+
+
+def resolve_reveals(params: Dict[str, Any], words: List[Dict[str, Any]], start: float, end: float) -> Dict[str, Any]:
+    """Turn `revealOn` (spoken words, in order) into `revealAt` seconds inside the graphic."""
+    cues = params.get("revealOn")
+    if not cues:
+        return params
+    spoken = [(sa.normalize_text(w["word"]), w["start"]) for w in words if start - 0.05 <= w["start"] < end]
+    times, cursor = [], 0
+    for cue in cues:
+        target = sa.normalize_text(str(cue)).split()
+        hit = next((i for i in range(cursor, len(spoken) - len(target) + 1) if target and [s[0] for s in spoken[i:i + len(target)]] == target), None)
+        if hit is None:
+            raise ValueError(f"«{cue}» de revealOn no se dice en ese tramo, o no en ese orden")
+        times.append(round(min(max(0.0, spoken[hit][1] - start - 0.1), end - start - 0.5), 3))
+        cursor = hit + len(target)
+    return {**params, "revealAt": times}
+
+
+def _next_version(renders: Path) -> int:
+    found = [int(p.stem.rsplit("_v", 1)[1]) for p in renders.glob("*_v*.mov") if p.stem.rsplit("_v", 1)[1].isdigit()]
+    return max(found, default=0) + 1
+
+
+def _resolve(root: Path, value: str) -> Path:
+    path = Path(value).expanduser()
+    path = path if path.is_absolute() else root / path
+    if not path.is_file():
+        raise FileNotFoundError(f"No existe el archivo del gráfico: {path}")
+    return path.resolve()
+
+
+def _record(root: Path, gid: str, beat_id: str, ecproj: Path, render: Path, version: int, span: List[float], extra: Dict[str, Any]) -> Dict[str, Any]:
+    pm.register_graphic(
+        root, graphic_id=gid, beat_id=beat_id, ecproj_path=ecproj, render_path=render,
+        version=version, timeline_in=span[0], timeline_out=span[1],
+    )
+    manifest = pm.load_manifest(root)
+    manifest["graphics"][gid].update(extra)
+    pm.save_manifest(root, manifest)
+    return manifest["graphics"][gid]
+
+
+def planned_graphics(manifest: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Graphics the current plan asks for, keyed by id, with their timeline range."""
+    out = {}
+    for beat in beats_with_times(manifest):
+        spec = beat.get("graphic")
+        if spec:
+            gid = f"{beat['id']}_{spec['template'].replace('_', '-')}"
+            span = [snap(spec.get("start", beat["start"])), snap(spec.get("end", beat["end"]))]
+            out[gid] = {"beat": beat, "spec": spec, "range": span}
+    return out
+
+
+def sync_graphics(manifest: Dict[str, Any]) -> List[str]:
+    """Match built graphics to the plan: move them, retire dropped ones, return the beats to rebuild."""
+    planned, built, outdated = planned_graphics(manifest), manifest["graphics"], []
+    for gid in [g for g in built if g != BACKGROUND_ID and g not in planned]:
+        manifest.setdefault("retiredGraphics", {})[gid] = built.pop(gid)
+    for gid, want in planned.items():
+        have = built.get(gid)
+        length = want["range"][1] - want["range"][0]
+        if not have or have.get("planParams") != (want["spec"].get("params") or {}) or abs(have["timelineRange"][1] - have["timelineRange"][0] - length) > 0.5 / FPS:
+            outdated.append(want["beat"]["id"])
+        else:
+            have["timelineRange"] = [round(v, 3) for v in want["range"]]
+    return outdated
+
+
+def human_edited(root: Path, entry: Dict[str, Any]) -> bool:
+    """True when the .ecproj no longer matches the version that was rendered."""
+    path = root / str(entry.get("ecproj") or "")
+    return path.is_file() and pm.file_sha256(path) != entry.get("ecprojSha256")
+
+
+def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, overwrite_edited: bool = False) -> Dict[str, Any]:
+    """Create `.ecproj` + ProRes 4444 alpha render for every planned graphic."""
+    root = Path(project_dir).expanduser().resolve()
+    manifest = pm.load_manifest(root)
+    plan = manifest.get("editPlan") or {}
+    edit_plan.require_approved(plan)
+    brand_id = str(manifest.get("brandKit") or "stargety")
+    brand = BRANDS.get(brand_id, BRANDS["stargety"])
+    wanted = set(beat_ids or [])
+    built, skipped = [], []
+    todo = {gid: g for gid, g in planned_graphics(manifest).items() if not wanted or g["beat"]["id"] in wanted}
+    unknown = wanted - {g["beat"]["id"] for g in todo.values()}
+    if unknown:
+        raise ValueError(f"Sin gráfico planificado: {', '.join(sorted(unknown))}")
+    graphics_dir = root / manifest["layout"]["graphics"]
+    words = timeline_words(manifest, beats_with_times(manifest))
+    with CraftClient("effectcraft") as ec:
+        for gid, want in todo.items():
+            beat, spec, (start, end) = want["beat"], want["spec"], want["range"]
+            params = spec.get("params") or {}
+            previous = manifest["graphics"].get(gid)
+            if previous and human_edited(root, previous) and not overwrite_edited:
+                skipped.append({"graphicId": gid, "reason": "El .ecproj tiene cambios manuales; usa refresh_graphic_render"})
+                continue
+            params = resolve_reveals(params, words, start, end)
+            elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
+            folder = graphics_dir / gid
+            folder.mkdir(parents=True, exist_ok=True)
+            _new_comp(ec, gid, end - start)
+            for el in elements:
+                _add_element(ec, el, brand["font"], end - start, visible_at_start=beat["intent"] == "hook")
+            if spec["template"] == "text_behind":
+                frame = _resolve(root, str(params.get("cutoutFirstFrame") or ""))
+                item = ec.run("file.import", paths=[str(frame)], sequence=True, frameRate=FPS)
+                ids = item.get("items") if isinstance(item, dict) else item
+                layer = ec.run("layer.addItem", item=ids[0], index=1, time=0.0)["layer"]
+                ec.run("layer.rename", layer=layer, name="IMG · Persona recortada")
+            ecproj = folder / f"{gid}.ecproj"
+            ec.tool("save_project", {"path": str(ecproj)})
+            version = _next_version(folder / "renders")
+            render = folder / "renders" / f"{gid}_v{version:03d}.mov"
+            _render(ec, gid, render)
+            entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
+                "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
+                "reveals": sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
+            })
+            built.append({"graphicId": gid, "ecproj": entry["ecproj"], "render": entry["currentRender"], "range": [start, end]})
+    return {"ok": not skipped, "built": built, "skipped": skipped, "templates": sorted(TEMPLATES)}
+
+
+def build_background(project_dir: str, duration: float) -> Dict[str, Any]:
+    """Animated brand background for text-mode reels (opaque, editable)."""
+    root = Path(project_dir).expanduser().resolve()
+    manifest = pm.load_manifest(root)
+    duration = snap(duration)
+    previous = manifest["graphics"].get(BACKGROUND_ID)
+    if previous and abs(previous["timelineRange"][1] - duration) < 1 / FPS:
+        return previous
+    brand = BRANDS.get(str(manifest.get("brandKit")), BRANDS["stargety"])
+    folder = root / manifest["layout"]["graphics"] / BACKGROUND_ID
+    folder.mkdir(parents=True, exist_ok=True)
+    with CraftClient("effectcraft") as ec:
+        _new_comp(ec, BACKGROUND_ID, duration)
+        ec.run("layer.newSolid", name="BG · Base", color=brand["background"], width=1080, height=1920)
+        drift = (("BG · Forma 1", 1300, [140, 260], [420, 520]), ("BG · Forma 2", 1000, [980, 1650], [680, 1380]))
+        for name, size, a, b in drift:
+            layer = ec.run("layer.newShape", kind="ellipse", name=name, size=[size, size], fill=brand["muted"], position=a)["layer"]
+            ec.run("prop.set", layer=layer, path="transform/opacity", value=45)
+            ec.run("prop.addKey", layer=layer, path="transform/position", time=0, value=a)
+            ec.run("prop.addKey", layer=layer, path="transform/position", time=duration, value=b)
+        ecproj = folder / f"{BACKGROUND_ID}.ecproj"
+        ec.tool("save_project", {"path": str(ecproj)})
+        version = _next_version(folder / "renders")
+        render = folder / "renders" / f"{BACKGROUND_ID}_v{version:03d}.mov"
+        _render(ec, BACKGROUND_ID, render, alpha=False)
+    return _record(root, BACKGROUND_ID, "bg", ecproj, render, version, [0.0, duration], {"template": "background", "params": {}, "boxes": []})
+
+
+def refresh_graphic_render(project_dir: str, graphic_id: str) -> Dict[str, Any]:
+    """Render the (possibly hand-edited) `.ecproj` as a new version and relink it in the `.fcproj`."""
+    root = Path(project_dir).expanduser().resolve()
+    manifest = pm.load_manifest(root)
+    entry = manifest["graphics"].get(graphic_id)
+    if not entry:
+        raise ValueError(f"Gráfico desconocido: {graphic_id}. Disponibles: {', '.join(manifest['graphics']) or 'ninguno'}")
+    ecproj, old = root / entry["ecproj"], root / entry["currentRender"]
+    edited = human_edited(root, entry)
+    version = _next_version(old.parent)
+    render = old.parent / f"{graphic_id}_v{version:03d}.mov"
+    with CraftClient("effectcraft") as ec:
+        ec.tool("open_project", {"path": str(ecproj)})
+        _render(ec, graphic_id, render, alpha=entry.get("template") != "background")
+    extra = {k: entry[k] for k in ("template", "params", "planParams", "boxes", "reveals") if k in entry}
+    if edited:
+        extra["boxesStale"] = True
+        if graphic_id not in manifest["manualEdits"]:
+            manifest["manualEdits"].append(graphic_id)
+            pm.save_manifest(root, manifest)
+    relinked = False
+    fcproj = (manifest.get("edit") or {}).get("fcproj")
+    if fcproj and (root / fcproj).is_file():
+        from reels_craft_mcp.timeline import relink_media
+
+        relink_media(root, old, render)
+        relinked = True
+    new = _record(root, graphic_id, entry["beatId"], ecproj, render, version, entry["timelineRange"], extra)
+    return {"ok": True, "graphicId": graphic_id, "version": version, "render": new["currentRender"], "manualEdit": edited, "relinked": relinked}

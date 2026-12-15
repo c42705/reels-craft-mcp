@@ -1,0 +1,107 @@
+---
+name: reels-craft
+description: Orquesta la creación de reels 9:16 editables en ArtCraft (FilmCraft + EffectCraft) con validación humana. Usar cuando el usuario pida crear un reel desde un video raw (.MOV/.MP4) o desde texto/idea, cortar silencios, generar motion graphics, hacer hook con texto detrás de la persona, o producir un proyecto editable .fcproj/.ecproj con preview y QA. Enruta a las sub-skills reel-talking-head (raw), reel-from-text (texto), reel-hook-behind (texto detrás) y reel-motion-graphics (plantillas). Nunca construye nada sin pasar por G0/G1.
+---
+
+# Reels Craft — Router
+
+Pipeline con validación humana obligatoria. La IA propone, el usuario aprueba, la IA construye.
+
+## Herramientas permitidas
+
+`health_and_doctor`, `init_project`, `get_project_manifest`, `probe_media`,
+`save_edit_plan`, `preflight_check`, `approve_edit_plan`,
+`synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`,
+`export_reel`, `qa_report`, `set_music`, `add_credit`.
+Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`, `person_cutout_alpha`,
+`auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`.
+
+## G0 — Brief y preguntas
+
+1. Reúne: objetivo, audiencia, plataforma(s), duración objetivo, `style` (`educativo`/`energico`), marca (`brandKit`, por defecto `stargety`), CTA, qué no cortar, estructura de carpetas (propia o generada).
+2. Pregunta ante cualquier ambigüedad (nombres propios mal transcritos, qué toma preferir, si una frase es broma o va en serio).
+3. Decide el origen: **raw** (video grabado) o **texto** (idea/guion).
+
+## G1 — Inicializar, plan y aprobación (obligatoria)
+
+1. `init_project` con `slug`, `mode` (`raw`/`text`), `sourcePath` (solo raw), `brandKit`, `captionPreset`. Anota el `projectRoot`.
+   - En modo raw, después de `init_project` y antes del plan, ejecuta `auto_cut_raw` con ese `projectDir` (ver `reel-talking-head`) para tener `segments` sobre los que mapear los beats.
+2. `save_edit_plan` con el `plan` (esquema abajo). Valida y lo guarda como `draft`.
+3. `preflight_check`. Si un check bloqueante falla, corrígelo antes de continuar.
+4. **Muestra el plan al usuario como tabla corta** (beats: id, intento, tiempo, tratamiento, gráfico).
+5. **Espera la aprobación explícita** del usuario.
+6. `approve_edit_plan` con `approvedBy`. **Nunca** lo llames sin que el usuario haya aprobado ese plan exacto. Editar el plan (volver a `save_edit_plan`) anula la aprobación anterior.
+
+## G2 — Ensamblaje
+
+- Modo texto: `synthesize_plan_voice` (voz por beat).
+- `build_graphics` (`.ecproj` + render alfa por gráfico).
+- `set_music` (opcional) y `add_credit` para stock/música/imágenes.
+- `assemble_reel` (`.fcproj` maestro).
+- Si surge una duda que cambia el resultado, pregunta; no decidas solo.
+- **Regla de ediciones manuales:** `build_graphics` y `assemble_reel` se niegan a sobrescribir un `.ecproj`/`.fcproj` editado a mano. Solo con `overwriteEdited=true` y confirmación explícita del usuario (se guarda copia de respaldo). Nunca sobreescribas sin preguntar.
+
+## G3 — Revisión
+
+1. `export_reel` con `kind="preview"`.
+2. `qa_report` → escribe `09_review/qa_report.json`, `hoja_contactos.png` e `informe.md`.
+3. Mira `09_review/hoja_contactos.png` con visión y revisa `informe.md`.
+4. El usuario pide cambios acotados (vuelve a G2) o afina en FilmCraft/EffectCraft.
+
+## Esquema del plan (`save_edit_plan.plan`)
+
+```
+title: string
+mode: "raw" | "text"
+style: "educativo" | "energico"
+targetDurationSec: [min, max]          # números
+hookVariants: string[]                 # 3 a 5 variantes
+beats: [                               # al menos 1; el primero debe ser hook
+  {
+    "id": "b01" | "b02" | ...          # formato bNN
+    "intent": "hook"|"context"|"point"|"example"|"number"|"contrast"|"payoff"|"cta",
+    "start": número, "end": número,    # obligatorio en raw; opcional en text
+    "text": string,                    # obligatorio en text (guion)
+    "broll": null | {"path": ruta},
+    "graphic": null | {
+      "template": <uno de TEMPLATES>,
+      "params": { ... },               # según plantilla (ver reel-motion-graphics)
+      "start"?: número, "end"?: número # opcional; por defecto cubre todo el beat
+    },
+    "treatment"?: string               # opcional, descripción del tratamiento visual
+  }
+]
+```
+
+Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`.
+
+### Ejemplo compacto (modo raw, válido)
+
+```json
+{
+  "title": "Caso de estudio AI",
+  "mode": "raw",
+  "style": "educativo",
+  "targetDurationSec": [25, 45],
+  "hookVariants": [
+    "Tres errores que matan tu startup",
+    "Esto te ahorra 10 horas por semana",
+    "Así editamos reels con IA"
+  ],
+  "beats": [
+    {"id": "b01", "intent": "hook", "start": 0.0, "end": 3.5,
+     "graphic": {"template": "title", "params": {"title": "3 errores de IA"}}},
+    {"id": "b02", "intent": "context", "start": 3.5, "end": 8.0},
+    {"id": "b03", "intent": "point", "start": 8.0, "end": 18.0,
+     "graphic": {"template": "list", "params": {"title": "Errores", "items": ["Prompt vago", "Sin datos", "Sin revisión"]}}},
+    {"id": "b04", "intent": "cta", "start": 18.0, "end": 30.0}
+  ]
+}
+```
+
+## Referencias
+
+- `references/safe-zones.md` — zonas seguras/prohibidas (preset universal).
+- `references/project-layout.md` — carpetas, pistas y reglas de versionado.
+- `references/motion-tokens.md` — tiempos de animación, captions, marca, audio.
+- `references/mcp-recipes.md` — parámetros exactos de FilmCraft/EffectCraft.
