@@ -28,6 +28,23 @@ El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj
    ```
 4. Modelo `rvm_mobilenetv3_fp32.onnx` en `models/` (o variable `REELS_CRAFT_MODELS_DIR`; si existe `../reels-studio/ai-sidecar/models/rvm_mobilenetv3_fp32.onnx`, se reutiliza automáticamente en modo solo lectura).
 
+## Instalación en otra máquina
+
+```bash
+./scripts/install.sh --dry-run   # muestra lo que haría
+./scripts/install.sh             # instala, registra los MCP y enlaza las skills
+```
+
+## Subir entregables a Seafile
+
+```bash
+export SEAFILE_URL=https://seafile.example.com SEAFILE_TOKEN=...   # token propio, nunca en el repo
+python3 scripts/seafile_upload.py --library "Reels" --remote-dir /SOC_602 <archivos>        # simulación
+python3 scripts/seafile_upload.py --library "Reels" --remote-dir /SOC_602 <archivos> --yes  # sube
+```
+
+Solo sube entregables (MP4, informe, hoja de contactos); rechaza proyectos, fuentes, recortes y credenciales.
+
 ## Verificación rápida (`doctor`)
 
 ```bash
