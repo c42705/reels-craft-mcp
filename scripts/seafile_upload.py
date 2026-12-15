@@ -74,7 +74,8 @@ class SeafileClient:
 
     def library_id(self, name: str) -> str:
         repos = self._request("GET", f"{self.base}/api2/repos/")
-        matches = [r for r in repos if r.get("name") == name]
+        # The same library can be listed twice (own and shared with a group): dedupe by id.
+        matches = list({r["id"]: r for r in repos if r.get("name") == name}.values())
         if not matches:
             raise SeafileError(f"No hay ninguna biblioteca llamada «{name}»")
         if len(matches) > 1:

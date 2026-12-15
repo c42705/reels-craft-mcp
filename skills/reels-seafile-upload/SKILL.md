@@ -33,3 +33,12 @@ Nunca: `.fcproj`, `.ecproj`, `.mov`, `.wav`, recortes, fuentes, `ai_config.json`
 - Las carpetas se crean solas.
 - Si una biblioteca tiene el mismo nombre que otra, el script se niega; hay que renombrar una en Seafile.
 - Los archivos de más de 2 GB se rechazan.
+
+## Flujo con vídeos en crudo desde Seafile (por SOC id)
+
+Los vídeos grabados están en la biblioteca `Public`, carpeta `/Videos Grabados`, nombrados `SOC_<id>_<título>.<ext>`.
+
+1. El usuario indica qué editar con un `SOC_<id>`. No elijas vídeos por tu cuenta.
+2. `python3 scripts/seafile_fetch.py find SOC_<id>` y después `download SOC_<id>` (simula) → `download SOC_<id> --yes`. Baja a `data/inbox/SOC_<id>/` (ignorado por git), comprueba espacio y no toca nada en el servidor.
+3. Edita en local con el flujo raw (`init_project` con ese archivo, `auto_cut_raw`, `analyze_source`, plan, aprobación…).
+4. Solo con el export **aprobado** por el usuario: pregunta la carpeta de destino si no la ha dado (es distinta de la de crudos), simula con `seafile_upload.py` y sube con `--yes` tras su confirmación. Sube el export final, no los crudos.
