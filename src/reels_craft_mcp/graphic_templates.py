@@ -202,6 +202,15 @@ def comparison(p: Dict[str, Any], b: Dict[str, str], duration: float) -> List[El
     """Two stacked cards: before/after or A/B."""
     out: List[Element] = []
     second = _reveals(p, 1, duration, duration * 0.4)[0]
+    if p.get("arrange") == "row":  # side by side: short enough to sit under the speaker's chin
+        card_w = (MAX_WIDTH - 24) / 2
+        for tag, k1, k2, x, card, ink, at in (("A", "leftTitle", "leftText", CENTER_X - card_w / 2 - 12, b["muted"], b["text"], 0.0), ("B", "rightTitle", "rightText", CENTER_X + card_w / 2 + 12, b["accent"], b["background"], second)):
+            out += [
+                Element(f"SHP · Tarjeta {tag}", "rounded", (x, 1000), (card_w, 250), card, at, motion="pop"),
+                _text(f"TXT · Título {tag}", _str(p, k1), (x, 935), (card_w - 40, 70), 56, ink, at=at, font=b["font"], style="Black", max_lines=1, min_size=36),
+                _text(f"TXT · Detalle {tag}", _str(p, k2), (x, 1030), (card_w - 40, 130), 42, ink, at=at, font=b["font"], max_lines=3, min_size=34),
+            ]
+        return out
     rows = (("A", "leftTitle", "leftText", 800, b["muted"], b["text"], b["text"], 0.0), ("B", "rightTitle", "rightText", 1065, b["accent"], b["background"], b["background"], second))
     for tag, k1, k2, y, card, c1, c2, at in rows:
         out += [
@@ -305,7 +314,9 @@ def _adapt_to_footage(template: str, elements: List[Element], p: Dict[str, Any],
         lead = max(0.0, min(items, default=0.0) - LEAD_IN)
         for e in elements:
             e.at = max(e.at, lead)
-        _fit_band(elements, float(p.get("faceBottom") or FULL_TOP), BELOW_FACE[1])
+        # Under the detected chin when the cards still read well there, else the default band.
+        if not (p.get("faceBottom") and _fit_band(elements, float(p["faceBottom"]), BELOW_FACE[1])):
+            _fit_band(elements, FULL_TOP, BELOW_FACE[1])
         backdrop = Element("BG · Fondo", "rect", (540, 960), (1080, 1920), b["background"], lead, motion="none", backdrop=True, opacity=BACKDROP_OPACITY)
         return [backdrop, *elements]
     if layout != "below_face":
@@ -322,5 +333,8 @@ def build_elements(template: str, params: Dict[str, Any], duration: float, brand
     if duration < 1.0:
         raise ValueError("Un gráfico necesita al menos 1 s")
     colors = BRANDS.get(brand, BRANDS["stargety"])
-    elements = TEMPLATES[template](params or {}, colors, duration)
-    return _adapt_to_footage(template, elements, params or {}, colors) if footage else elements
+    params = params or {}
+    if footage and template == "comparison" and params.get("faceBottom") and "arrange" not in params:
+        params = {**params, "arrange": "row"}  # stacked cards would cover the face
+    elements = TEMPLATES[template](params, colors, duration)
+    return _adapt_to_footage(template, elements, params, colors) if footage else elements

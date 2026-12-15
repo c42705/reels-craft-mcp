@@ -10,7 +10,7 @@ from reels_craft_mcp import edit_plan
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import speech_align as sa
-from reels_craft_mcp.graphic_templates import BRANDS, TEMPLATES, Element, build_elements
+from reels_craft_mcp.graphic_templates import BRANDS, FULLSCREEN, TEMPLATES, Element, build_elements
 from reels_craft_mcp.voice_track import timeline_words
 
 FPS = 30
@@ -90,6 +90,19 @@ def beats_with_times(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
             raise ValueError(f"El beat {beat['id']} no tiene tiempos: genera antes la voz con synthesize_plan_voice")
         out.append(merged)
     return out
+
+
+def face_bottom(manifest: Dict[str, Any]) -> Optional[float]:
+    """Chin height in the 1080x1920 comp from the YuNet samples (85th percentile), or None."""
+    info = (manifest.get("source") or {}).get("mediaInfo") or {}
+    samples = [s for s in ((manifest.get("sourceAnalysis") or {}).get("samples") or []) if s.get("face")]
+    w, h = float(info.get("width") or 0), float(info.get("height") or 0)
+    if not samples or not w or not h or manifest.get("framing") == "fit" or (manifest.get("editPlan") or {}).get("framing") == "fit":
+        return None
+    scale = max(1080 / w, 1920 / h)  # the source covers the frame
+    # YuNet boxes are about 1.25 times taller than wide.
+    bottoms = sorted(960 + (s["yRatio"] * h + 0.625 * s["wRatio"] * w - h / 2) * scale for s in samples)
+    return round(bottoms[int(0.85 * (len(bottoms) - 1))] + 24, 1)
 
 
 def resolve_reveals(params: Dict[str, Any], words: List[Dict[str, Any]], start: float, end: float) -> Dict[str, Any]:
@@ -182,6 +195,7 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
         raise ValueError(f"Sin gráfico planificado: {', '.join(sorted(unknown))}")
     graphics_dir = root / manifest["layout"]["graphics"]
     words = timeline_words(manifest, beats_with_times(manifest))
+    chin = face_bottom(manifest) if manifest["mode"] == "raw" else None
     with CraftClient("effectcraft") as ec:
         for gid, want in todo.items():
             beat, spec, (start, end) = want["beat"], want["spec"], want["range"]
@@ -191,6 +205,8 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
                 skipped.append({"graphicId": gid, "reason": "El .ecproj tiene cambios manuales; usa refresh_graphic_render"})
                 continue
             params = resolve_reveals(params, words, start, end)
+            if chin is not None and spec["template"] in FULLSCREEN and "faceBottom" not in params:
+                params = {**params, "faceBottom": chin}
             elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
