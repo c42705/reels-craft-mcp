@@ -31,7 +31,23 @@ command -v nvidia-smi >/dev/null && ok "GPU NVIDIA detectada (opcional)" || echo
 echo "=== 2. Dependencias de Python ==="
 do_ "python3 -m pip install --user -q -e '$ROOT_DIR'"
 
-echo "=== 3. Servidores MCP en Claude Code (ámbito de usuario) ==="
+echo "=== 3. Detección de caras (YuNet, local) ==="
+VENV="$ROOT_DIR/tools/vision/.venv"
+if [[ -x "$VENV/bin/python" ]] && "$VENV/bin/python" -c 'import cv2' 2>/dev/null; then ok "entorno de visión listo"
+else
+  do_ "python3 -m venv '$VENV'"
+  do_ "'$VENV/bin/python' -m pip install -q -r '$ROOT_DIR/tools/vision/requirements.txt'"
+fi
+if [[ $DRY -eq 1 ]]; then echo "  [DRY]  python3 scripts/fetch_models.py"
+else python3 "$ROOT_DIR/scripts/fetch_models.py" || FAIL=1; fi
+
+echo "=== 4. Remotion para gráficos (opcional, necesita Node 18+) ==="
+if command -v npm >/dev/null && node -e 'process.exit(parseInt(process.versions.node) >= 18 ? 0 : 1)' 2>/dev/null; then
+  if [[ -d "$ROOT_DIR/tools/motion/node_modules/remotion" ]]; then ok "Remotion instalado"
+  else do_ "(cd '$ROOT_DIR/tools/motion' && npm ci --no-audit --no-fund --loglevel=error)"; fi
+else echo "  [INFO] sin Node 18+: se omite Remotion (opcional)"; fi
+
+echo "=== 5. Servidores MCP en Claude Code (ámbito de usuario) ==="
 registered="$(claude mcp list 2>/dev/null || true)"
 for pair in "reels-craft:bin/reels-craft-mcp" "filmcraft:bin/filmcraft-mcp" "effectcraft:bin/effectcraft-mcp"; do
   name="${pair%%:*}"; bin="$ROOT_DIR/${pair#*:}"
@@ -39,7 +55,7 @@ for pair in "reels-craft:bin/reels-craft-mcp" "filmcraft:bin/filmcraft-mcp" "eff
   else do_ "claude mcp add --scope user $name -- '$bin'"; fi
 done
 
-echo "=== 4. Skills en $SKILLS_DIR ==="
+echo "=== 6. Skills en $SKILLS_DIR ==="
 [[ $DRY -eq 1 ]] || mkdir -p "$SKILLS_DIR"
 for dir in "$ROOT_DIR"/skills/*/; do
   [[ -f "$dir/SKILL.md" ]] || continue
@@ -49,7 +65,7 @@ for dir in "$ROOT_DIR"/skills/*/; do
   else do_ "ln -sfn '${dir%/}' '$target'"; fi
 done
 
-echo "=== 5. Verificación ==="
+echo "=== 7. Verificación ==="
 if [[ $DRY -eq 1 ]]; then echo "  [DRY]  ./scripts/doctor.sh"
 else "$ROOT_DIR/scripts/doctor.sh" || FAIL=1; fi
 

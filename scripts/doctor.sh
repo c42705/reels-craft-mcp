@@ -10,6 +10,21 @@ for cmd in python3 ffmpeg ffprobe; do
     echo "  [MISS] $cmd"
   fi
 done
+if "$ROOT_DIR/tools/vision/.venv/bin/python" -c 'import cv2' >/dev/null 2>&1; then
+  echo "  [OK] entorno de visión (tools/vision/.venv)"
+else
+  echo "  [MISS] entorno de visión: ejecuta ./scripts/install.sh"
+fi
+if [[ -f "$ROOT_DIR/models/face_detection_yunet.onnx" ]]; then
+  echo "  [OK] modelo de caras YuNet"
+else
+  echo "  [MISS] modelo de caras: python3 scripts/fetch_models.py"
+fi
+if [[ -d "$ROOT_DIR/tools/motion/node_modules/remotion" ]]; then
+  echo "  [OK] Remotion (opcional)"
+else
+  echo "  [INFO] Remotion no instalado (opcional)"
+fi
 
 echo ""
 echo "=== 2. Handshake MCP (initialize + tools/list) ==="
