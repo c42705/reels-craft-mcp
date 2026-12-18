@@ -32,7 +32,7 @@ from seafile_upload import SeafileClient, SeafileError, _read_dotenv  # noqa: E4
 REPO = Path(__file__).resolve().parent.parent
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".mts", ".webm"}
 DEFAULT_LIBRARY = "Public"
-DEFAULT_PATH = "/Videos Grabados"
+DEFAULT_PATH = "/"  # set SEAFILE_RAW_PATH in .env: folder names are private to each team
 SPACE_MARGIN = 2 * 1024**3  # keep 2 GB free after the download
 
 

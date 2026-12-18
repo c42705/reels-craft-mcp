@@ -261,9 +261,9 @@ class TestEditPlanApproval(unittest.TestCase):
 
     def test_approve_returns_new_dict(self) -> None:
         original = dict(_VALID_PLAN)
-        approved = ep.approve(original, "Carlos")
+        approved = ep.approve(original, "Usuario")
         self.assertEqual(approved["status"], "approved")
-        self.assertEqual(approved["approval"]["by"], "Carlos")
+        self.assertEqual(approved["approval"]["by"], "Usuario")
         self.assertIn("at", approved["approval"])
         self.assertIn("hash", approved["approval"])
         self.assertNotIn("status", original)

@@ -36,7 +36,7 @@ Nunca: `.fcproj`, `.ecproj`, `.mov`, `.wav`, recortes, fuentes, `ai_config.json`
 
 ## Flujo con vídeos en crudo desde Seafile (por SOC id)
 
-Los vídeos grabados están en la biblioteca `Public`, carpeta `/Videos Grabados`, nombrados `SOC_<id>_<título>.<ext>`.
+Los vídeos grabados están en la biblioteca `SEAFILE_RAW_LIBRARY` y la carpeta `SEAFILE_RAW_PATH` (ambas en el `.env` de cada equipo, nunca en el repo), nombrados `SOC_<id>_<título>.<ext>`.
 
 1. El usuario indica qué editar con un `SOC_<id>`. No elijas vídeos por tu cuenta.
 2. `python3 scripts/seafile_fetch.py find SOC_<id>` y después `download SOC_<id>` (simula) → `download SOC_<id> --yes`. Baja a `data/inbox/SOC_<id>/` (ignorado por git), comprueba espacio y no toca nada en el servidor.
