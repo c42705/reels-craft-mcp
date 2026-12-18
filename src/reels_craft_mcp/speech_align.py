@@ -161,29 +161,14 @@ def _transcribe_deepgram_nova(
     return words
 
 
-def _transcribe_faster_whisper(
-    wav_path: Path,
-    language: str = "es",
-    model_size: str = "small",
-) -> List[Dict[str, Any]]:
-    """Optional lightweight local CPU fallback using faster-whisper."""
-    from faster_whisper import WhisperModel  # type: ignore
-
-    model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    lang = None if not language or language == "auto" else language[:2]
-    segments, _info = model.transcribe(
-        str(wav_path),
-        language=lang,
-        word_timestamps=True,
-        # Silero VAD drops quiet speech (a lowered voice mid-sentence vanished from SOC_666);
-        # the silence cut already removes the pauses, so transcribe everything.
-        vad_filter=False,
-        beam_size=5,
-        condition_on_previous_text=False,
-    )
+def _words_from_segments(segments, min_probability: float = 0.0) -> List[Dict[str, Any]]:
+    """Flatten faster-whisper segments into {"word","start","end"} dicts."""
     words: List[Dict[str, Any]] = []
     for seg in segments:
         for w in seg.words or []:
+            prob = getattr(w, "probability", None)
+            if min_probability and prob is not None and prob < min_probability:
+                continue
             raw = str(w.word or "")
             txt = raw.strip()
             if not txt:
@@ -194,6 +179,136 @@ def _transcribe_faster_whisper(
                 words[-1] = {"word": words[-1]["word"] + txt, "start": words[-1]["start"], "end": round(en, 3)}
                 continue
             words.append({"word": txt, "start": round(st, 3), "end": round(en, 3)})
+    return words
+
+
+def find_unheard_gaps(words, samples, sample_rate, min_gap: float = 0.8) -> List[Tuple[float, float]]:
+    """Return (start, end) file-time holes where loud speech was transcribed as nothing.
+
+    A hole is a stretch between two consecutive words (or before the first / after the
+    last one) that lasts at least min_gap seconds and contains >= 0.25 s of 20 ms frames
+    louder than (median RMS dB of the word frames, minus 15 dB). Plain silence is skipped.
+    """
+    import numpy as np
+
+    if not words:
+        return []
+    samples = np.asarray(samples, dtype=np.float32)
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    n = samples.size
+    frame_len = max(1, int(round(float(sample_rate) * 0.020)))
+    num_frames = n // frame_len
+    if num_frames == 0:
+        return []
+    framed = samples[: num_frames * frame_len].reshape(num_frames, frame_len)
+    rms = np.sqrt(np.mean(framed * framed, axis=1))
+    db = 20.0 * np.log10(rms + 1e-9)
+    frame_sec = frame_len / float(sample_rate)
+    frame_mid = (np.arange(num_frames) + 0.5) * frame_sec
+
+    covered = np.zeros(num_frames, dtype=bool)
+    for w in words:
+        covered |= (frame_mid >= float(w["start"])) & (frame_mid <= float(w["end"]))
+    if not covered.any():
+        return []
+    loud = db > (np.median(db[covered]) - 15.0)
+
+    ordered = sorted(words, key=lambda w: float(w["start"]))
+    duration = n / float(sample_rate)
+    gaps: List[Tuple[float, float]] = [(0.0, float(ordered[0]["start"]))]
+    for a, b in zip(ordered, ordered[1:]):
+        gaps.append((float(a["end"]), float(b["start"])))
+    gaps.append((float(ordered[-1]["end"]), duration))
+
+    holes: List[Tuple[float, float]] = []
+    for st, en in gaps:
+        if en - st < min_gap:
+            continue
+        inside = (frame_mid >= st) & (frame_mid < en)
+        loud_sec = float(np.count_nonzero(inside & loud)) * frame_sec
+        if loud_sec >= 0.25:
+            holes.append((round(st, 3), round(en, 3)))
+    return holes
+
+
+def merge_gap_words(words, gap, found) -> List[Dict[str, Any]]:
+    """Insert re-transcribed words that fall inside a hole, dropping edge duplicates."""
+    gap_start, gap_end = float(gap[0]), float(gap[1])
+
+    left = right = None
+    for w in words:
+        en, st = float(w["end"]), float(w["start"])
+        if en <= gap_start + 1e-6 and (left is None or en > float(left["end"])):
+            left = w
+        if st >= gap_end - 1e-6 and (right is None or st < float(right["start"])):
+            right = w
+
+    kept: List[Dict[str, Any]] = []
+    for w in found:
+        st, en = float(w["start"]), float(w["end"])
+        if not (gap_start < (st + en) / 2.0 < gap_end):
+            continue
+        kept.append({"word": w["word"], "start": max(st, gap_start), "end": min(en, gap_end)})
+    kept.sort(key=lambda w: w["start"])
+
+    def dup(edge: Dict[str, Any], nb: Dict[str, Any], side: str) -> bool:
+        if not nb or not edge:
+            return False
+        if normalize_text(edge["word"]) != normalize_text(nb["word"]):
+            return False
+        return (edge["start"] - float(nb["end"]) < 0.3) if side == "left" else (float(nb["start"]) - edge["end"] < 0.3)
+
+    if kept and dup(kept[0], left, "left"):
+        kept = kept[1:]
+    if kept and dup(kept[-1], right, "right"):
+        kept = kept[:-1]
+
+    out: List[Dict[str, Any]] = list(words) + kept
+    out.sort(key=lambda w: float(w["start"]))
+    return out
+
+
+def _transcribe_faster_whisper(
+    wav_path: Path,
+    language: str = "es",
+    model_size: str = "small",
+) -> List[Dict[str, Any]]:
+    """Optional lightweight local CPU fallback using faster-whisper."""
+    from faster_whisper import WhisperModel  # type: ignore
+    from faster_whisper.audio import decode_audio  # type: ignore
+
+    model = WhisperModel(model_size, device="cpu", compute_type="int8")
+    lang = None if not language or language == "auto" else language[:2]
+
+    def transcribe(audio, language=lang):
+        return model.transcribe(
+            audio,
+            language=language,
+            word_timestamps=True,
+            # Silero VAD drops quiet speech (a lowered voice mid-sentence vanished from SOC_666);
+            # the silence cut already removes the pauses, so transcribe everything.
+            vad_filter=False,
+            beam_size=5,
+            condition_on_previous_text=False,
+        )
+
+    segments, info = transcribe(str(wav_path))
+    words = _words_from_segments(segments)
+
+    # The small model can silently skip phrases; re-transcribe short windows around
+    # each loud, wordless hole to recover them.
+    sample_rate = 16000
+    audio = decode_audio(str(wav_path), sampling_rate=sample_rate)
+    duration = len(audio) / float(sample_rate)
+    for gap_start, gap_end in find_unheard_gaps(words, audio, sample_rate):
+        s = max(0.0, gap_start - 3.0)
+        e = min(duration, gap_end + 3.0)
+        chunk = audio[int(s * sample_rate): int(e * sample_rate)]
+        found = _words_from_segments(transcribe(chunk, info.language)[0], min_probability=0.35)
+        for w in found:
+            w["start"], w["end"] = round(float(w["start"]) + s, 3), round(float(w["end"]) + s, 3)
+        words = merge_gap_words(words, (gap_start, gap_end), found)
     return words
 
 
