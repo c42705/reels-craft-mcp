@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from PIL import Image, ImageDraw
 
 from compute_router import ComputeRouter
-from config import OUTPUTS_DIR, media_url_for, resolve_media_path, sync_migrated_env
+from config import VOICE_FILTER, OUTPUTS_DIR, media_url_for, resolve_media_path, sync_migrated_env
 import behind_person_graphics as bpg
 import broll_engine as be
 import earshot_metrics as em
@@ -156,7 +156,7 @@ def _tool_voice_enhance(payload: Dict[str, Any], router: ComputeRouter) -> Dict[
                     FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                     "-ss", f"{in_sec:.3f}", "-t", f"{dur:.3f}", "-i", str(src_path),
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-                    "-af", "highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-af", VOICE_FILTER,
                     "-c:a", "aac", "-b:a", "192k", str(enhanced),
                 ],
                 check=True, timeout=180,

@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from config import OUTPUTS_DIR, load_ai_config, media_url_for, resolve_media_path, sync_migrated_env
+from config import VOICE_FILTER, OUTPUTS_DIR, load_ai_config, media_url_for, resolve_media_path, sync_migrated_env
 import broll_engine as be
 import director_engine as de
 import earshot_metrics as em
@@ -226,7 +226,7 @@ def _extract_clean_full_audio(src_path: Path, orig_dur: float, out_wav: Path, ha
         return
     subprocess.run(
         [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_path), "-vn",
-         "-af", "highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11",
+         "-af", VOICE_FILTER,
          "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
         check=True, timeout=180,
     )

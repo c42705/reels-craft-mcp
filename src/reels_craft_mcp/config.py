@@ -337,3 +337,8 @@ def media_url_for(path: Path) -> str:
         rel = resolved.relative_to(data_root).as_posix()
         return f"/api/media/{rel}"
     return f"/api/media/{resolved.name}"
+
+
+# Voice clean-up: rumble cut + loudness only. No afftdn: on quiet recordings it took the
+# treble of the voice for noise (-10 dB above 4 kHz on SOC_666) and the result sounded muffled.
+VOICE_FILTER = "highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11"
