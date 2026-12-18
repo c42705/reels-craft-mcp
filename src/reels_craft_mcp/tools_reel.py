@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from reels_craft_mcp import edit_plan, reel_qa
+from reels_craft_mcp import creative_direction, edit_plan, reel_qa, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.graphic_templates import TEMPLATE_PARAMS, TEMPLATES
@@ -37,7 +37,24 @@ def _save_plan(args: Args) -> Dict[str, Any]:
     manifest["editPlan"] = draft
     pm.save_manifest(root, manifest)
     _write_plan(root, manifest)
-    return {"ok": True, "status": "draft", "next": "Ejecuta preflight_check, muestra el plan al usuario y espera su aprobación explícita"}
+    warnings: List[str] = []
+    if plan.get("mode") == "raw" and plan.get("creative") is None:
+        warnings.append(
+            "El plan no incluye 'creative': decide por beat qué recurso ("
+            + ", ".join(creative_direction.RESOURCES)
+            + ") cuenta mejor cada idea. Usa 3D solo si el guion gana con ello."
+        )
+    elif plan.get("creative") is not None:
+        for s in creative_direction.similar_projects(plan["creative"], root):
+            warnings.append(
+                f"El plan se parece al proyecto {s['project']} (score {s['score']:.2f}): "
+                "revisa que el mundo visual no se repita."
+            )
+    warnings += [c["detail"] for c in scene_build.preflight(root, manifest) if not c["ok"]]
+    result: Dict[str, Any] = {"ok": True, "status": "draft", "next": "Ejecuta preflight_check, muestra el plan al usuario y espera su aprobación explícita"}
+    if warnings:
+        result["warnings"] = warnings
+    return result
 
 
 def _write_plan(root: Path, manifest: Dict[str, Any]) -> None:
@@ -141,6 +158,14 @@ def _credit(root: Path, asset: str, role: str, source: str, licence: str) -> Dic
     return {"ok": True, "credit": row.strip()}
 
 
+def _scene_call(run: Callable[[], Dict[str, Any]]) -> Dict[str, Any]:
+    """Every problem of a scene in one list, so the agent can fix them together."""
+    try:
+        return run()
+    except scene_build.SceneError as exc:
+        return {"ok": False, "errors": exc.errors}
+
+
 def _schema(required: List[str], **props: Any) -> Dict[str, Any]:
     return {"type": "object", "required": ["projectDir", *required], "properties": {"projectDir": {"type": "string"}, **props}}
 
@@ -148,11 +173,14 @@ def _schema(required: List[str], **props: Any) -> Dict[str, Any]:
 _STR, _BOOL, _IDS = {"type": "string"}, {"type": "boolean", "default": False}, {"type": "array", "items": {"type": "string"}}
 REEL_TOOLS: List[Tuple[str, str, Dict[str, Any], Callable[[Args], Dict[str, Any]]]] = [
     ("analyze_source", "Raw mode, run after auto_cut_raw and BEFORE writing the plan: YuNet face detection over the source. Says whether a person is on screen and recommends framing (reframe|fit|auto). The plan then decides framing and personality from the script.", _schema([], fps={"type": "number", "default": 1.0}), _analyze_source),
-    ("save_edit_plan", "G1: validate and save the beat plan as a draft (beats, 3-5 hook variants, graphics per beat). Saving always clears a previous approval. Templates: " + "; ".join(f"{k}({v})" for k, v in TEMPLATE_PARAMS.items()), _schema(["plan"], plan={"type": "object"}), _save_plan),
+    ("save_edit_plan", "G1: validate and save the beat plan as a draft (beats, 3-5 hook variants, graphics per beat). Guarda también 'creative' opcional: {concept:{title,metaphor,why}, palette:['#RRGGBB'...], alternatives:[{title,uses3d,whyNot}], beats:[{beatId,resource,why}]} con resource en " + ", ".join(creative_direction.RESOURCES) + ". Usa 3D solo si el guion gana con él, nunca por defecto. Si algún beat usa 3D añade 'scene3d' (la escena; ver scene3d_catalog). Saving always clears a previous approval. Templates: " + "; ".join(f"{k}({v})" for k, v in TEMPLATE_PARAMS.items()), _schema(["plan"], plan={"type": "object"}), _save_plan),
     ("preflight_check", "G1: check plan, media, disk, safe zones, licences and FilmCraft/EffectCraft before asking for approval.", _schema([]), lambda a: reel_qa.preflight_check(_dir(a))),
     ("approve_edit_plan", "G1: record the USER's explicit approval. Never call it without the user having approved this exact plan.", _schema(["approvedBy"], approvedBy=_STR), _approve),
     ("synthesize_plan_voice", "Text mode: one voice clip per beat with word timings. beatIds regenerates only those beats. Voices: edge-tts names or gemini:<voice>.", _schema([], voice={"type": "string", "default": "es-ES-AlvaroNeural"}, beatIds=_IDS), lambda a: synthesize_plan_voice(_dir(a), str(a.get("voice") or "es-ES-AlvaroNeural"), a.get("beatIds"))),
     ("build_graphics", "G2: create an editable EffectCraft .ecproj and a ProRes 4444 alpha render for each planned graphic. Keeps hand-edited projects.", _schema([], beatIds=_IDS, overwriteEdited=_BOOL), lambda a: build_graphics(_dir(a), a.get("beatIds"), bool(a.get("overwriteEdited")))),
+    ("scene3d_catalog", "Optional 3D: pieces, moves and tracks that a scene (plan.scene3d) can combine, the path of the guide, and what is missing on this machine. Only for beats whose creative resource is 3d.", {"type": "object", "properties": {}}, lambda a: scene_build.catalog()),
+    ("scene3d_stills", "Optional 3D: draw a few sample frames of the scene in 09_review/escena3d. Allowed before approval. times = seconds or word anchors ({word, occurrence, offset}), up to 12; spec tries a scene without saving it in the plan.", _schema([], times={"type": "array", "maxItems": 12}, spec={"type": "object"}), lambda a: _scene_call(lambda: scene_build.stills(_dir(a), a.get("times"), a.get("spec")))),
+    ("scene3d_render", "Optional 3D: render only the beats with 3D. preview = flat 480p video without sound, allowed before approval. final = back, presenter and front layers plus synthetic SFX for assemble_reel; needs the approved plan. Slow; unchanged segments and finished cutouts are reused, so calling it again continues.", _schema([], mode={"type": "string", "enum": ["preview", "final"], "default": "preview"}, scale={"type": "number", "minimum": 0.1, "maximum": 1}), lambda a: _scene_call(lambda: scene_build.render(_dir(a), str(a.get("mode") or "preview"), a.get("scale")))),
     ("correct_transcript", "Raw mode: fix misheard names or terms (captions use the corrected words). corrections=[{heard, correct}].", _schema(["corrections"], corrections={"type": "array", "items": {"type": "object", "required": ["heard", "correct"], "properties": {"heard": _STR, "correct": _STR}}}), _correct),
     ("set_music", "Attach a licensed music file (A3, with editable ducking keyframes) and credit it.", _schema(["path", "license"], path=_STR, license=_STR, source=_STR), _set_music),
     ("add_credit", "Add an attribution row to CREDITS.md for stock, music or images.", _schema(["asset", "role", "source", "license"], asset=_STR, role=_STR, source=_STR, license=_STR), lambda a: _credit(Path(_dir(a)).expanduser().resolve(), *(str(a.get(k) or "") for k in ("asset", "role", "source", "license")))),

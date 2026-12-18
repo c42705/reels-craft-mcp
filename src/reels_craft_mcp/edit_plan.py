@@ -8,6 +8,9 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Collection
 
+from reels_craft_mcp.creative_direction import validate_creative
+from reels_craft_mcp.scene3d import validate_spec
+
 _VALID_INTENTS = frozenset(
     {"hook", "context", "point", "example", "number", "contrast", "payoff", "cta"}
 )
@@ -28,6 +31,16 @@ def _is_finite_num(v: Any) -> bool:
     if isinstance(v, float):
         return v == v and v not in (float("inf"), float("-inf"))
     return False
+
+
+def validate_scene(spec: Any) -> list[str]:
+    """Problems of ``plan["scene3d"]``; its layers must match the reel frame by frame."""
+    errors = validate_spec(spec)
+    if not errors:
+        for key, value in (("fps", 30), ("width", 1080), ("height", 1920)):
+            if spec.get(key, value) != value:
+                errors.append(f'"{key}" debe ser {value} (o quítalo): la escena se monta sobre el reel.')
+    return errors
 
 
 def validate_plan(plan: Any, templates: Collection[str]) -> list[str]:
@@ -169,6 +182,13 @@ def validate_plan(plan: Any, templates: Collection[str]) -> list[str]:
                     f"La duración total ({total:.1f}s) queda fuera del objetivo "
                     f"({td[0]:.0f}–{td[1]:.0f}s)."
                 )
+
+    # Optional creative direction: per-beat resource decisions from the transcript.
+    if plan.get("creative") is not None:
+        beat_ids = [b.get("id") for b in beats if isinstance(b, dict) and isinstance(b.get("id"), str)]
+        errors.extend(validate_creative(plan["creative"], beat_ids))
+    if plan.get("scene3d") is not None:
+        errors.extend(f"scene3d: {e}" for e in validate_scene(plan["scene3d"]))
 
     return errors
 

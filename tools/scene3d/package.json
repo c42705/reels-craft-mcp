@@ -1,0 +1,8 @@
+{
+  "name": "reels-craft-scene3d",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Combinable 3D objects, moves and ambience for reels, driven by a JSON scene spec",
+  "engines": { "node": ">=18" },
+  "dependencies": { "puppeteer-core": "23.11.1", "three": "0.170.0" }
+}

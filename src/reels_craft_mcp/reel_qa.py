@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from reels_craft_mcp import edit_plan, qa_checks
+from reels_craft_mcp import edit_plan, qa_checks, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp.graphic_templates import BELOW_FACE, BRANDS, FULLSCREEN, TEMPLATES, build_elements
@@ -38,6 +38,7 @@ def preflight_check(project_dir: str) -> Dict[str, Any]:
     checks = [_check("plan", not errors, "; ".join(errors) or "Plan válido")]
     if not errors:
         checks += _check_plan_assets(root, manifest, plan)
+        checks += scene_build.preflight(root, manifest)
     if plan.get("mode") == "raw":
         rel = (manifest.get("source") or {}).get("path")
         if rel and Path(rel).is_file():
@@ -138,17 +139,70 @@ def _project_checks(root: Path, manifest: Dict[str, Any]) -> List[Dict[str, Any]
     bad = [m["name"] for m in media if m.get("status") != "online"]
     outside = [m["name"] for m in media if not Path(m["path"]).resolve().is_relative_to(root)]
     tracks = {t["name"]: t for t in sequence["video"] + sequence["audio"]}
-    alt = tracks.get("V4_alt") or {}
-    on_v3 = [c["duration"] / 254_016_000_000 for c in (tracks.get("V3_Graphics") or {}).get("items", [])]
+    scene = manifest["edit"].get("scene3d")
+    alt_name, graphics_name = ("V7_alt", "V6_Graphics") if scene else ("V4_alt", "V3_Graphics")
+    alt = tracks.get(alt_name) or {}
+    on_v3 = [c["duration"] / 254_016_000_000 for c in (tracks.get(graphics_name) or {}).get("items", [])]
     expected = [g for k, g in manifest["graphics"].items() if k != BACKGROUND_ID]
     paths = {str(Path(m["path"]).resolve()) for m in media}
     unlinked = [k for k, g in manifest["graphics"].items() if str((root / g["currentRender"]).resolve()) not in paths]
     return [
         _check("media_offline", not bad, f"Media sin conexión: {', '.join(bad)}" if bad else f"{len(media)} archivos en línea"),
         _check("portable", not outside, f"Fuera de la carpeta: {', '.join(outside)}" if outside else "Todo está dentro de la carpeta del proyecto"),
-        _check("alternatives", not alt.get("enabled", True), "V4_alt deshabilitada" if not alt.get("enabled", True) else "V4_alt está activa y se vería en el vídeo"),
-        _check("graphics_on_timeline", len(on_v3) >= len(expected) and not unlinked, f"{len(on_v3)} de {len(expected)} gráficos en V3" + (f"; sin vincular: {', '.join(unlinked)}" if unlinked else "")),
+        _check("alternatives", not alt.get("enabled", True), f"{alt_name} deshabilitada" if not alt.get("enabled", True) else f"{alt_name} está activa y se vería en el vídeo"),
+        _check("graphics_on_timeline", len(on_v3) >= len(expected) and not unlinked, f"{len(on_v3)} de {len(expected)} gráficos en {graphics_name[:2]}" + (f"; sin vincular: {', '.join(unlinked)}" if unlinked else "")),
+        *([_check("scene3d_on_timeline", *_scene_tracks(tracks, manifest))] if scene else []),
     ]
+
+
+def _scene_tracks(tracks: Dict[str, Any], manifest: Dict[str, Any]) -> Tuple[bool, str]:
+    """Every rendered 3D layer has its clip."""
+    missing = []
+    for layer, name in (("back", "V3_3D_Fondo"), ("presenter", "V4_3D_Presentadora"), ("front", "V5_3D_Objetos")):
+        want = sum(layer in p["videos"] for p in (manifest.get("scene3d") or {}).get("parts") or [])
+        have = len((tracks.get(name) or {}).get("items", []))
+        if have < want:
+            missing.append(f"{name} ({have} de {want})")
+    return not missing, f"Faltan capas 3D: {', '.join(missing)}" if missing else "Fondo, presentadora y objetos en sus pistas"
+
+
+def _hook_visible(graphics: List[Dict[str, Any]], spans: List[List[float]]) -> Dict[str, Any]:
+    if graphics:
+        return _check("hook_visible", min(g["timelineRange"][0] for g in graphics) <= 1 / 30, "El gráfico del hook empieza en el fotograma 0")
+    if spans and spans[0][0] <= 1 / 30:
+        return _check("hook_visible", True, "El hook abre con la escena 3D en el fotograma 0")
+    return _check("hook_visible", False, "El hook no tiene texto en pantalla")
+
+
+def _scene_visible(root: Path, manifest: Dict[str, Any], video: Path) -> Dict[str, Any]:
+    """The exported picture really shows each 3D layer: an editor can drop one without an error."""
+    import numpy as np
+
+    W_, H_ = 270, 480
+
+    def frame(path: Path, t: float) -> Any:
+        codec = ["-c:v", "libvpx-vp9"] if path.suffix == ".webm" else []  # the default decoder ignores the alpha
+        raw = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", *codec, "-ss", f"{max(0.0, t):.3f}", "-i", str(path), "-frames:v", "1", "-vf", f"scale={W_}:{H_}", "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, timeout=120).stdout
+        return np.frombuffer(raw, np.uint8).reshape(H_, W_, 4).astype(float) if len(raw) == W_ * H_ * 4 else None
+
+    bad = []
+    for part in (manifest.get("scene3d") or {}).get("parts") or []:
+        middle = (part["from"] + part["to"]) // 2
+        shown = frame(video, middle / 30)
+        layers = {k: frame(root / rel, (middle - part["from"]) / 30) for k, rel in part["videos"].items()}
+        if shown is None or any(v is None for v in layers.values()):
+            bad.append(f"no se pudo leer {middle / 30:.1f} s")
+            continue
+        free = np.ones((H_, W_), bool)  # what no layer above covers
+        for name in ("front", "presenter", "back"):
+            if name not in layers:
+                continue
+            solid = (layers[name][..., 3] > 250) & free
+            free &= layers[name][..., 3] < 5
+            # The median ignores captions and titles on top.
+            if solid.sum() > 400 and float(np.median(np.abs(shown[..., :3] - layers[name][..., :3])[solid])) > 25:
+                bad.append(f"{name} en {middle / 30:.1f} s")
+    return _check("scene3d_visible", not bad, f"Capas 3D que no se ven en el vídeo: {', '.join(bad)}" if bad else "Las capas 3D se ven en el vídeo")
 
 
 def _spoken_words_kept(manifest: Dict[str, Any]) -> Dict[str, Any]:
@@ -198,6 +252,8 @@ def qa_report(project_dir: str) -> Dict[str, Any]:
     video = root / rel
     info = probe_media(video)
     words, pages = manifest["timelineWords"], manifest["captionPages"]
+    scene = manifest["edit"].get("scene3d") or {"spans": [], "wallWords": []}
+    on_wall = set(scene["wallWords"])
     own = {k: g for k, g in manifest["graphics"].items() if k != BACKGROUND_ID}
     hook = plan["beats"][0]
     hook_g = [g for g in own.values() if g["beatId"] == hook["id"]]
@@ -214,13 +270,13 @@ def qa_report(project_dir: str) -> Dict[str, Any]:
     uncredited = [n for n in external if n not in credits]
     lufs, peak = measure_loudness(video)
     checks = [
-        _check("hook_visible", bool(hook_g) and min(g["timelineRange"][0] for g in hook_g) <= 1 / 30, "El gráfico del hook empieza en el fotograma 0" if hook_g else "El hook no tiene texto en pantalla"),
+        _hook_visible(hook_g, scene["spans"]),
         qa_checks.check_visual_change(
             manifest["edit"]["visualChanges"], manifest["edit"]["duration"],
             max_static=_PACING_QA.get(str(((manifest.get("editPlan") or {}).get("personality") or {}).get("pacing") or "medio"), 5.0),
         ),
         qa_checks.check_pauses(words, intentional=inside),
-        qa_checks.check_caption_coverage(words, pages),
+        qa_checks.check_caption_coverage([w for i, w in enumerate(words) if i not in on_wall], pages),
         qa_checks.check_safe_zones(boxes),
         _caption_layout(manifest, own),
         _check("contrast", worst >= 4.5, f"Contraste mínimo {worst:.1f}:1 (AA pide 4,5)"),
@@ -231,11 +287,15 @@ def qa_report(project_dir: str) -> Dict[str, Any]:
         _check("credits", not uncredited, f"Sin atribución en CREDITS.md: {', '.join(uncredited)}" if uncredited else "Atribuciones completas"),
         *_project_checks(root, manifest),
     ]
+    if scene["spans"]:
+        checks.append(_scene_visible(root, manifest, video))
     if manifest["mode"] == "raw":
         checks += [_spoken_words_kept(manifest), _face_clear(manifest, own)]
     sheet = contact_sheet(root, manifest, video, info["duration"])
     notes = [f"{r['id']}: toma descartada en {r['sourceStart']:.1f}-{r['sourceEnd']:.1f} s de la fuente, disponible en V4_alt" for r in manifest.get("retakes") or []]
     notes += [f"{k}: posiciones editadas a mano; revisa las safe zones a ojo" for k, g in own.items() if g.get("boxesStale")]
+    if on_wall:
+        notes.append(f"{len(on_wall)} palabras se leen en la pared de la escena 3D y no se repiten en los subtítulos (captions.srt las incluye todas)")
     approximate = [k for k, c in (manifest.get("voiceClips") or {}).items() if c.get("aligner") == "proporcional"]
     if approximate:
         notes.append(f"Subtítulos con tiempos aproximados en: {', '.join(approximate)}")

@@ -25,6 +25,12 @@ if [[ -d "$ROOT_DIR/tools/motion/node_modules/remotion" ]]; then
 else
   echo "  [INFO] Remotion no instalado (opcional)"
 fi
+missing3d="$(PYTHONPATH="$ROOT_DIR/src" python3 -c 'from reels_craft_mcp.scene3d import requirements; print("\n".join(requirements()))' 2>/dev/null || echo "No se pudo comprobar la biblioteca 3D.")"
+if [[ -z "$missing3d" ]]; then
+  echo "  [OK] escenas 3D (opcional)"
+else
+  while IFS= read -r line; do echo "  [INFO] escenas 3D (opcional): $line"; done <<<"$missing3d"
+fi
 
 echo ""
 echo "=== 2. Handshake MCP (initialize + tools/list) ==="

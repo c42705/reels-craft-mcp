@@ -38,7 +38,7 @@ def select(project: Path) -> Tuple[List[Path], List[Tuple[Path, str]]]:
         rel = f.relative_to(project).as_posix()
         if SECRETS.search(f.name):
             skip.append((f, "posible secreto"))
-        elif f.suffix == ".log" or f.name.endswith(".part") or "__pycache__" in rel:
+        elif f.suffix == ".log" or f.name.endswith(".part") or "__pycache__" in rel or "/scene3d/cache/" in rel:
             skip.append((f, "temporal"))
         elif "_backup_" in f.name:
             skip.append((f, "copia de seguridad antigua"))

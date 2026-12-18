@@ -14,7 +14,7 @@ Pipeline con validación humana obligatoria. La IA propone, el usuario aprueba, 
 `synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`,
 `export_reel`, `qa_report`, `set_music`, `add_credit`.
 Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`, `person_cutout_alpha`,
-`auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`.
+`auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`. Solo si el guion pide 3D: `scene3d_catalog`, `scene3d_stills`, `scene3d_render`.
 
 ## G0 — Brief y preguntas
 
@@ -110,6 +110,16 @@ Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`
 - `references/project-layout.md` — carpetas, pistas y reglas de versionado.
 - `references/motion-tokens.md` — tiempos de animación, captions, marca, audio.
 - `references/mcp-recipes.md` — parámetros exactos de FilmCraft/EffectCraft.
+
+## Escenas 3D (opcionales)
+
+El 3D es una decisión creativa a partir del guion, nunca el punto de partida. La mayoría de los beats se cuentan mejor con B-roll, infografía o la persona.
+
+1. En `plan.creative.beats`, marca con `resource: "3d"` solo los beats que ganan con una escena, y explica por qué.
+2. `scene3d_catalog` da las piezas, los movimientos y la ruta de la guía. Escribe la escena en `plan.scene3d`, con los tiempos anclados a palabras. Cada video lleva su propio mundo: paleta, materiales, cámara y objetos que salgan de su tema.
+3. `scene3d_stills` antes de pedir la aprobación: mira los fotogramas, corrige y enséñalos con el plan.
+4. Guarda el plan y pide la aprobación. Si `preflight_check` avisa de `scene3d_module`, la escena ejecuta código propio: léelo y díselo al usuario.
+5. Con el plan aprobado, `scene3d_render` con `mode="final"` y después `assemble_reel`. Es lento; si se corta, repetir la llamada continúa donde iba.
 
 ## Encuadre y personalidad (modo raw)
 

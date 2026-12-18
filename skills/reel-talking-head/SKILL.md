@@ -11,7 +11,8 @@ Requiere el plan aprobado por el usuario (router `reels-craft`, G1).
 
 `init_project`, `get_project_manifest`, `probe_media`, `auto_cut_raw`, `analyze_source`, `transcribe_media`, `correct_transcript`,
 `save_edit_plan`, `preflight_check`, `approve_edit_plan`, `build_graphics`, `assemble_reel`,
-`export_reel`, `qa_report`, `set_music`, `add_credit`, `search_broll`, `auto_reframe_9x16`, `voice_enhance_lufs`.
+`export_reel`, `qa_report`, `set_music`, `add_credit`, `search_broll`, `auto_reframe_9x16`, `voice_enhance_lufs`;
+solo con beats 3D: `scene3d_catalog`, `scene3d_stills`, `scene3d_render`.
 
 ## Pasos
 
@@ -26,6 +27,7 @@ Requiere el plan aprobado por el usuario (router `reels-craft`, G1).
    - Las tomas descartadas (`retakes`) van solas a `V4_alt` al montar. El primer beat es el `hook`.
 4. **G1 (router):** `save_edit_plan` → `preflight_check` → muestra la tabla → espera aprobación → `approve_edit_plan`.
 5. **Gráficos:** `build_graphics` (crea `.ecproj` + render alfa para cada `graphic` del plan).
+   - Si el plan tiene beats 3D: `scene3d_render` con `mode="final"` (recorta a la persona, dibuja las capas y crea su sonido). Ver "Escenas 3D" en `reels-craft`.
 6. **Montaje:** `assemble_reel` (A-roll en `V1` + voz enlazada en `A1`, B-roll en `V2`, gráficos en `V3`, `V4_alt` deshabilitada, SFX en `A2`, música en `A3`, captions en `C1`).
 7. **Exportar y revisar:** `export_reel` (`kind="preview"`) → `qa_report` → mira `09_review/hoja_contactos.png` con visión y `informe.md`.
 

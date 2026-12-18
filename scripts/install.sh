@@ -41,11 +41,13 @@ fi
 if [[ $DRY -eq 1 ]]; then echo "  [DRY]  python3 scripts/fetch_models.py"
 else python3 "$ROOT_DIR/scripts/fetch_models.py" || FAIL=1; fi
 
-echo "=== 4. Remotion para gráficos (opcional, necesita Node 18+) ==="
+echo "=== 4. Remotion y escenas 3D (opcionales, necesitan Node 18+) ==="
 if command -v npm >/dev/null && node -e 'process.exit(parseInt(process.versions.node) >= 18 ? 0 : 1)' 2>/dev/null; then
   if [[ -d "$ROOT_DIR/tools/motion/node_modules/remotion" ]]; then ok "Remotion instalado"
   else do_ "(cd '$ROOT_DIR/tools/motion' && npm ci --no-audit --no-fund --loglevel=error)"; fi
-else echo "  [INFO] sin Node 18+: se omite Remotion (opcional)"; fi
+  if [[ -d "$ROOT_DIR/tools/scene3d/node_modules/three" && -d "$ROOT_DIR/tools/scene3d/node_modules/puppeteer-core" ]]; then ok "Biblioteca 3D instalada"
+  else do_ "(cd '$ROOT_DIR/tools/scene3d' && npm ci --no-audit --no-fund --loglevel=error)"; fi
+else echo "  [INFO] sin Node 18+: se omiten Remotion y las escenas 3D (opcionales)"; fi
 
 echo "=== 5. Servidores MCP en Claude Code (ámbito de usuario) ==="
 registered="$(claude mcp list 2>/dev/null || true)"
