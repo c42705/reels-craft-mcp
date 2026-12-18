@@ -70,7 +70,10 @@ class SeafileClient:
             raise SeafileError(f"HTTP {exc.code} en {url.split('?')[0]}: {exc.read().decode('utf-8', 'replace')[:200]}") from exc
         except urllib.error.URLError as exc:
             raise SeafileError(f"No se pudo conectar con {self.base}: {exc.reason}") from exc
-        return json.loads(body)
+        try:
+            return json.loads(body)
+        except json.JSONDecodeError:
+            return body  # some endpoints answer plain text (an id or a link)
 
     def library_id(self, name: str) -> str:
         repos = self._request("GET", f"{self.base}/api2/repos/")
@@ -86,7 +89,11 @@ class SeafileClient:
         """Create each folder of remote_dir that does not exist yet."""
         current = ""
         for part in [p for p in remote_dir.strip("/").split("/") if p]:
-            current += "/" + part
+            parent, current = current or "/", current + "/" + part
+            # Some servers answer mkdir on an existing folder by creating "name (1)": look first.
+            listing = self._request("GET", f"{self.base}/api2/repos/{repo_id}/dir/?p={urllib.parse.quote(parent)}")
+            if any(e.get("type") == "dir" and e.get("name") == part for e in listing or []):
+                continue
             url = f"{self.base}/api2/repos/{repo_id}/dir/?p={urllib.parse.quote(current)}"
             try:
                 self._request("POST", url, data=urllib.parse.urlencode({"operation": "mkdir"}).encode(),
@@ -101,12 +108,14 @@ class SeafileClient:
         mime = mimetypes.guess_type(local.name)[0] or "application/octet-stream"
         head = (
             f"--{boundary}\r\nContent-Disposition: form-data; name=\"parent_dir\"\r\n\r\n{remote_dir}\r\n"
+            # replace=1: uploading again overwrites instead of creating "name (1).ext"
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"replace\"\r\n\r\n1\r\n"
             f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{local.name}\"\r\n"
             f"Content-Type: {mime}\r\n\r\n"
         ).encode()
         tail = f"\r\n--{boundary}--\r\n".encode()
         body = head + local.read_bytes() + tail  # reels are <= a few hundred MB: fine in memory
-        result = self._request("POST", link, data=body,
+        result = self._request("POST", f"{link}?ret-json=1", data=body,
                                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
         return {"file": local.name, "response": result}
 
