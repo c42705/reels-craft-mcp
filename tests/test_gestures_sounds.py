@@ -67,6 +67,11 @@ class Sounds(unittest.TestCase):
 
 
 class CreativeIndex(unittest.TestCase):
+    def test_search_without_arguments_returns_the_map(self):
+        out = creative_index.search()
+        self.assertEqual(out["total"], len(creative_index.load()))
+        self.assertEqual(sum(len(titles) for titles in out["categories"].values()), out["total"])
+
     def test_entries_point_to_tools_that_exist(self):
         others = {"scene", "broll", "sfx", "captions", "corte", "guion", "nuevo", "title", "list", "counter", "comparison", "steps", "callout"}
         for e in creative_index.load():

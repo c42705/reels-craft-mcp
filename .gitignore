@@ -36,3 +36,4 @@ tools/motion/node_modules/
 tools/motion/out/
 tools/vision/.venv/
 tools/vision/.venv-hands/
+.claude-opencode/
