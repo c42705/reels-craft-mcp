@@ -50,7 +50,7 @@ El motor recorta a la persona en ese tramo y arma la composición con capas nati
 - `on` y los demás momentos: segundos o `{"word": "hunch"}`. El golpe cae dos fotogramas antes de la palabra.
 - `panel` y `shoulder`: solo cifras que la persona diga o que el cliente confirme. `panel` necesita números.
 - Que el tramo empiece un poco antes de la palabra: el efecto arranca sobre la toma normal.
-- No más de una técnica por frase, ni la misma como protagonista en dos videos seguidos.
+- No más de una técnica por frase, ni la misma como protagonista en dos videos seguidos. La elección sigue la regla «Elegir las técnicas» de `reels-craft`.
 - Los recortes quedan en `05_cutouts/<gráfico>_persona.webm`. Si cambian los cortes, el motor pide reconstruir el gráfico.
 
 ```json

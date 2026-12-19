@@ -208,3 +208,62 @@ def similar_projects(creative: Any, project_dir: str | Path, threshold: float = 
             results.append({"project": sibling.name, "score": round(score, 4)})
     results.sort(key=lambda r: r["score"], reverse=True)
     return results
+
+
+# ---------------------------------------------------------------------------
+# Choice of techniques: the written rule, checked
+# ---------------------------------------------------------------------------
+
+MAX_FULL_SCREEN = 2  # full-screen techniques in a row before the presenter is seen whole again
+
+
+def techniques_used(plan: Any) -> list[tuple[str, str]]:
+    """(beat id, "family:technique") for each beat of the plan that uses one."""
+    out = []
+    for beat in (plan.get("beats") if isinstance(plan, dict) else None) or []:
+        graphic = beat.get("graphic") if isinstance(beat, dict) else None
+        if isinstance(graphic, dict) and graphic.get("template") in ("creative", "presenter"):
+            name = (graphic.get("params") or {}).get("technique")
+            if name:
+                out.append((str(beat.get("id")), f"{graphic['template']}:{name}"))
+    return out
+
+
+def review_techniques(plan: dict, project_dir: str | Path) -> tuple[list[str], list[str]]:
+    """(blocking, advice) about the techniques chosen for a plan, in Spanish."""
+    used = techniques_used(plan)
+    creative = plan.get("creative")
+    records = creative.get("beats") if isinstance(creative, dict) else None
+    reasons = {b.get("beatId") for b in records or [] if isinstance(b, dict) and str(b.get("why") or "").strip()}
+    unexplained = [f"{bid} ({name})" for bid, name in used if name.startswith("creative:") and bid not in reasons]
+    blocking = [f"Falta explicar en creative.beats por qué esa técnica cuenta mejor la frase: {', '.join(unexplained)}"] if unexplained else []
+
+    advice, beats_of = [], {}
+    for bid, name in used:
+        beats_of.setdefault(name, []).append(bid)
+    for name, ids in beats_of.items():
+        if len(ids) > (3 if name == "creative:hand_object" else 1):
+            advice.append(f"{name} se repite en {', '.join(ids)}")
+
+    full, run = {bid for bid, name in used if name.startswith("creative:")}, []
+    if plan.get("mode") == "raw":
+        for bid in [str(b.get("id")) for b in plan.get("beats") or []] + [""]:
+            if bid in full:
+                run.append(bid)
+                continue
+            if len(run) > MAX_FULL_SCREEN:
+                advice.append(f"{', '.join(run)}: {len(run)} técnicas de pantalla completa seguidas sin ver a la persona entera")
+            run = []
+
+    root = Path(project_dir).expanduser().resolve()
+    for sibling in sorted(root.parent.iterdir()) if root.is_dir() else []:
+        if sibling.resolve() == root or not sibling.is_dir():
+            continue
+        try:
+            manifest = json.loads((sibling / "edit_manifest.json").read_text(encoding="utf-8"))
+            same = sorted(set(beats_of) & {name for _, name in techniques_used(manifest.get("editPlan"))})
+        except (OSError, ValueError, AttributeError):
+            continue
+        if same:
+            advice.append(f"El proyecto {sibling.name} ya usa {', '.join(same)}")
+    return blocking, advice

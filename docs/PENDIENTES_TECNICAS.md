@@ -8,7 +8,8 @@ Cada una es un archivo de `src/reels_craft_mcp/techniques/`, se usa con la plant
 
 - Cada técnica tiene una prueba de 6 o 7 segundos a 360×640 que se construye y renderiza sin errores. Se revisaron fotogramas de todas.
 - Las 43 de pantalla completa se probaron también con la cara de la persona en el círculo flotante.
-- Falta usarlas en un reel completo y la opinión del equipo.
+- Aprobadas por el usuario el 19 de diciembre de 2026, tras ver las cuatro compilaciones. El director creativo las elige según el guion (regla «Elegir las técnicas» de `skills/reels-craft/SKILL.md`).
+- Falta usarlas en un reel completo.
 
 ## Velocidad de las pruebas (MX150, 2 GB)
 

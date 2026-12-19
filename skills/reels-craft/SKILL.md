@@ -117,14 +117,17 @@ Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`
 
 El índice creativo reúne técnicas sacadas de cientos de skills abiertas: qué muestra cada una, cuándo la pide el guion y con qué herramienta nuestra se hace. Consúltalo, no lo leas entero.
 
+**Regla: el guion elige la técnica.** En cada plan, el director creativo recorre todos los beats, compara las opciones del índice y decide cuál cuenta mejor cada frase, sin que el usuario tenga que pedirlo. Las técnicas `creative` están aprobadas por el usuario (`aprobada` en el índice): úsalas con libertad y no pidas permiso por cada una; el plan completo sí se aprueba como siempre.
+
 1. Define primero la idea visual del video a partir del guion completo. Cada video lleva su propio mundo.
 2. Beat por beat, `search_creative_index` con la frase que se dice o su intención («dice que algo no funciona y da la alternativa»). Pasa en `avoid` las técnicas ya usadas en este video y en los últimos.
-3. Elige la que **explique** la frase, no la más vistosa. Si ninguna ayuda, deja a la persona sola: también da ritmo.
+3. Compara al menos dos candidatas y elige la que **explique** la frase, no la más vistosa ni la primera de la lista: el buscador propone, tú decides. Si encajan igual, prefiere la aprobada. Si ninguna ayuda, deja a la persona sola: también da ritmo.
 4. `con` indica la herramienta y `hoy` si ya sale: `listo`, o `parcial` (sale lo básico; el resto se simplifica o se afina a mano: dilo). Las que aún no existen quedan fuera salvo con `includeNew`; no las prometas, propónlas como mejora aparte.
 5. Elige entre las tres familias: `presenter` (la persona mezclada con gráficos), `creative` (pantalla completa: diagramas, gráficos, chat, mapas, pantallas…; `creative_techniques` da los campos) y `scene` (objetos 3D). En los `creative` la cara de la persona sigue presente en un círculo que flota bajo el dibujo. Quítalo con `speaker: false` solo si estorba, da al video su propio mundo con `background` (un color para todas sus técnicas, oscuro o claro según la técnica) y no encadenes más de dos `creative` sin volver a ver a la persona entera.
 6. Las manos (modo raw, opcional): `analyze_gestures` lista los movimientos fuertes y la palabra de cada uno. Si un gesto ya representa lo que se dice (aparta algo, señala, junta), haz que el efecto lo siga con `{"word": "...", "gesture": true}`. Mira también si la persona sostiene un objeto y aprovéchalo. Sigue las reglas de «Objetos que responden a las manos».
 7. Si el video aún no se ha grabado, propón en el guion uno o dos gestos u objetos concretos, con la frase exacta donde van.
 8. Los gráficos `presenter` y `creative` ya traen sus sonidos. Añade otros con `sfx` en el beat solo donde aporten; `search_sounds` dice qué sonido va con cada momento.
+9. Anota cada decisión en `creative.beats` (`why`: qué aclara esa técnica en esa frase) y muéstrala en la tabla del plan. `preflight_check` lo comprueba: sin el motivo de una técnica `creative` no se puede seguir, y avisa si repites una en el video, si encadenas más de dos a pantalla completa o si otro proyecto ya la usa. Corrige esos avisos o explica al usuario por qué los dejas.
 
 ## Objetos que responden a las manos
 

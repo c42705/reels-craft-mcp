@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -251,6 +252,44 @@ class MalformedSiblingTests(unittest.TestCase):
                 (Path(tmp) / name).mkdir()
                 (Path(tmp) / name / "edit_manifest.json").write_text(json.dumps({"editPlan": plan}), encoding="utf-8")
             self.assertEqual(similar_projects(mine, Path(tmp) / "me"), [])
+
+
+class TestTechniqueChoice(unittest.TestCase):
+    """The rule of the creative director: every technique has a reason and videos do not repeat each other."""
+
+    def plan(self, *names, creative=None):
+        plan = make_plan(creative)
+        for beat, name in zip(plan["beats"], names):
+            if name:
+                family, technique = name.split(":")
+                beat["graphic"] = {"template": family, "params": {"technique": technique}}
+        return plan
+
+    def test_a_full_screen_technique_needs_its_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blocking, _ = cd.review_techniques(self.plan("creative:chart"), tmp)
+            self.assertIn("b01 (creative:chart)", blocking[0])
+            self.assertEqual(cd.review_techniques(self.plan("creative:chart", creative=make_creative()), tmp)[0], [])
+            self.assertEqual(cd.review_techniques(self.plan("presenter:marker"), tmp), ([], []))
+
+    def test_repetition_and_long_runs_are_advised(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.plan("creative:chart", "creative:flow", "creative:chart", creative=make_creative())
+            advice = " ".join(cd.review_techniques(run, tmp)[1])
+            self.assertIn("se repite en b01, b03", advice)
+            self.assertIn("3 técnicas de pantalla completa seguidas", advice)
+            spaced = self.plan("creative:chart", "creative:flow", None, "creative:chat", creative=make_creative())
+            self.assertEqual(cd.review_techniques(spaced, tmp)[1], [])
+
+    def test_other_videos_are_remembered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            me, other, broken = (Path(tmp) / n for n in ("me", "other", "broken"))
+            for d in (me, other, broken):
+                d.mkdir()
+            (other / "edit_manifest.json").write_text(json.dumps({"editPlan": self.plan("creative:chart")}))
+            (broken / "edit_manifest.json").write_text("{")
+            advice = cd.review_techniques(self.plan("creative:chart", "creative:flow", creative=make_creative()), me)[1]
+            self.assertEqual(advice, ["El proyecto other ya usa creative:chart"])
 
 
 if __name__ == "__main__":

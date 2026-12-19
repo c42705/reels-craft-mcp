@@ -85,6 +85,13 @@ class CreativeIndex(unittest.TestCase):
                            ("the cost isn't research, it's the rework", "presenter:marker"), ("sales grew from 10 to 40 percent", "presenter:panel"), ("tres pasos para lanzar", "steps")):
             self.assertIn(tool, [r["con"] for r in creative_index.search(said, limit=5)["results"]], said)
 
+    def test_approved_techniques_are_marked_and_found(self):
+        for e in creative_index.load():
+            self.assertEqual(bool(e.get("aprobada")), e["con"].startswith("creative:"), e["tecnica"])
+        for said, tool in (("We have clients in Mexico, Spain and Colombia", "creative:world_map"), ("Revenue grew 40 percent last year", "creative:chart"),
+                           ("First you collect, then you filter, finally you decide", "creative:flow"), ("Comment GUIDE and I'll send you the link", "creative:cta_button")):
+            self.assertIn(tool, [r["con"] for r in creative_index.search(said, limit=5)["results"] if r["aprobada"]], said)
+
     def test_search_by_what_is_said(self):
         found = creative_index.search("before we had ten tools, after we had one")["results"]
         self.assertTrue({"comparison", "presenter:shoulder"} & {r["con"] for r in found})

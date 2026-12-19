@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from reels_craft_mcp import edit_plan, qa_checks, scene_build
+from reels_craft_mcp import creative_direction, edit_plan, qa_checks, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import gestures, native_scene, presenter_fx, sfx_library, techniques
@@ -41,6 +41,10 @@ def preflight_check(project_dir: str) -> Dict[str, Any]:
     if not errors:
         checks += _check_plan_assets(root, manifest, plan)
         checks += scene_build.preflight(root, manifest)
+        missing, advice = creative_direction.review_techniques(plan, root)
+        checks.append(_check("technique_choice", not missing, "; ".join(missing) or "Técnicas elegidas con su motivo"))
+        if advice:
+            checks.append(_check("technique_variety", False, "; ".join(advice), blocking=False))
     if plan.get("mode") == "raw":
         rel = (manifest.get("source") or {}).get("path")
         if rel and Path(rel).is_file():

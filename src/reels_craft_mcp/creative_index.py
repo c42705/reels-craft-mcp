@@ -35,7 +35,7 @@ IDEAS = {
     "exceso": r"\b(overload\w*|overwhelm\w*|too many|noise|every (new )?\w+|opinions?|signals?|satur\w*|exces\w*|demasiad\w*|ruido|opiniones|notificacion\w*|interrupc\w*)\b",
     "cambio": r"\b(becomes?|turn\w* into|transform\w*|convier\w*|transform\w*|metamorfosis|analog\w*|is like|es como)\b",
     "prueba": r"\b(study|studies|report\w*|according|news|quote\w*|estudio|informe|segun|noticias?|titulares?|citas?|testimoni\w*|fuentes?)\b",
-    "lugar": r"\b(country|countries|city|world|global|pais\w*|ciudad\w*|mundo|mapas?|rutas?|ubicaci\w*)\b",
+    "lugar": r"\b(country|countries|city|world|global|pais\w*|ciudad\w*|mundo|mapas?|rutas?|ubicaci\w*|mexic\w*|spain|espana|colombia\w*|argentin\w*|chile|peru|bra[sz]il|ecuador|guatemala|united states|usa|estados unidos|canada|europ[ea]|latam|latin america|latinoamerica|africa|asia|china|india|japan|japon|germany|alemania|france|francia|italy|italia|uk)\b",
     "accion": r"\b(comment|follow|subscribe|download|link|comenta\w*|sig[ue]\w*|suscrib\w*|descarg\w*|cta|llamad[ao] a la accion)\b",
     "clave": r"\b(concept\w*|concepto\w*|palabra clave|idea central|you lack|key|signal|hunch)\b",
 }
@@ -73,7 +73,8 @@ def score(entry: Dict[str, Any], query: str) -> float:
     total += 1.2 * len(_words(" ".join(entry["cuando"])) & asked)
     total += 0.8 * len(_words(f"{entry['tecnica']} {entry['que']}") & asked)
     total += 1.6 * len(ideas(query) & _entry_ideas(entry["tecnica"]))
-    return total * (0.7 + 0.15 * entry["valor"])
+    # Techniques the user has seen and approved win a close call; they never beat a clearly better match.
+    return total * (0.7 + 0.15 * entry["valor"]) * (1.2 if entry.get("aprobada") else 1)
 
 
 def search(query: str = "", category: str = "", tool: str = "", limit: int = 8, avoid: Sequence[str] = (), include_new: bool = False) -> Dict[str, Any]:
@@ -92,4 +93,4 @@ def search(query: str = "", category: str = "", tool: str = "", limit: int = 8, 
     else:
         found = sorted(found, key=lambda e: (-e["valor"], e["tecnica"]))
     keep = ("tecnica", "cat", "que", "cuando", "con", "como", "hoy")
-    return {"ok": True, "ideas": sorted(ideas(query)), "results": [{k: e[k] for k in keep} for e in found[:max(1, min(int(limit), 30))]], "matches": len(found)}
+    return {"ok": True, "ideas": sorted(ideas(query)), "results": [{**{k: e[k] for k in keep}, "aprobada": bool(e.get("aprobada"))} for e in found[:max(1, min(int(limit), 30))]], "matches": len(found)}

@@ -78,7 +78,8 @@
      "skill": "map-shorts",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Maqueta de dispositivo 3D con interfaz flotante",
@@ -179,7 +180,8 @@
      "skill": "reel-skills-cutaway-xray",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Enjambre de partículas formando logos o cifras",
@@ -216,7 +218,8 @@
      "skill": "motion-particles",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Objeto o tipografía 3D girando u orbitando",
@@ -398,7 +401,8 @@
      "skill": "explainer-marker-map",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Mosaico, tiras y carrusel de fotos o clips",
@@ -647,7 +651,8 @@
      "skill": "chart-video",
      "license": "Apache-2.0"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Comparativa dividida y matriz de criterios",
@@ -778,7 +783,8 @@
      "skill": "bs-creatormotion-comparison-line-trend",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Lista top-X en cuenta regresiva estampada",
@@ -879,7 +885,8 @@
      "skill": "effects",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Widgets financieros, calculadora y flujo de capital",
@@ -911,7 +918,8 @@
      "skill": "awk-finance-edit",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Barras y pilas 3D comparativas",
@@ -975,7 +983,8 @@
      "skill": "motion-effects",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Gráficos y fichas anclados al objeto real",
@@ -1007,7 +1016,8 @@
      "skill": "brand-motion",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Pictogramas ISOTYPE para escalar cifras",
@@ -1039,7 +1049,8 @@
      "skill": "explainer-isotype-narrative",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Simulación estadística y curva de distribución",
@@ -1066,7 +1077,8 @@
      "skill": "reel-skills-probability-physics",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Collage stop-motion de papel y cartulina",
@@ -1217,7 +1229,8 @@
      "skill": "card-catalog",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Recortes tipo pegatina sobre lienzo editorial",
@@ -1296,7 +1309,8 @@
      "skill": "logo-intro",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Escena B/N con color selectivo e inundación final",
@@ -1323,7 +1337,8 @@
      "skill": "explainer-collage-brand",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Estética tech de cristal y microtextos HUD",
@@ -1360,7 +1375,8 @@
      "skill": "explainer-launch-promo",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Papelería oficial, sellos de goma y fichas",
@@ -1397,7 +1413,8 @@
      "skill": "cream-passport",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Pegatinas isométricas vectoriales extruidas",
@@ -1424,7 +1441,8 @@
      "skill": "fun-isometric",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Tablero de evidencias con hilo rojo",
@@ -1456,7 +1474,8 @@
      "skill": "reel-skills-case-file-moody",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Lluvia digital Matrix y líneas CRT",
@@ -1483,7 +1502,8 @@
      "skill": "reel-skills-crt-matrix",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Anotaciones a mano sobre capturas de pantalla",
@@ -1515,7 +1535,8 @@
      "skill": "ui-redline-walkthrough",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Diagrama de flujo y estados con trazo vivo",
@@ -1557,7 +1578,8 @@
      "skill": "explainer-line-essay",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Diagramas de nodos, sistemas y paquetes de datos",
@@ -1614,7 +1636,8 @@
      "skill": "packet-lab",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Foco luminoso y zoom sobre documento",
@@ -1651,7 +1674,8 @@
      "skill": "bs-creatormotion-spotlight-region-callout",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Guía de pasos numerados con separadores y progreso",
@@ -1789,7 +1813,8 @@
      "skill": "sketchbook",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Producto aislado con líneas de llamada y etiquetas",
@@ -1937,7 +1962,8 @@
      "skill": "explainer-mark-rober",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Gráficos de duración y acumulación de proceso",
@@ -1964,7 +1990,8 @@
      "skill": "hat9-motion",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Ticket de impresora térmica línea a línea",
@@ -1996,7 +2023,8 @@
      "skill": "explainer-money-news-3d",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Árbol binario y escalones minimalistas sobre negro",
@@ -2028,7 +2056,8 @@
      "skill": "minimalistic-graphics",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Panel de control industrial con interruptores y alertas",
@@ -2055,7 +2084,8 @@
      "skill": "control-panel",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Congelado inicial con destello y círculo rojo",
@@ -2237,7 +2267,8 @@
      "skill": "bs-launchmotion-cta-approach-call-action",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Capturas web o de app con foco y checklist",
@@ -2284,7 +2315,8 @@
      "skill": "neil-video",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Componentes y tarjetas UI con transiciones continuas",
@@ -2326,7 +2358,8 @@
      "skill": "saas-motion-promo",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Conversación de chat animada con burbujas",
@@ -2363,7 +2396,8 @@
      "skill": "chat-wall",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Cursor animado con auto-zoom, ondas y atajos",
@@ -2410,7 +2444,8 @@
      "skill": "film-demo",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Demo SaaS o móvil 3D alternando frases y scroll",
@@ -2504,7 +2539,8 @@
      "skill": "broll-cursor",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Interfaz limpia reconstruida con cursor y ventanas",
@@ -2546,7 +2582,8 @@
      "skill": "explainer-saas-ui",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Navegador 9:16 con seguimiento e insertado PiP",
@@ -2578,7 +2615,8 @@
      "skill": "launch-promo",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Paneles UI adaptativos sobre o junto al hablante",
@@ -2652,7 +2690,8 @@
      "skill": "broll-terminal",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Widgets, notificaciones y paneles HUD de sistema",
@@ -2726,7 +2765,8 @@
      "skill": "red-signal",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Arco persuasivo de venta y oferta (Hormozi)",
@@ -3023,7 +3063,8 @@
      "skill": "pip-grid",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Objeto que responde a la mano",
@@ -3056,7 +3097,8 @@
      "skill": "hand_object",
      "license": "propia"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Presentador lateral fijo junto a diagramas o maquetas",
@@ -3236,7 +3278,8 @@
      "skill": "lime-bento",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Bucle infinito enlazando final con inicio",
@@ -3453,7 +3496,8 @@
      "skill": "motion-showreel",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Ritmo y estética cinematográfica pausada",
@@ -3485,7 +3529,8 @@
      "skill": "emotional-beat-editing",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Atenuación musical (ducking) y limpieza vocal",
@@ -3623,7 +3668,8 @@
      "skill": "audiogram",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Palabra gigante y conceptos detrás del hablante",
@@ -4080,7 +4126,8 @@
      "skill": "inimotion-lyrics",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Mosaico 3D de titular que voltea por celdas",
@@ -4186,7 +4233,8 @@
      "skill": "split-flap",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Tipografía cinética variable y trazados curvos",
@@ -4218,7 +4266,8 @@
      "skill": "orca-motion",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Comparador deslizante y pares antes/después",
@@ -4356,7 +4405,8 @@
      "skill": "hat9-motion",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Zoom inverso desde pantalla o tarjeta hacia escena",
@@ -4526,7 +4576,8 @@
      "skill": "dev-desktop",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   },
   {
    "tecnica": "Zoom por lupa hacia detalle y página pelada",
@@ -4553,7 +4604,8 @@
      "skill": "explainer-cleo-abram",
      "license": "MIT"
     }
-   ]
+   ],
+   "aprobada": "2026-12-19"
   }
  ]
 }
