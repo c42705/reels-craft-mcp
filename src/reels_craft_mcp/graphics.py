@@ -181,6 +181,61 @@ def human_edited(root: Path, entry: Dict[str, Any]) -> bool:
     return path.is_file() and pm.file_sha256(path) != entry.get("ecprojSha256")
 
 
+def _compose(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, want: Dict[str, Any], params: Dict[str, Any], words: List[Dict[str, Any]], chin: Optional[float], brand_id: str) -> Dict[str, Any]:
+    """Build one planned graphic in the open EffectCraft process, without saving it."""
+    beat, spec, (start, end) = want["beat"], want["spec"], want["range"]
+    brand = BRANDS.get(brand_id, BRANDS["stargety"])
+    elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
+    native = native_scene.resolve(params, words, start, end) if spec["template"] == "scene" else None
+    fx = presenter_fx.resolve(params, words, start, end) if spec["template"] == "presenter" else None
+    media = presenter_fx.footage(root, manifest, gid, start, end) if fx else {}
+    if native:
+        native_scene.build(ec, gid, native)
+    elif fx:
+        presenter_fx.build(ec, gid, fx, media, brand, chin, lambda path: _resolve(root, path))
+    else:
+        _new_comp(ec, gid, end - start)
+    for el in elements:
+        _add_element(ec, el, brand["font"], end - start, visible_at_start=beat["intent"] == "hook")
+    if spec["template"] == "text_behind":
+        person = _resolve(root, str(params.get("cutout") or params.get("cutoutFirstFrame") or ""))
+        still = {"sequence": True, "frameRate": FPS} if person.suffix == ".png" else {}  # plans made before the WebM
+        item = ec.run("file.import", paths=[str(person)], **still)
+        ids = item.get("items") if isinstance(item, dict) else item
+        layer = ec.run("layer.addItem", item=ids[0], index=1, time=0.0)["layer"]
+        ec.run("layer.rename", layer=layer, name="IMG · Persona recortada")
+    return {"elements": elements, "native": native, "fx": fx, "media": media}
+
+
+def graphic_stills(project_dir: str, beat_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+    """Storyboard of the planned graphics, to show with the plan before its approval. Builds nothing in the project."""
+    root = Path(project_dir).expanduser().resolve()
+    manifest = pm.load_manifest(root)
+    wanted = set(beat_ids or [])
+    words = timeline_words(manifest, beats_with_times(manifest))
+    chin = face_bottom(manifest) if manifest["mode"] == "raw" else None
+    folder = root / manifest["layout"]["review"] / "stills"
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    with CraftClient("effectcraft") as ec:
+        for gid, want in planned_graphics(manifest).items():
+            if wanted and want["beat"]["id"] not in wanted:
+                continue
+            start, end = want["range"]
+            params = resolve_reveals(want["spec"].get("params") or {}, words, start, end)
+            if chin is not None and want["spec"]["template"] in FULLSCREEN:
+                params = {"faceBottom": chin, **params}
+            made = _compose(ec, root, manifest, gid, want, params, words, chin, str(manifest.get("brandKit") or "stargety"))
+            hits = presenter_fx.moments(made["fx"]) if made["fx"] else native_scene.moments(made["native"]) if made["native"] else [el.at for el in made["elements"]]
+            last = end - start - 2 / FPS
+            times = sorted({snap(min(last, t + 0.3)) for t in hits} | {snap(last)})
+            times = times if len(times) <= 4 else [times[round(i * (len(times) - 1) / 3)] for i in range(4)]
+            path = folder / f"{gid}.png"
+            ec.tool("render_frame", {"times": times, "columns": len(times), "max_side": 640, "path": str(path), "inline": False})
+            out.append({"graphicId": gid, "image": path.relative_to(root).as_posix(), "seconds": [round(start + t, 2) for t in times]})
+    return {"ok": True, "stills": out}
+
+
 def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, overwrite_edited: bool = False) -> Dict[str, Any]:
     """Create `.ecproj` + ProRes 4444 alpha render for every planned graphic."""
     root = Path(project_dir).expanduser().resolve()
@@ -188,7 +243,6 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
     plan = manifest.get("editPlan") or {}
     edit_plan.require_approved(plan)
     brand_id = str(manifest.get("brandKit") or "stargety")
-    brand = BRANDS.get(brand_id, BRANDS["stargety"])
     wanted = set(beat_ids or [])
     built, skipped = [], []
     todo = {gid: g for gid, g in planned_graphics(manifest).items() if not wanted or g["beat"]["id"] in wanted}
@@ -209,27 +263,10 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             params = resolve_reveals(params, words, start, end)
             if chin is not None and spec["template"] in FULLSCREEN and "faceBottom" not in params:
                 params = {**params, "faceBottom": chin}
-            elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
+            made = _compose(ec, root, manifest, gid, want, params, words, chin, brand_id)
+            elements, native, fx, media = made["elements"], made["native"], made["fx"], made["media"]
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
-            native = native_scene.resolve(params, words, start, end) if spec["template"] == "scene" else None
-            fx = presenter_fx.resolve(params, words, start, end) if spec["template"] == "presenter" else None
-            media = presenter_fx.footage(root, manifest, gid, start, end) if fx else {}
-            if native:
-                native_scene.build(ec, gid, native)
-            elif fx:
-                presenter_fx.build(ec, gid, fx, media, brand, chin, lambda path: _resolve(root, path))
-            else:
-                _new_comp(ec, gid, end - start)
-            for el in elements:
-                _add_element(ec, el, brand["font"], end - start, visible_at_start=beat["intent"] == "hook")
-            if spec["template"] == "text_behind":
-                person = _resolve(root, str(params.get("cutout") or params.get("cutoutFirstFrame") or ""))
-                still = {"sequence": True, "frameRate": FPS} if person.suffix == ".png" else {}  # plans made before the WebM
-                item = ec.run("file.import", paths=[str(person)], **still)
-                ids = item.get("items") if isinstance(item, dict) else item
-                layer = ec.run("layer.addItem", item=ids[0], index=1, time=0.0)["layer"]
-                ec.run("layer.rename", layer=layer, name="IMG · Persona recortada")
             ecproj = folder / f"{gid}.ecproj"
             ec.tool("save_project", {"path": str(ecproj)})
             version = _next_version(folder / "renders")

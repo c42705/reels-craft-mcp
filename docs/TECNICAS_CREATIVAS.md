@@ -80,3 +80,19 @@ El directorio «Awesome Claude Video Skills» lista 683 repositorios. Filtramos 
 | mrpaidsocial-video-editor-agent | **No encontramos archivo de licencia** | Solo inspiración |
 
 **Siguiente tanda recomendada:** 1) sonidos de SoundKit; 2) muro de titulares, vértigo y golpe de cámara; 3) repetición deportiva (congelar y dibujar encima), que combina `freeze` y `marker`; 4) mapa con ruta y objeto que se desarma, como escenas 3D nativas.
+
+## Para la siguiente pasada: los efectos reaccionan a las manos
+
+Comentarios del equipo (2026-12-18). Objetivo: mejorar la retención. Pendiente, aún sin construir.
+
+- **Gestos:** tener en cuenta el movimiento de las manos al elegir el efecto y su momento. Ejemplo del equipo: cuando habla de cosas que se van y hace un gesto con la mano, ese gesto debería mandarlas «a volar».
+- **Objetos en la mano (props):** si la persona sostiene algo, integrarlo en la elección del efecto.
+
+Propuesta técnica, por validar:
+
+1. `analyze_source` detecta manos en local y guarda, por tramo, posición, dirección, velocidad y el instante de cada gesto fuerte.
+2. El agente recibe esa lista junto con la transcripción y elige técnicas que encajen con palabra **y** gesto.
+3. Los momentos del plan aceptan un ancla de gesto además de la de palabra, con su dirección: los avisos salen hacia donde va la mano.
+4. Primeras técnicas: `overload` (barrer), `orbit` (empujar el giro), `shatter` (romper con un golpe), `backdrop` (cambiar de escenario con la mano).
+5. Prueba: la escena de las ventanas que se van en el SOC_667.
+6. Guía de grabación con gestos y props sugeridos según el guion, para planearlos antes de grabar.

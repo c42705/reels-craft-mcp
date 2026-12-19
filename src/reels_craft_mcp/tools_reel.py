@@ -10,7 +10,7 @@ from reels_craft_mcp import creative_direction, edit_plan, reel_qa, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.graphic_templates import TEMPLATE_PARAMS, TEMPLATES
-from reels_craft_mcp.graphics import build_graphics, refresh_graphic_render
+from reels_craft_mcp.graphics import build_graphics, graphic_stills, refresh_graphic_render
 from reels_craft_mcp.timeline import assemble_reel, export_reel
 from reels_craft_mcp.voice_track import synthesize_plan_voice
 
@@ -177,6 +177,7 @@ REEL_TOOLS: List[Tuple[str, str, Dict[str, Any], Callable[[Args], Dict[str, Any]
     ("preflight_check", "G1: check plan, media, disk, safe zones, licences and FilmCraft/EffectCraft before asking for approval.", _schema([]), lambda a: reel_qa.preflight_check(_dir(a))),
     ("approve_edit_plan", "G1: record the USER's explicit approval. Never call it without the user having approved this exact plan.", _schema(["approvedBy"], approvedBy=_STR), _approve),
     ("synthesize_plan_voice", "Text mode: one voice clip per beat with word timings. beatIds regenerates only those beats. Voices: edge-tts names or gemini:<voice>.", _schema([], voice={"type": "string", "default": "es-ES-AlvaroNeural"}, beatIds=_IDS), lambda a: synthesize_plan_voice(_dir(a), str(a.get("voice") or "es-ES-AlvaroNeural"), a.get("beatIds"))),
+    ("graphic_stills", "G1: storyboard frames of the planned graphics, to show the user together with the plan BEFORE its approval. Does not build or change the project.", _schema([], beatIds=_IDS), lambda a: graphic_stills(_dir(a), a.get("beatIds"))),
     ("build_graphics", "G2: create an editable EffectCraft .ecproj and a ProRes 4444 alpha render for each planned graphic. Keeps hand-edited projects.", _schema([], beatIds=_IDS, overwriteEdited=_BOOL), lambda a: build_graphics(_dir(a), a.get("beatIds"), bool(a.get("overwriteEdited")))),
     ("scene3d_catalog", "Optional 3D: pieces, moves and tracks that a scene (plan.scene3d) can combine, the path of the guide, and what is missing on this machine. Only for beats whose creative resource is 3d.", {"type": "object", "properties": {}}, lambda a: scene_build.catalog()),
     ("scene3d_stills", "Optional 3D: draw a few sample frames of the scene in 09_review/escena3d. Allowed before approval. times = seconds or word anchors ({word, occurrence, offset}), up to 12; spec tries a scene without saving it in the plan.", _schema([], times={"type": "array", "maxItems": 12}, spec={"type": "object"}), lambda a: _scene_call(lambda: scene_build.stills(_dir(a), a.get("times"), a.get("spec")))),

@@ -312,7 +312,7 @@ def _slam(k: Kit, layer: int, at: float, big: float = 145) -> None:
 
 def _behind_y(k: Kit) -> float:
     """Centre of a word behind the head: the hair covers about a quarter of the letters."""
-    return max(TOP + 90, k.top - 10)
+    return max(TOP + 55, k.top - 50)
 
 
 def word_behind(k: Kit, p: Dict[str, Any]) -> None:
@@ -460,7 +460,7 @@ def backdrop(k: Kit, p: Dict[str, Any]) -> None:
 
 
 def shape_match(k: Kit, p: Dict[str, Any]) -> None:
-    y, size = 395.0, 330.0
+    y, size = 395.0, 360.0
     rows = p["items"]
     for n, row in enumerate(rows):
         on = row["on"] if n else 0.0
@@ -474,7 +474,7 @@ def shape_match(k: Kit, p: Dict[str, Any]) -> None:
             k.ec.run("layer.setTrackMatte", layer=obj, matte=disc, kind="alpha")
             k.keys(obj, "transform/scale", [(on, [scale * 1.2] * 2), (on + 0.25, [scale] * 2)])
         else:
-            obj = k.text(f"TXT · Objeto {n + 1}", row["text"], (size * 0.8, size * 0.5), 120, row["color"], (W / 2, y), lines=2)
+            obj = k.text(f"TXT · Objeto {n + 1}", row["text"], (size * 0.86, size * 0.62), 130, row["color"], (W / 2, y), lines=2)
             k.show(disc, on, hide=hide)
             k.keys(disc, "transform/scale", [(on, [112, 112]), (on + 0.2, [100, 100])])
         k.keys(obj, "transform/rotation", turn)
@@ -587,12 +587,17 @@ def paper(k: Kit, p: Dict[str, Any]) -> None:
         for i, f in enumerate(steps):  # stop motion: each pose is held, then jumps
             frames += [(f / FPS, value(i)), ((f + 4) / FPS, value(i))]
         k.keys(person, f"transform/{prop}", frames, ease=0)
-    letters = [c for c in str(p["text"]).upper() if c != " "]
-    slot = min(190.0, 960 / len(letters))
+    text = " ".join(str(p["text"]).upper().split())
+    columns, column = [], 0.0  # a space is half a letter wide
+    for char in text:
+        columns.append(column)
+        column += 0.5 if char == " " else 1
+    letters = [(char, at) for char, at in zip(text, columns) if char != " "]
+    slot = min(190.0, 960 / column)
     looks = ((INK, "#FFFFFF"), (k.b["accent"], INK), ("#FFFFFF", INK), ("#E0342B", "#FFFFFF"))
-    for i, char in enumerate(letters):
+    for i, (char, where) in enumerate(letters):
         at = p["on"] + i * 3 / FPS
-        x, y = W / 2 + (i - (len(letters) - 1) / 2) * slot, 385 + (-14, 12, -4, 16)[i % 4]
+        x, y = W / 2 + (where - (column - 1) / 2) * slot, 385 + (-14, 12, -4, 16)[i % 4]
         plate, ink = looks[i % 4]
         scrap = k.shape(f"SHP · Recorte {i + 1}", "rect", (slot * 0.94, slot * 1.2), plate, (x, y))
         glyph = k.text(f"TXT · Letra {i + 1}", char, (slot * 0.9, slot * 1.15), slot * 0.95, ink, (x, y))
