@@ -29,6 +29,27 @@ y (vía MCP `effectcraft`) editar el `.ecproj` directamente.
 - **Sobre vídeo (modo raw)** la cara queda siempre libre: `list`, `comparison` y `steps` ocupan toda la pantalla con fondo de marca; el resto se coloca debajo de la cara. Ajusta con `layout` (`below_face`/`fullscreen`) y `faceBottom` (píxel donde acaba la barbilla, por defecto 890).
 - `text_behind` requiere `cutoutFirstFrame` (ver `reel-hook-behind`).
 
+## Escena 3D nativa (`scene`)
+
+`params.objects` es una lista de piezas; cada una será una capa con su `name` (usa nombres que entienda una persona).
+
+- `kind`: `cube`, `sphere`, `cylinder`, `cone`, `torus`, `plane`, `text` (con volumen), `slab` (tarjeta redondeada) o `group` (mueve sus `children` juntos; sus posiciones son relativas al grupo).
+- `keys`: animación, `{"position": [[tiempo, valor], ...]}`. También `scale`, `rotationX/Y/Z`, `orientation` y `opacity`.
+- `tiempo`: segundos desde el inicio del gráfico, `"start"`, `"end"` o, mejor, una palabra dicha: `{"word": "minutes", "occurrence": 1, "offset": -0.1}`.
+- Coordenadas en píxeles de 1080×1920: X a la derecha, Y **hacia abajo**, Z hacia el fondo. `camera` y `lights` son opcionales.
+- Deja libre la cara y termina los objetos por encima de y≈1290, donde empiezan los subtítulos. `qa_report` avisa si la escena tapa la cara, pero no si pisa los subtítulos: míralo en el preview.
+- No copies la escena de otro video: cada reel tiene su propio mundo visual.
+- Las sombras suaves son lo más caro de dibujar. Sin tarjeta gráfica puede tardar unas diez veces más.
+
+```json
+{"template": "scene", "params": {"objects": [
+  {"name": "Carta", "kind": "group", "position": [540, 1100, 0],
+   "keys": {"rotationY": [[{"word": "question", "offset": -0.2}, 180], [{"word": "question", "offset": 0.3}, 0]]},
+   "children": [
+     {"name": "Papel", "kind": "slab", "width": 290, "height": 380, "depth": 22, "color": "#F5F1E6"},
+     {"name": "Signo", "kind": "text", "text": "?", "size": 280, "color": "#E9573F", "position": [0, 0, -22]}]}]}}
+```
+
 ## Flujo de construcción
 
 1. En el `plan`, cada beat lleva `graphic: {template, params}` (ver router `reels-craft`).

@@ -111,12 +111,23 @@ Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`
 - `references/motion-tokens.md` — tiempos de animación, captions, marca, audio.
 - `references/mcp-recipes.md` — parámetros exactos de FilmCraft/EffectCraft.
 
+## Regla: primero lo nativo
+
+El entregable es un proyecto que una persona pueda ajustar. Para cada elemento usa la primera opción que sirva:
+
+1. **FilmCraft**: cortes, textos en pantalla, subtítulos, formas simples, música y sonidos.
+2. **EffectCraft**: gráficos animados y objetos 3D. Cada objeto es una capa con nombre; texto, color, luz, cámara y movimiento quedan editables. Para 3D usa la plantilla `scene`.
+3. **Motor 3D externo** (`plan.scene3d`): solo si EffectCraft no puede con la escena. Sale como video ya dibujado: díselo al usuario **antes** de pedir la aprobación y explica qué no podrá editar.
+
+La persona recortada y el B-roll siempre son video; su posición y sus efectos sí se editan.
+
 ## Escenas 3D (opcionales)
 
 El 3D es una decisión creativa a partir del guion, nunca el punto de partida. La mayoría de los beats se cuentan mejor con B-roll, infografía o la persona.
 
 1. En `plan.creative.beats`, marca con `resource: "3d"` solo los beats que ganan con una escena, y explica por qué.
 2. `scene3d_catalog` da las piezas, los movimientos y la ruta de la guía. Escribe la escena en `plan.scene3d`, con los tiempos anclados a palabras. Cada video lleva su propio mundo: paleta, materiales, cámara y objetos que salgan de su tema.
+   Los pasos 2 a 5 son para el motor externo. Con 3D nativo basta un gráfico `scene` en el beat (ver `reel-motion-graphics`) y `build_graphics`.
 3. `scene3d_stills` antes de pedir la aprobación: mira los fotogramas, corrige y enséñalos con el plan.
 4. Guarda el plan y pide la aprobación. Si `preflight_check` avisa de `scene3d_module`, la escena ejecuta código propio: léelo y díselo al usuario.
 5. Con el plan aprobado, `scene3d_render` con `mode="final"` y después `assemble_reel`. Es lento; si se corta, repetir la llamada continúa donde iba.

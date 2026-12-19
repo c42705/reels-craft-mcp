@@ -6,6 +6,18 @@
 - Cada video tiene su propio mundo visual. Lo único común es el verde institucional `#B2DD4C`.
 - Nadie escribe código para hacer un video: el agente elige y combina piezas desde el plan.
 
+## Regla: primero lo nativo
+
+El entregable es un proyecto que una persona pueda ajustar. Para cada elemento usa la primera opción que sirva:
+
+1. **FilmCraft**: cortes, textos en pantalla, subtítulos, formas simples, música y sonidos.
+2. **EffectCraft**: gráficos animados y objetos 3D. Cada objeto es una capa con nombre; texto, color, luz, cámara y movimiento quedan editables. Para 3D usa la plantilla `scene`.
+3. **Motor 3D externo** (`plan.scene3d`): solo si EffectCraft no puede con la escena. Sale como video ya dibujado: díselo al usuario **antes** de pedir la aprobación y explica qué no podrá editar.
+
+La persona recortada y el B-roll siempre son video; su posición y sus efectos sí se editan.
+
+**Evidencia (18-dic-2026, SOC_665):** una escena de 5,9 s con 37 capas nativas tardó 86 s en construirse y dibujarse. Tras cambiar un texto y un color en EffectCraft, FilmCraft quedó actualizado en 84 s. No hay enlace en vivo: hay que ejecutar `refresh_graphic_render`.
+
 ## Cómo decide el agente
 1. **Leer el guion:** tema, tono, metáforas, objetos que se nombran, cifras, contrastes y emoción.
 2. **Proponer 2 o 3 conceptos distintos**, al menos uno sin 3D, y compararlos con los videos anteriores para no repetirse.

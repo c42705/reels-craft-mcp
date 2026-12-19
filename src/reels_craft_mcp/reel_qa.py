@@ -220,6 +220,10 @@ def _face_clear(manifest: Dict[str, Any], graphics: Dict[str, Any]) -> Dict[str,
     bad = []
     for gid, g in graphics.items():
         p = g.get("params") or {}
+        if g["template"] == "scene":
+            if float(g.get("sceneTop", 1920)) < float(g.get("faceBottom") or BELOW_FACE[0]) - 1:
+                bad.append(gid)
+            continue
         overlay = g["template"] not in FULLSCREEN | {"text_behind"} and p.get("layout") != "fullscreen" and p.get("target") is None
         if overlay and min((b["bbox"][1] for b in g.get("boxes") or []), default=1920) < float(p.get("faceBottom") or BELOW_FACE[0]) - 1:
             bad.append(gid)

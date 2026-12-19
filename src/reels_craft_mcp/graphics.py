@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from reels_craft_mcp import edit_plan
+from reels_craft_mcp import edit_plan, native_scene
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import speech_align as sa
@@ -210,7 +210,11 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
-            _new_comp(ec, gid, end - start)
+            native = native_scene.resolve(params, words, start, end) if spec["template"] == "scene" else None
+            if native:
+                native_scene.build(ec, gid, native)
+            else:
+                _new_comp(ec, gid, end - start)
             for el in elements:
                 _add_element(ec, el, brand["font"], end - start, visible_at_start=beat["intent"] == "hook")
             if spec["template"] == "text_behind":
@@ -226,7 +230,8 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             _render(ec, gid, render)
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
                 "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
-                "reveals": sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                "reveals": native_scene.moments(native) if native else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
                 "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
             })
             built.append({"graphicId": gid, "ecproj": entry["ecproj"], "render": entry["currentRender"], "range": [start, end]})
@@ -276,6 +281,8 @@ def refresh_graphic_render(project_dir: str, graphic_id: str) -> Dict[str, Any]:
         ec.tool("open_project", {"path": str(ecproj)})
         _render(ec, graphic_id, render, alpha=entry.get("template") != "background")
     extra = {k: entry[k] for k in ("template", "params", "planParams", "boxes", "reveals") if k in entry}
+    if entry.get("template") == "scene":
+        extra.update(sceneTop=native_scene.top_in_centre(render), faceBottom=entry.get("faceBottom"))
     if edited:
         extra["boxesStale"] = True
         if graphic_id not in manifest["manualEdits"]:
