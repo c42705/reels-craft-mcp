@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from reels_craft_mcp import edit_plan, gestures, native_scene, presenter_fx
+from reels_craft_mcp import edit_plan, gestures, native_scene, presenter_fx, techniques
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import speech_align as sa
@@ -189,11 +189,19 @@ def _compose(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, wa
     elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
     native = native_scene.resolve(gestures.bind(params, words, hands, start, end), words, start, end) if spec["template"] == "scene" else None
     fx = presenter_fx.resolve(params, words, start, end, hands) if spec["template"] == "presenter" else None
-    media = presenter_fx.footage(root, manifest, gid, start, end) if fx else {}
+    board = techniques.resolve(params, words, start, end, hands) if spec["template"] == "creative" else None
+    media: Dict[str, Any] = {}
+    if fx or board and techniques.needs_person(board):
+        media = presenter_fx.footage(root, manifest, gid, start, end)
+    elif board and board.get("speaker") is not False and chin:
+        media = presenter_fx.room(root, manifest, gid, start, end) or {}
+    levels = presenter_fx.loudness(root, manifest, start, end) if board and getattr(techniques.catalog()[board["technique"]], "VOICE", False) and manifest["mode"] == "raw" else []
     if native:
         native_scene.build(ec, gid, native)
     elif fx:
         presenter_fx.build(ec, gid, fx, media, brand, chin, lambda path: _resolve(root, path))
+    elif board:
+        techniques.build(ec, gid, board, brand, lambda path: _resolve(root, path), media, chin, levels)
     else:
         _new_comp(ec, gid, end - start)
     for el in elements:
@@ -205,7 +213,7 @@ def _compose(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, wa
         ids = item.get("items") if isinstance(item, dict) else item
         layer = ec.run("layer.addItem", item=ids[0], index=1, time=0.0)["layer"]
         ec.run("layer.rename", layer=layer, name="IMG · Persona recortada")
-    return {"elements": elements, "native": native, "fx": fx, "media": media}
+    return {"elements": elements, "native": native, "fx": fx, "board": board, "media": media}
 
 
 def graphic_stills(project_dir: str, beat_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
@@ -227,7 +235,7 @@ def graphic_stills(project_dir: str, beat_ids: Optional[Iterable[str]] = None) -
             if chin is not None and want["spec"]["template"] in FULLSCREEN:
                 params = {"faceBottom": chin, **params}
             made = _compose(ec, root, manifest, gid, want, params, words, chin, str(manifest.get("brandKit") or "stargety"))
-            hits = presenter_fx.moments(made["fx"]) if made["fx"] else native_scene.moments(made["native"]) if made["native"] else [el.at for el in made["elements"]]
+            hits = presenter_fx.moments(made["fx"]) if made["fx"] else techniques.moments(made["board"]) if made["board"] else native_scene.moments(made["native"]) if made["native"] else [el.at for el in made["elements"]]
             last = end - start - 2 / FPS
             times = sorted({snap(min(last, t + 0.3)) for t in hits} | {snap(last)})
             times = times if len(times) <= 4 else [times[round(i * (len(times) - 1) / 3)] for i in range(4)]
@@ -266,17 +274,19 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
                 params = {**params, "faceBottom": chin}
             made = _compose(ec, root, manifest, gid, want, params, words, chin, brand_id)
             elements, native, fx, media = made["elements"], made["native"], made["fx"], made["media"]
+            board = made["board"]
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
             ecproj = folder / f"{gid}.ecproj"
             ec.tool("save_project", {"path": str(ecproj)})
             version = _next_version(folder / "renders")
             render = folder / "renders" / f"{gid}_v{version:03d}.mov"
-            _render(ec, gid, render, alpha=not fx)
+            _render(ec, gid, render, alpha=not (fx or board))
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
                 "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
-                "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
-                **({"footageKey": media["key"], "cues": presenter_fx.cues(fx)} if fx else {}),
+                "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else techniques.moments(board) if board else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                **({"cues": presenter_fx.cues(fx) if fx else techniques.cues(board)} if fx or board else {}),
+                **({"footageKey": media["key"]} if media else {}),
                 **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
                 "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
             })

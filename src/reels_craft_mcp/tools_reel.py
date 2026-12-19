@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from reels_craft_mcp import creative_direction, creative_index, edit_plan, gestures, reel_qa, scene_build, sfx_library
+from reels_craft_mcp import creative_direction, creative_index, edit_plan, gestures, reel_qa, scene_build, sfx_library, techniques
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.graphic_templates import TEMPLATE_PARAMS, TEMPLATES
@@ -179,6 +179,7 @@ REEL_TOOLS: List[Tuple[str, str, Dict[str, Any], Callable[[Args], Dict[str, Any]
     ("synthesize_plan_voice", "Text mode: one voice clip per beat with word timings. beatIds regenerates only those beats. Voices: edge-tts names or gemini:<voice>.", _schema([], voice={"type": "string", "default": "es-ES-AlvaroNeural"}, beatIds=_IDS), lambda a: synthesize_plan_voice(_dir(a), str(a.get("voice") or "es-ES-AlvaroNeural"), a.get("beatIds"))),
     ("analyze_gestures", "Raw mode, optional, after auto_cut_raw: find the presenter's strong hand movements locally and the word said with each one. Then a moment of the plan can follow the hand: {word, gesture: true}.", _schema([]), lambda a: gestures.analyze(_dir(a))),
     ("search_creative_index", "Use it while writing the plan: index of creative techniques, with when the script asks for each and which of our tools makes it. Query with the line said or the idea (English or Spanish), beat by beat; 'avoid' skips techniques already used. Without arguments returns the map by category.", {"type": "object", "properties": {"query": _STR, "category": _STR, "tool": _STR, "limit": {"type": "integer", "default": 8}, "avoid": _IDS, "includeNew": {"type": "boolean", "default": False}}}, lambda a: creative_index.search(str(a.get("query") or ""), str(a.get("category") or ""), str(a.get("tool") or ""), int(a.get("limit") or 8), a.get("avoid") or (), bool(a.get("includeNew")))),
+    ("creative_techniques", "Fields, use and example of the techniques of template 'creative' (params.technique). Without 'names' lists them in one line each.", {"type": "object", "properties": {"names": _IDS}}, lambda a: techniques.guide(a.get("names") or ())),
     ("search_sounds", "CC0 sound library by moment (papel, golpe, aviso...). Graphics of template presenter already bring theirs; add others in a beat with sfx: [{sound, at}].", {"type": "object", "properties": {}}, lambda a: sfx_library.catalog()),
     ("graphic_stills", "G1: storyboard frames of the planned graphics, to show the user together with the plan BEFORE its approval. Does not build or change the project.", _schema([], beatIds=_IDS), lambda a: graphic_stills(_dir(a), a.get("beatIds"))),
     ("build_graphics", "G2: create an editable EffectCraft .ecproj and a ProRes 4444 alpha render for each planned graphic. Keeps hand-edited projects.", _schema([], beatIds=_IDS, overwriteEdited=_BOOL), lambda a: build_graphics(_dir(a), a.get("beatIds"), bool(a.get("overwriteEdited")))),

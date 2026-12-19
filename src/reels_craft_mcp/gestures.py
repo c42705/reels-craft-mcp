@@ -45,7 +45,8 @@ def on_timeline(manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
             if seg["sourceStart"] <= g["peak"] < seg["sourceEnd"]:
                 move = seg["start"] - seg["sourceStart"]
                 out.append({**g, "start": round(max(seg["start"], g["start"] + move), 3), "peak": round(g["peak"] + move, 3), "end": round(min(seg["end"], g["end"] + move), 3),
-                            "from": [round(g["from"][0] * seen - shift, 3), g["from"][1]], "to": [round(g["to"][0] * seen - shift, 3), g["to"][1]], "size": round(g["size"] * seen, 3)})
+                            "from": [round(g["from"][0] * seen - shift, 3), g["from"][1]], "to": [round(g["to"][0] * seen - shift, 3), g["to"][1]], "size": round(g["size"] * seen, 3),
+                            "path": [[round(t + move, 3), round(x * seen - shift, 3), y] for t, x, y in g.get("path") or [[g["start"], *g["from"]], [g["end"], *g["to"]]]]})
     return sorted(out, key=lambda g: g["peak"])
 
 
@@ -82,7 +83,8 @@ def way(g: Dict[str, Any]) -> List[float]:
 
 
 def bind(tree: Any, words: Sequence[Dict[str, Any]], found: Sequence[Dict[str, Any]], start: float, end: float) -> Any:
-    """Copy of the params where gesture moments are seconds of the graphic; their direction goes in ``<key>Way``."""
+    """Copy of the params where gesture moments are seconds of the graphic; their direction goes in ``<key>Way`` and the path of the
+    hand, ``[second, x, y]`` in fractions of the frame, in ``<key>Hand``."""
     from reels_craft_mcp.scene3d import resolve_time
 
     local = [{**w, "start": w["start"] - start, "end": w["end"] - start} for w in words if start - 0.05 <= w["start"] < end]
@@ -106,6 +108,7 @@ def bind(tree: Any, words: Sequence[Dict[str, Any]], found: Sequence[Dict[str, A
                 if is_gesture(v):
                     out[key], g = find(v, f"{where}.{key}")
                     out[f"{key}Way"] = way(g)
+                    out[f"{key}Hand"] = [[round(max(0.0, t - start), 3), x, y] for t, x, y in g.get("path") or []]
                 else:
                     out[key] = walk(v, f"{where}.{key}")
             return out

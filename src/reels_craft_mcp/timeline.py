@@ -243,7 +243,7 @@ class _Assembler:
             self.changes += [start, end]
             self.changes += [start + float(t) for t in g.get("reveals") or []]
             # A technique around the presenter starts as the plain shot, so its sounds go where things happen.
-            if g["template"] == "presenter":
+            if g["template"] in ("presenter", "creative"):
                 found = g.get("cues")
                 if found is None:  # built before the sound library
                     found = presenter_fx.cues(presenter_fx.resolve(g["params"], self.m.get("timelineWords") or [], start, end, gestures.on_timeline(self.m)))
@@ -335,7 +335,7 @@ class _Assembler:
         def fits_line(line: str) -> bool:
             return text_width(line, look["size"], "Inter", look["fontStyle"]) + 2 * look["outline"] <= usable
 
-        scenes = [g["timelineRange"] for g in self.m["graphics"].values() if g.get("template") in ("scene", "presenter")]
+        scenes = [g["timelineRange"] for g in self.m["graphics"].values() if g.get("template") in ("scene", "presenter", "creative")]
 
         def one_line(start: float) -> bool:
             return any(a <= start < b for a, b in scenes)

@@ -106,7 +106,8 @@ def gestures(track: list[dict], ratio: float) -> list[dict]:
         if size >= 0.12:
             peak = max(range(a, b + 1), key=lambda j: speed[j])
             out.append({"start": round(p["t"], 3), "peak": round(track[peak]["t"], 3), "end": round(q["t"], 3), "direction": NAMES[round(math.atan2(dy, dx) / (math.pi / 4)) % 8],
-                        "size": round(size, 3), "speed": round(speed[peak], 2), "from": [round(p["x"], 3), round(p["y"], 3)], "to": [round(q["x"], 3), round(q["y"], 3)], "fingers": track[peak]["fingers"]})
+                        "size": round(size, 3), "speed": round(speed[peak], 2), "from": [round(p["x"], 3), round(p["y"], 3)], "to": [round(q["x"], 3), round(q["y"], 3)], "fingers": track[peak]["fingers"],
+                        "path": [[round(h["t"], 3), round(h["x"], 3), round(h["y"], 3)] for h in track[a - 1:b + 1]]})
         i = b + 1
     return out
 

@@ -26,4 +26,4 @@ reels-craft-mcp = "reels_craft_mcp.mcp_server:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-reels_craft_mcp = ["safe_zones.json", "migrated/prompts/*.md", "migrated/prompts/*.txt"]
+reels_craft_mcp = ["safe_zones.json", "data/*.json", "techniques/README.md", "migrated/prompts/*.md", "migrated/prompts/*.txt"]

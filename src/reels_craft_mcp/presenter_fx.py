@@ -53,7 +53,7 @@ def validate(p: Dict[str, Any]) -> List[str]:
         return [f"technique debe ser una de {', '.join(TECHNIQUES)}"]
     required, optional, _ = TECHNIQUES[name]
     errors = [f"{name}: falta {k}" for k in required if p.get(k) in (None, "", [])]
-    errors += [f"{name}: no existe el campo «{k}»" for k in p if k not in {"technique", *required, *optional} and not k.endswith("Way")]
+    errors += [f"{name}: no existe el campo «{k}»" for k in p if k not in {"technique", *required, *optional} and not k.endswith(("Way", "Hand"))]
     if name in ITEMS:
         field, low, high, needs = ITEMS[name]
         rows = p.get(field)
@@ -186,6 +186,42 @@ def footage_key(root: Path, manifest: Dict[str, Any], a: float, b: float) -> str
     pieces = [[round(at, 3), n, pc._centre(manifest, seg)] for seg, at, n in pc.pieces_between(manifest["segments"], lo, hi)]
     src = pc.source_path(root, manifest)
     return hashlib.sha256(json.dumps([src.name, src.stat().st_size, pieces]).encode()).hexdigest()[:24]
+
+
+def room(root: Path, manifest: Dict[str, Any], gid: str, a: float, b: float) -> Optional[Dict[str, Any]]:
+    """Only the edited shot, for the presenter's face in a circle. None when the picture is not filled by the person."""
+    from reels_craft_mcp import presenter_cutout as pc
+
+    if manifest.get("mode") != "raw" or not manifest.get("segments") or "fit" in (manifest.get("framing"), (manifest.get("editPlan") or {}).get("framing")):
+        return None
+    folder = root / manifest["layout"].get("cutouts", "05_cutouts")
+    folder.mkdir(parents=True, exist_ok=True)
+    key, video, mark = footage_key(root, manifest, a, b), folder / f"{gid}_fondo.mp4", folder / f"{gid}_fondo.json"
+    known = json.loads(mark.read_text(encoding="utf-8")).get("key") if mark.is_file() else None
+    if known != key or not video.is_file():
+        pc._aroll(pc.source_path(root, manifest), manifest, pc.frames(a), pc.frames(b), video)
+        mark.write_text(json.dumps({"key": key}) + "\n", encoding="utf-8")
+    return {"room": video, "key": key}
+
+
+def loudness(root: Path, manifest: Dict[str, Any], a: float, b: float, rate: int = 12) -> List[float]:
+    """How loud the voice is through the stretch, 0..1, ``rate`` values per second."""
+    import numpy as np
+
+    voice = root / str((manifest.get("audio") or {}).get("voiceCleanFull") or "")
+    if not voice.is_file():
+        return []
+    out: List[float] = []
+    for seg in manifest.get("segments") or []:
+        lo, hi = max(a, seg["start"]), min(b, seg["end"])
+        if hi - lo < 1 / rate:
+            continue
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{seg['sourceStart'] + lo - seg['start']:.3f}", "-t", f"{hi - lo:.3f}", "-i", str(voice), "-ac", "1", "-ar", "12000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        wave = np.frombuffer(raw, np.int16).astype(float)
+        size = 12000 // rate
+        out += [float(np.sqrt(np.mean(wave[i:i + size] ** 2))) for i in range(0, len(wave) - size // 2, size)]
+    top = float(np.percentile(out, 95)) if out else 0.0
+    return [round(min(1.0, v / top), 3) for v in out] if top else []
 
 
 def footage(root: Path, manifest: Dict[str, Any], gid: str, a: float, b: float) -> Dict[str, Any]:

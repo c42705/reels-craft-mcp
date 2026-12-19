@@ -121,9 +121,25 @@ El índice creativo reúne técnicas sacadas de cientos de skills abiertas: qué
 2. Beat por beat, `search_creative_index` con la frase que se dice o su intención («dice que algo no funciona y da la alternativa»). Pasa en `avoid` las técnicas ya usadas en este video y en los últimos.
 3. Elige la que **explique** la frase, no la más vistosa. Si ninguna ayuda, deja a la persona sola: también da ritmo.
 4. `con` indica la herramienta y `hoy` si ya sale: `listo`, o `parcial` (sale lo básico; el resto se simplifica o se afina a mano: dilo). Las que aún no existen quedan fuera salvo con `includeNew`; no las prometas, propónlas como mejora aparte.
-5. Las manos (modo raw, opcional): `analyze_gestures` lista los movimientos fuertes y la palabra de cada uno. Si un gesto ya representa lo que se dice (aparta algo, señala, junta), haz que el efecto lo siga con `{"word": "...", "gesture": true}`. Muchos gestos no significan nada: úsalo una o dos veces por video. Mira también si la persona sostiene un objeto y aprovéchalo.
-6. Si el video aún no se ha grabado, propón en el guion uno o dos gestos u objetos concretos, con la frase exacta donde van.
-7. Los gráficos `presenter` ya traen sus sonidos. Añade otros con `sfx` en el beat solo donde aporten; `search_sounds` dice qué sonido va con cada momento.
+5. Elige entre las tres familias: `presenter` (la persona mezclada con gráficos), `creative` (pantalla completa: diagramas, gráficos, chat, mapas, pantallas…; `creative_techniques` da los campos) y `scene` (objetos 3D). En los `creative` la cara de la persona sigue presente en un círculo que flota bajo el dibujo. Quítalo con `speaker: false` solo si estorba, y no encadenes más de dos `creative` sin volver a ver a la persona entera.
+6. Las manos (modo raw, opcional): `analyze_gestures` lista los movimientos fuertes y la palabra de cada uno. Si un gesto ya representa lo que se dice (aparta algo, señala, junta), haz que el efecto lo siga con `{"word": "...", "gesture": true}`. Mira también si la persona sostiene un objeto y aprovéchalo. Sigue las reglas de «Objetos que responden a las manos».
+7. Si el video aún no se ha grabado, propón en el guion uno o dos gestos u objetos concretos, con la frase exacta donde van.
+8. Los gráficos `presenter` y `creative` ya traen sus sonidos. Añade otros con `sfx` en el beat solo donde aporten; `search_sounds` dice qué sonido va con cada momento.
+
+## Objetos que responden a las manos
+
+Es una de las habilidades que más retienen, y solo funciona si la mano y la frase dicen lo mismo. Técnica `hand_object`: un objeto, una carta, una palabra o una imagen que la mano lanza (`throw`), atrapa (`catch`), deja (`place`) o golpea (`hit`).
+
+Úsala únicamente si se cumplen las tres:
+1. **La frase nombra la acción**: descartar, traer, dejar, partir, elegir, reunir.
+2. **Hay un gesto real en esa palabra**, hacia donde tiene sentido. `analyze_gestures` lo confirma; el plan no acepta la técnica sin gesto.
+3. **Ver el objeto aclara la idea.** Si solo adorna, no va.
+
+- El objeto es lo que se nombra («don't buy the *tool*» → la herramienta sale volando), nunca un adorno genérico.
+- La acción sigue a la mano: si la mano aparta, `throw`; si sube o recoge, `catch`; si baja o apoya, `place`.
+- El sonido es diegético: el del material (`as`: papel, carta, moneda, cristal, pelota) y cae en el contacto. No le sumes otro sonido en ese momento.
+- Una a tres veces por video, en las ideas que más importan. Un gesto que solo acompaña el habla se deja en paz.
+- Al escribir un guion sin grabar, marca la palabra y el gesto que la persona debe hacer.
 
 ## Regla: primero lo nativo
 
