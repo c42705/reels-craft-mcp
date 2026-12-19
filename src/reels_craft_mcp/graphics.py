@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from reels_craft_mcp import edit_plan, native_scene
+from reels_craft_mcp import edit_plan, native_scene, presenter_fx
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import speech_align as sa
@@ -158,7 +158,7 @@ def planned_graphics(manifest: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def sync_graphics(manifest: Dict[str, Any]) -> List[str]:
+def sync_graphics(manifest: Dict[str, Any], root: Optional[Path] = None) -> List[str]:
     """Match built graphics to the plan: move them, retire dropped ones, return the beats to rebuild."""
     planned, built, outdated = planned_graphics(manifest), manifest["graphics"], []
     for gid in [g for g in built if g != BACKGROUND_ID and g not in planned]:
@@ -168,6 +168,8 @@ def sync_graphics(manifest: Dict[str, Any]) -> List[str]:
         length = want["range"][1] - want["range"][0]
         if not have or have.get("planParams") != (want["spec"].get("params") or {}) or abs(have["timelineRange"][1] - have["timelineRange"][0] - length) > 0.5 / FPS:
             outdated.append(want["beat"]["id"])
+        elif have.get("footageKey") and root and have["footageKey"] != presenter_fx.footage_key(root, manifest, *want["range"]):
+            outdated.append(want["beat"]["id"])  # it carries the presenter inside: moving it would break the lip sync
         else:
             have["timelineRange"] = [round(v, 3) for v in want["range"]]
     return outdated
@@ -211,8 +213,12 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
             native = native_scene.resolve(params, words, start, end) if spec["template"] == "scene" else None
+            fx = presenter_fx.resolve(params, words, start, end) if spec["template"] == "presenter" else None
+            media = presenter_fx.footage(root, manifest, gid, start, end) if fx else {}
             if native:
                 native_scene.build(ec, gid, native)
+            elif fx:
+                presenter_fx.build(ec, gid, fx, media, brand, chin, lambda path: _resolve(root, path))
             else:
                 _new_comp(ec, gid, end - start)
             for el in elements:
@@ -228,10 +234,11 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             ec.tool("save_project", {"path": str(ecproj)})
             version = _next_version(folder / "renders")
             render = folder / "renders" / f"{gid}_v{version:03d}.mov"
-            _render(ec, gid, render)
+            _render(ec, gid, render, alpha=not fx)
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
                 "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
-                "reveals": native_scene.moments(native) if native else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+                **({"footageKey": media["key"]} if fx else {}),
                 **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
                 "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
             })

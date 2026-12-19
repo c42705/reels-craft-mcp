@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from reels_craft_mcp import edit_plan, qa_checks, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
-from reels_craft_mcp import native_scene
+from reels_craft_mcp import native_scene, presenter_fx
 from reels_craft_mcp.voice_track import timeline_words
 from reels_craft_mcp.graphic_templates import BELOW_FACE, BRANDS, FULLSCREEN, TEMPLATES, build_elements
 from reels_craft_mcp.graphics import BACKGROUND_ID, human_edited
@@ -74,9 +74,17 @@ def _check_plan_assets(root: Path, manifest: Dict[str, Any], plan: Dict[str, Any
             params = graphic.get("params") or {}
             try:
                 elements = build_elements(graphic["template"], params, span, str(manifest.get("brandKit")), footage=plan["mode"] == "raw")
-                if graphic["template"] == "scene" and plan["mode"] == "raw":  # text mode has no word times yet
+                if graphic["template"] in ("scene", "presenter") and plan["mode"] == "raw":  # text mode has no word times yet
                     at = float(graphic.get("start", beat["start"]))
-                    native_scene.resolve(params, timeline_words(manifest, []), at, at + span)
+                    module = native_scene if graphic["template"] == "scene" else presenter_fx
+                    module.resolve(params, timeline_words(manifest, []), at, at + span)
+                if graphic["template"] == "presenter":
+                    if plan["mode"] != "raw":
+                        raise ValueError("presenter solo funciona con un video grabado")
+                    for image in presenter_fx.images(params):
+                        file = Path(image).expanduser()
+                        if not (file if file.is_absolute() else root / file).is_file():
+                            raise ValueError(f"no existe la imagen {file.name}")
                 boxes += [{"id": f"{beat['id']}/{e.name}", "bbox": list(e.bbox)} for e in elements if not e.backdrop]
             except (ValueError, TypeError) as exc:
                 problems.append(f"{beat['id']}: {exc}")
@@ -229,7 +237,7 @@ def _face_clear(manifest: Dict[str, Any], graphics: Dict[str, Any]) -> Dict[str,
             if float(g.get("sceneTop", 1920)) < float(g.get("faceBottom") or BELOW_FACE[0]) - 1:
                 bad.append(gid)
             continue
-        overlay = g["template"] not in FULLSCREEN | {"text_behind"} and p.get("layout") != "fullscreen" and p.get("target") is None
+        overlay = g["template"] not in FULLSCREEN | {"text_behind", "presenter"} and p.get("layout") != "fullscreen" and p.get("target") is None
         if overlay and min((b["bbox"][1] for b in g.get("boxes") or []), default=1920) < float(p.get("faceBottom") or BELOW_FACE[0]) - 1:
             bad.append(gid)
     return _check("face_clear", not bad, f"Tapan la cara: {', '.join(bad)}" if bad else "Ningún gráfico tapa la cara")

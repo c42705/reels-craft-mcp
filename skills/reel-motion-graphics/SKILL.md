@@ -29,6 +29,34 @@ y (vía MCP `effectcraft`) editar el `.ecproj` directamente.
 - **Sobre vídeo (modo raw)** la cara queda siempre libre: `list`, `comparison` y `steps` ocupan toda la pantalla con fondo de marca; el resto se coloca debajo de la cara. Ajusta con `layout` (`below_face`/`fullscreen`) y `faceBottom` (píxel donde acaba la barbilla, por defecto 890).
 - `text_behind` requiere `cutout` (ver `reel-hook-behind`).
 
+## Persona mezclada con gráficos (`presenter`)
+
+El motor recorta a la persona en ese tramo y arma la composición con capas nativas. No hay que preparar nada: solo `technique`, sus campos y las palabras en las que ocurre. Solo para video grabado.
+
+| `technique` | Campos | Úsala cuando el guion… |
+|---|---|---|
+| `word_behind` | `text`, `on` | tiene una palabra clave que resume la idea |
+| `orbit` | `items[3-6]{text, on}` | enumera ideas cortas |
+| `freeze` | `text`, `on` | da un giro, duda o señala un error |
+| `panel` | `title`, `items[2-5]{label, value, on, display?}` | compara cifras |
+| `shoulder` | `left{title, text, on}`, `right{…}` | contrasta antes y después |
+| `backdrop` | `scenes[1-5]{image o color, text?, on}` | pasa por varias situaciones o lugares |
+| `shape_match` | `items[2-5]{image o text, color, on}` | usa una analogía o una transformación |
+| `marker` | `text`, `on`, `mark` (`circle`/`underline`/`strike`), `markOn`, `replacement?` | corrige o subraya una afirmación |
+| `overload` | `items[4-10]` textos, `on`, `until`, `clearOn?` | habla de saturación o exceso |
+| `shatter` | `text`, `on`, `breakOn` | algo se pierde, se rompe o deja de valer |
+| `paper` | `text` (2-9 letras), `on` | pide un tono lúdico o editorial |
+
+- `on` y los demás momentos: segundos o `{"word": "hunch"}`. El golpe cae dos fotogramas antes de la palabra.
+- `panel` y `shoulder`: solo cifras que la persona diga o que el cliente confirme. `panel` necesita números.
+- Que el tramo empiece un poco antes de la palabra: el efecto arranca sobre la toma normal.
+- No más de una técnica por frase, ni la misma como protagonista en dos videos seguidos.
+- Los recortes quedan en `05_cutouts/<gráfico>_persona.webm`. Si cambian los cortes, el motor pide reconstruir el gráfico.
+
+```json
+{"template": "presenter", "params": {"technique": "freeze", "text": "HUNCH?", "on": {"word": "hunch"}}}
+```
+
 ## Escena 3D nativa (`scene`)
 
 `params.objects` es una lista de piezas; cada una será una capa con su `name` (usa nombres que entienda una persona).

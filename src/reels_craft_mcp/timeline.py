@@ -241,9 +241,14 @@ class _Assembler:
             g["filmcraftClipId"] = self.place(self.root / g["currentRender"], self.graphics_track, start, end, f"{g['beatId']} · GFX · {g['template']}")
             self.changes += [start, end]
             self.changes += [start + float(t) for t in g.get("reveals") or []]
-            sfx = SFX_DIR / ("pop.wav" if g["template"] in ("counter", "callout") else "whoosh.wav")
-            if sfx.is_file():
-                self.place(self._into_project(sfx, "sfx"), "A2", start, start + probe_media(sfx)["duration"], f"SFX · {sfx.stem}")
+            # A technique around the presenter starts as the plain shot, so its sounds go where things happen.
+            hits = [start + float(t) for t in g.get("reveals") or []] if g["template"] == "presenter" else [start]
+            free = 0.0
+            for n, at in enumerate(hits):
+                sfx = SFX_DIR / ("pop.wav" if g["template"] in ("counter", "callout") or n else "whoosh.wav")
+                if sfx.is_file() and at >= free:
+                    free = at + probe_media(sfx)["duration"]
+                    self.place(self._into_project(sfx, "sfx"), "A2", at, free, f"SFX · {sfx.stem}")
 
     def scene(self, scene: Dict[str, Any]) -> None:
         """Rendered 3D layers, each on its own track, and their sound."""
@@ -325,7 +330,7 @@ class _Assembler:
         def fits_line(line: str) -> bool:
             return text_width(line, look["size"], "Inter", look["fontStyle"]) + 2 * look["outline"] <= usable
 
-        scenes = [g["timelineRange"] for g in self.m["graphics"].values() if g.get("template") == "scene"]
+        scenes = [g["timelineRange"] for g in self.m["graphics"].values() if g.get("template") in ("scene", "presenter")]
 
         def one_line(start: float) -> bool:
             return any(a <= start < b for a, b in scenes)
@@ -389,7 +394,7 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
     plan = manifest.get("editPlan") or {}
     edit_plan.require_approved(plan)
     beats = beats_with_times(manifest)
-    pending = sync_graphics(manifest)
+    pending = sync_graphics(manifest, root)
     if pending:
         raise ValueError(f"Faltan gráficos por construir o cambiaron en el plan (build_graphics): {', '.join(pending)}")
     pm.save_manifest(root, manifest)

@@ -20,21 +20,21 @@ Los dos primeros y el último no estaban en la primera revisión: salieron del d
 
 ## Técnicas recomendadas
 
-«Probada» = hecha en EffectCraft con el SOC_665 y guardada como proyecto editable.
+Las 11 están integradas en el motor como plantilla `presenter` (guía en `skills/reel-motion-graphics/SKILL.md`) y probadas con material real.
 
 | # | Técnica | Cuándo la pide el guion | Estado | Fuente |
 |---|---|---|---|---|
-| 1 | **Palabra gigante detrás de la persona, con la sala a oscuras** | Una idea clave por video | Probada | facecammaxxing |
-| 2 | **Tarjetas en órbita** que pasan por delante y por detrás | Listas de 3 a 6 ideas | Probada | facecammaxxing, claude-editing-skills |
-| 3 | **Imagen congelada con contorno blanco** | Giro, duda, error, presentación de alguien | Probada | facecammaxxing |
-| 4 | **La cabeza sobresale de un panel con datos** | Comparar cifras reales | Por probar | facecammaxxing, claude-editing-skills |
-| 5 | **Cámara por encima del hombro**: un lado «antes», el otro «después» | Contrastes | Por probar | facecammaxxing |
-| 6 | **Cambio de escenario** detrás de la persona | Recorrer situaciones o épocas | Por probar | claude-editing-skills |
-| 7 | **Corte por forma**: un objeto se convierte en otro igual de redondo o cuadrado | Analogías | Por probar | claude-editing-skills |
-| 8 | **Marcador a mano**: círculo, subrayado, tachado | Corregir o destacar una palabra | Por probar | HyperFrames |
-| 9 | **Agobio alrededor**: avisos y tareas que se acumulan alrededor de ella | Saturación, exceso de herramientas | Por probar | HyperFrames |
-| 10 | **Texto que se rompe o se forma con partículas** | Algo que se pierde o se construye | Por probar | HyperFrames |
-| 11 | **Collage de papel** recortado, con movimiento a saltos | Historias, crítica, tono editorial | Por probar | HyperFrames |
+| 1 | **Palabra gigante detrás de la persona, con la sala a oscuras** | Una idea clave por video | Integrada | facecammaxxing |
+| 2 | **Tarjetas en órbita** que pasan por delante y por detrás | Listas de 3 a 6 ideas | Integrada | facecammaxxing, claude-editing-skills |
+| 3 | **Imagen congelada con contorno blanco** | Giro, duda, error, presentación de alguien | Integrada | facecammaxxing |
+| 4 | **La cabeza sobresale de un panel con datos** | Comparar cifras reales | Integrada | facecammaxxing, claude-editing-skills |
+| 5 | **Cámara por encima del hombro**: un lado «antes», el otro «después» | Contrastes | Integrada | facecammaxxing |
+| 6 | **Cambio de escenario** detrás de la persona | Recorrer situaciones o épocas | Integrada | claude-editing-skills |
+| 7 | **Corte por forma**: un objeto se convierte en otro igual de redondo o cuadrado | Analogías | Integrada | claude-editing-skills |
+| 8 | **Marcador a mano**: círculo, subrayado, tachado | Corregir o destacar una palabra | Integrada | HyperFrames |
+| 9 | **Agobio alrededor**: avisos y tareas que se acumulan alrededor de ella | Saturación, exceso de herramientas | Integrada | HyperFrames |
+| 10 | **Texto que se rompe o se forma con partículas** | Algo que se pierde o se construye | Integrada | HyperFrames |
+| 11 | **Collage de papel** recortado, con movimiento a saltos | Historias, crítica, tono editorial | Integrada | HyperFrames |
 
 La 4 y la 5 solo con cifras que la persona diga o que el cliente confirme.
 
@@ -52,15 +52,31 @@ La 4 y la 5 solo con cifras que la persona diga o que el cliente confirme.
 
 ## Cómo entra en el flujo
 
-1. El agente lee la transcripción y propone conceptos, como ahora. Estas técnicas se suman a la lista de recursos; no son plantillas fijas.
-2. Cada técnica será una pieza del plan con parámetros y tiempos anclados a palabras.
-3. `build_graphics` la construye como `.ecproj` con capas con nombre, y saca un preview corto.
-4. FilmCraft recibe el render enlazado. Para cambios, se edita el `.ecproj` y se actualiza.
+1. El agente lee la transcripción y elige técnicas según el guion. No son obligatorias.
+2. En el plan escribe el nombre de la técnica, los textos y las palabras en las que ocurre.
+3. `build_graphics` recorta a la persona y guarda un `.ecproj` con capas con nombre. FilmCraft recibe el resultado ya dibujado; para cambiarlo, se edita el `.ecproj`.
+4. Los sonidos se colocan en cada golpe del efecto.
 
-Para no repetir estilo: ninguna técnica de las 11 debería ser protagonista en dos videos seguidos.
+Ninguna técnica debería ser protagonista en dos videos seguidos.
 
-## Prueba
+Límites: de `shatter` solo existe romper, no formar. El contorno blanco se ve algo irregular en el pelo.
 
-`data/outputs/soc_665/09_review/muestra_tecnicas/` (local): tres `.ecproj` y `muestra_tecnicas.mp4`, 10,4 s. Dibujar las tres tardó 95 s; recortar a la persona, 152 s.
+## Tercera pasada: más repositorios
 
-Límites: se montó con un script de prueba, todavía no desde el plan. El borde del contorno blanco se ve algo irregular en el pelo.
+El directorio «Awesome Claude Video Skills» lista 683 repositorios. Filtramos por tema y examinamos 16, solo leyendo archivos.
+
+| Repositorio | Licencia | Qué aporta que no tenemos |
+|---|---|---|
+| jasonc00person/claude-video-effects | MIT | 17 efectos sobre la persona: vértigo, muro de titulares, portada de revista, palabra de cristal, garabatos vivos, golpe de cámara, pantalla que se aleja |
+| kurbaitaev/ghost-editor | MIT | Unos 20 estilos completos: noticiero, pizarra dividida, repetición deportiva con dibujos, expediente, cartel suizo |
+| soundza/soundkit | Código MIT, **audio CC0** | 225 efectos de sonido y 25 camas musicales, con el punto exacto del golpe |
+| artemnovitckii/claude-animation-skills | MIT | Animaciones sin persona: mapa con ruta, objeto que se desarma por capas, gráfica con número |
+| syklayou-glitch/video-shotcraft | Apache-2.0 | Más de 150 fichas de planos y movimientos |
+| yihui-dev/skillry-skills | MIT | 24 gráficos para creadores: línea de tiempo, ciclo, comparación, respuesta de chat |
+| tmoody1973/pasteup | MIT | Reglas de collage de papel |
+| iart-ai/motion-skills, bang-motion, charlie947, Melvynx, eva-video-style, yerinsabraham | MIT o Apache-2.0 | Más estilos y principios; se repiten bastante con lo anterior |
+| naomimetzger/cookbook | Propia | Permite editar videos propios, pero no incluir las recetas en otra herramienta. **No copiar** |
+| YeJe-cpu/SeeCut | Prohíbe el uso comercial | **No usar** |
+| mrpaidsocial-video-editor-agent | **No encontramos archivo de licencia** | Solo inspiración |
+
+**Siguiente tanda recomendada:** 1) sonidos de SoundKit; 2) muro de titulares, vértigo y golpe de cámara; 3) repetición deportiva (congelar y dibujar encima), que combina `freeze` y `marker`; 4) mapa con ruta y objeto que se desarma, como escenas 3D nativas.

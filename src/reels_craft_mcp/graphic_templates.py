@@ -13,7 +13,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from reels_craft_mcp import native_scene
+from reels_craft_mcp import native_scene, presenter_fx
 
 BRANDS: Dict[str, Dict[str, str]] = {
     "stargety": {"font": "Inter", "background": "#0B1120", "text": "#FFFFFF", "accent": "#B2DD4C", "muted": "#1E2A44"},
@@ -275,10 +275,18 @@ def scene(p: Dict[str, Any], b: Dict[str, str], d: float) -> List[Element]:
     return []
 
 
+def presenter(p: Dict[str, Any], b: Dict[str, str], d: float) -> List[Element]:
+    """Presenter mixed with graphics: validated here, built layer by layer by presenter_fx.py."""
+    errors = presenter_fx.validate(p)
+    if errors:
+        raise ValueError("; ".join(errors))
+    return []
+
+
 Template = Callable[[Dict[str, Any], Dict[str, str], float], List[Element]]
 TEMPLATES: Dict[str, Template] = {
     "title": title, "list": bullet_list, "counter": counter, "comparison": comparison,
-    "steps": steps, "callout": callout, "text_behind": text_behind, "scene": scene,
+    "steps": steps, "callout": callout, "text_behind": text_behind, "scene": scene, "presenter": presenter,
 }
 TEMPLATE_PARAMS: Dict[str, str] = {
     "title": "title, subtitle?",
@@ -288,6 +296,7 @@ TEMPLATE_PARAMS: Dict[str, str] = {
     "steps": "title, steps[2-4], revealOn?[palabra o frase dicha por paso] o revealAt?[s]",
     "callout": "text, target?[x,y] (solo si hay algo que señalar en la imagen)",
     "scene": "objects[{name, kind: cube|sphere|cylinder|cone|torus|plane|text|slab|group, color?, position?, keys?: {position|scale|rotationY|...: [[s o {word}, valor]]}, children?}], camera?, lights? (3D nativo de EffectCraft: cada objeto es una capa editable)",
+    "presenter": "technique + sus campos; el motor recorta a la persona. " + "; ".join(f"{k}({', '.join([*need, *(o + '?' for o in extra)])}): {what}" for k, (need, extra, what) in presenter_fx.TECHNIQUES.items()) + ". on/markOn/breakOn/until/clearOn: segundo o {word}",
     "text_behind": "text, cutout (WebM de person_cutout_alpha), headTop (headBand.topRatio de esa tool)",
 }
 
@@ -315,7 +324,7 @@ BELOW_FACE = (890.0, 1205.0)  # default free band under the face of a 9:16 talki
 
 def _adapt_to_footage(template: str, elements: List[Element], p: Dict[str, Any], b: Dict[str, str]) -> List[Element]:
     """Keep the speaker's face clear: tall graphics go full screen, compact ones under the chin."""
-    if template in ("text_behind", "scene") or p.get("target") is not None:
+    if template in ("text_behind", "scene", "presenter") or p.get("target") is not None:
         return elements
     layout = str(p.get("layout") or ("fullscreen" if template in FULLSCREEN else "below_face"))
     if layout == "fullscreen":

@@ -26,7 +26,7 @@ CASES = {
 
 class TestGraphicsLayout(unittest.TestCase):
     def test_every_template_respects_safe_zones_and_captions(self) -> None:
-        self.assertEqual(set(CASES), set(TEMPLATES) - {"scene"})
+        self.assertEqual(set(CASES), set(TEMPLATES) - {"scene", "presenter"})
         captions_top = zone("captions")[1]
         for name, cases in CASES.items():
             for params in cases:
