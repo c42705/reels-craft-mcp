@@ -30,7 +30,9 @@ Span = Tuple[int, int]
 def scene_beats(plan: Dict[str, Any]) -> List[str]:
     """Ids of the beats the creative direction gave to 3D."""
     beats = (plan.get("creative") or {}).get("beats") or []
-    return [b["beatId"] for b in beats if isinstance(b, dict) and b.get("resource") == "3d" and b.get("beatId")]
+    # A beat with a native EffectCraft scene is already solved: it does not need the external renderer.
+    native = {b.get("id") for b in plan.get("beats") or [] if isinstance(b, dict) and isinstance(b.get("graphic"), dict) and b["graphic"].get("template") == "scene"}
+    return [b["beatId"] for b in beats if isinstance(b, dict) and b.get("resource") == "3d" and b.get("beatId") and b["beatId"] not in native]
 
 
 def spans(plan: Dict[str, Any], beats: Sequence[Dict[str, Any]], duration: float) -> List[Span]:
@@ -248,7 +250,7 @@ def preflight(root: Path, manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
         return {"id": cid, "ok": ok, "detail": detail, "blocking": blocking}
 
     if not spec:
-        return [check("scene3d", False, f'Beats con recurso 3D ({", ".join(ids)}) sin escena: añade "scene3d" al plan')]
+        return [check("scene3d", False, f'Beats con recurso 3D ({", ".join(ids)}) sin escena: usa un gráfico "scene" (nativo, editable) o, si no alcanza, "scene3d"')]
     if not ids:
         return [check("scene3d", False, 'El plan tiene "scene3d" pero ningún beat de "creative" usa el recurso 3d: no se vería', blocking=False)]
     out = []

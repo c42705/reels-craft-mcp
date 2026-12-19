@@ -12,6 +12,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from reels_craft_mcp import edit_plan, qa_checks, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
+from reels_craft_mcp import native_scene
+from reels_craft_mcp.voice_track import timeline_words
 from reels_craft_mcp.graphic_templates import BELOW_FACE, BRANDS, FULLSCREEN, TEMPLATES, build_elements
 from reels_craft_mcp.graphics import BACKGROUND_ID, human_edited
 from reels_craft_mcp.migrated.design_tokens import contrast_ratio
@@ -72,6 +74,9 @@ def _check_plan_assets(root: Path, manifest: Dict[str, Any], plan: Dict[str, Any
             params = graphic.get("params") or {}
             try:
                 elements = build_elements(graphic["template"], params, span, str(manifest.get("brandKit")), footage=plan["mode"] == "raw")
+                if graphic["template"] == "scene" and plan["mode"] == "raw":  # text mode has no word times yet
+                    at = float(graphic.get("start", beat["start"]))
+                    native_scene.resolve(params, timeline_words(manifest, []), at, at + span)
                 boxes += [{"id": f"{beat['id']}/{e.name}", "bbox": list(e.bbox)} for e in elements if not e.backdrop]
             except (ValueError, TypeError) as exc:
                 problems.append(f"{beat['id']}: {exc}")

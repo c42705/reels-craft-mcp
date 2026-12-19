@@ -59,6 +59,25 @@ class NativeSceneTests(unittest.TestCase):
         self.assertIn(("layer.setParent", {"layers": [made["Cabeza"]], "parent": made["Peón"], "compensate": False}), ec.calls)
         self.assertEqual(sum(c[0] == "prop.addKey" for c in ec.calls), 2)
 
+    def test_native_beats_do_not_need_the_external_renderer(self):
+        from reels_craft_mcp.scene_build import preflight, scene_beats
+
+        plan = {"beats": [{"id": "b01", "graphic": {"template": "scene", "params": scene()}}, {"id": "b02", "graphic": None}],
+                "creative": {"beats": [{"beatId": "b01", "resource": "3d"}, {"beatId": "b02", "resource": "3d"}]}}
+        self.assertEqual(scene_beats(plan), ["b02"])
+        self.assertFalse(preflight(Path("."), {"editPlan": plan})[0]["ok"])
+        plan["creative"]["beats"].pop()
+        self.assertEqual(preflight(Path("."), {"editPlan": plan}), [])
+
+    def test_captions_stay_in_one_line_over_a_scene(self):
+        from reels_craft_mcp.caption_pages import paginate
+
+        words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.3} for i, w in enumerate("the extraordinary validation protocol works".split())]
+        self.assertTrue(any("\n" in p["text"] for p in paginate(words, "energico")))
+        pages = paginate(words, "energico", None, lambda _t: True)
+        self.assertFalse(any("\n" in p["text"] for p in pages))
+        self.assertEqual(" ".join(p["text"] for p in pages).lower().split(), [w["word"] for w in words])
+
     def test_face_check(self):
         g = lambda top: {"g": {"template": "scene", "sceneTop": top, "faceBottom": 850}}  # noqa: E731
         self.assertTrue(_face_clear({}, g(900))["ok"])

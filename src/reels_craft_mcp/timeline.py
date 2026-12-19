@@ -325,9 +325,14 @@ class _Assembler:
         def fits_line(line: str) -> bool:
             return text_width(line, look["size"], "Inter", look["fontStyle"]) + 2 * look["outline"] <= usable
 
-        full = pages = paginate(words, style, fits_line)
+        scenes = [g["timelineRange"] for g in self.m["graphics"].values() if g.get("template") == "scene"]
+
+        def one_line(start: float) -> bool:
+            return any(a <= start < b for a, b in scenes)
+
+        full = pages = paginate(words, style, fits_line, one_line)
         if on_wall:
-            pages = [page for run in _runs(words, set(on_wall)) for page in paginate(run, style, fits_line)]
+            pages = [page for run in _runs(words, set(on_wall)) for page in paginate(run, style, fits_line, one_line)]
         self.fc.run("captions.newTrack", format="Subtitle", name="S1_Captions", language=str(self.m.get("language") or "es"))
         self.fc.run(
             "captions.setStyle", track="C1", font="Inter", color="#FFFFFF", background=False, outlineColor="#0B1120",

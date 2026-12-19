@@ -26,8 +26,8 @@ def _ends_sentence(text: str) -> bool:
     return bool(stripped) and stripped[-1] in _SENTENCE_END
 
 
-def _build_lines(page_words: list[dict[str, Any]], fits: Optional[Callable[[str], bool]] = None) -> list[str] | None:
-    """Try to fit *page_words* into ≤ 2 lines of ≤ 20 chars each.
+def _build_lines(page_words: list[dict[str, Any]], fits: Optional[Callable[[str], bool]] = None, max_lines: int = _MAX_LINES) -> list[str] | None:
+    """Try to fit *page_words* into ≤ ``max_lines`` lines of ≤ 20 chars each.
 
     Returns the list of lines, or ``None`` when the words cannot fit.
     """
@@ -47,7 +47,7 @@ def _build_lines(page_words: list[dict[str, Any]], fits: Optional[Callable[[str]
         too_wide = fits is not None and not fits(" ".join(current + [w_text]))
         if (new_len > _MAX_CHARS or too_wide) and current:
             lines.append(" ".join(current))
-            if len(lines) >= _MAX_LINES:
+            if len(lines) >= max_lines:
                 return None
             current = [w_text]
             current_len = w_len
@@ -58,16 +58,18 @@ def _build_lines(page_words: list[dict[str, Any]], fits: Optional[Callable[[str]
     if current:
         lines.append(" ".join(current))
 
-    return lines if len(lines) <= _MAX_LINES else None
+    return lines if len(lines) <= max_lines else None
 
 
 def paginate(
-    words: list[dict[str, Any]], style: str = "educativo", fits_line: Optional[Callable[[str], bool]] = None
+    words: list[dict[str, Any]], style: str = "educativo", fits_line: Optional[Callable[[str], bool]] = None,
+    one_line: Optional[Callable[[float], bool]] = None,
 ) -> list[dict[str, Any]]:
     """Split *words* into caption pages following the given *style* rules.
 
     ``educativo``: up to 4 words per page, mixed case.
     ``energico``: up to 3 words per page, uppercased.
+    ``one_line(start)``: True where objects stand right above the captions and a second line would cover them.
     """
     if not words:
         return []
@@ -81,6 +83,7 @@ def paginate(
 
     while i < n:
         page_words: list[dict[str, Any]] = []
+        max_lines = 1 if one_line and one_line(words[i]["start"]) else _MAX_LINES
         closed = False  # ended by punctuation or a pause: keep it whole
 
         for j in range(i, n):
@@ -92,7 +95,7 @@ def paginate(
 
             # Check if adding this word still fits in ≤ 2 lines
             candidate = page_words + [w]
-            if _build_lines(candidate, fits) is None:
+            if page_words and _build_lines(candidate, fits, max_lines) is None:
                 break
 
             page_words.append(w)
