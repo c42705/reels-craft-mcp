@@ -16,8 +16,10 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.parse
 from pathlib import Path
-from typing import List, Set, Tuple
+from typing import Any, Callable, Dict, List, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from seafile_upload import SeafileClient, SeafileError, _read_dotenv  # noqa: E402
@@ -33,6 +35,7 @@ def select(project: Path) -> Tuple[List[Path], List[Tuple[Path, str]]]:
     current: Set[str] = {g.get("currentRender", "") for g in (manifest.get("graphics") or {}).values()}
     exports = sorted((project / manifest["layout"]["exports"]).glob("final_*.mp4"))
     latest_final = exports[-1] if exports else None
+    cutouts = project / manifest["layout"].get("cutouts", "05_cutouts")
     keep, skip = [], []
     for f in sorted(p for p in project.rglob("*") if p.is_file()):
         rel = f.relative_to(project).as_posix()
@@ -40,7 +43,9 @@ def select(project: Path) -> Tuple[List[Path], List[Tuple[Path, str]]]:
             skip.append((f, "posible secreto"))
         elif f.suffix == ".log" or f.name.endswith(".part") or "__pycache__" in rel or "/scene3d/cache/" in rel:
             skip.append((f, "temporal"))
-        elif "_backup_" in f.name:
+        elif f.suffix == ".webp" and f.parent == cutouts / "presenter" and (cutouts / "presenter_alpha.webm").is_file():
+            skip.append((f, "fotograma de trabajo: va el video con transparencia"))
+        elif "_backup_" in f.name or "/copias_" in rel:
             skip.append((f, "copia de seguridad antigua"))
         elif "/renders/" in rel and RENDER.search(f.name) and rel not in current:
             skip.append((f, "render de una versión anterior"))
@@ -97,19 +102,52 @@ def main(argv: List[str] | None = None) -> int:
     client = SeafileClient(base, token)
     try:
         repo = client.library_id(args.library)
-        made: Set[str] = set()
+        folders: Dict[str, List[Path]] = {}
         for f in keep:
             remote_dir = f"{remote_base}/{f.parent.relative_to(project).as_posix()}".replace("/.", "").rstrip("/")
-            if remote_dir not in made:
-                client.ensure_dir(repo, remote_dir)
-                made.add(remote_dir)
-            print(f"Subiendo {f.relative_to(project)} …", flush=True)
-            client.upload(repo, remote_dir, f)
+            folders.setdefault(remote_dir, []).append(f)
+        done, missing = 0, []
+        for remote_dir, files in folders.items():
+            _retry(lambda: client.ensure_dir(repo, remote_dir))
+            before = _retry(lambda: remote_files(client, repo, remote_dir))
+            for f in files:
+                if not already_there(f, before):
+                    _retry(lambda: client.upload(repo, remote_dir, f))
+                done += 1
+                if done % 100 == 0 or f.stat().st_size > 5_000_000:
+                    print(f"{done}/{len(keep)} {f.relative_to(project)}", flush=True)
+            after = _retry(lambda: remote_files(client, repo, remote_dir))
+            missing += [f for f in files if after.get(f.name, (-1, 0))[0] != f.stat().st_size]
     except SeafileError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        print(f"Error: {exc}\nVuelve a lanzarlo: sigue donde se quedó.", file=sys.stderr)
         return 1
-    print(f"Listo: {len(keep)} archivo(s) en «{args.library}» {remote_base}/")
+    if missing:
+        print(f"Faltan o no coinciden {len(missing)} archivo(s): {', '.join(f.name for f in missing[:10])}", file=sys.stderr)
+        return 1
+    print(f"Listo: {len(keep)} archivo(s) en «{args.library}» {remote_base}/, tamaños comprobados")
     return 0
+
+
+def remote_files(client: SeafileClient, repo: str, remote_dir: str) -> Dict[str, Tuple[int, int]]:
+    """{name: (size, mtime)} of a remote folder."""
+    listing = client._request("GET", f"{client.base}/api2/repos/{repo}/dir/?p={urllib.parse.quote(remote_dir)}")
+    return {e["name"]: (int(e.get("size", -1)), int(e.get("mtime", 0))) for e in listing or [] if e.get("type") == "file"}
+
+
+def already_there(f: Path, remote: Dict[str, Tuple[int, int]]) -> bool:
+    """Same size and uploaded after the last local change: an edit that keeps the size is sent again."""
+    size, mtime = remote.get(f.name, (-1, 0))
+    return size == f.stat().st_size and mtime > f.stat().st_mtime
+
+
+def _retry(call: Callable[[], Any], tries: int = 4) -> Any:
+    for n in range(tries):
+        try:
+            return call()
+        except (SeafileError, OSError) as exc:
+            if n == tries - 1:
+                raise exc if isinstance(exc, SeafileError) else SeafileError(str(exc)) from exc
+            time.sleep(2 * 2 ** n)
 
 
 if __name__ == "__main__":

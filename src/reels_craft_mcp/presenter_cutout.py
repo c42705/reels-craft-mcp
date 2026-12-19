@@ -21,6 +21,7 @@ WIDTH, HEIGHT = 1080, 1920  # the presenter fills the frame: anything smaller lo
 CHUNK, PREROLL = 90, 12  # frames; the matting model needs a short run-up to settle
 FRAME_BYTES = 200_000  # generous size of one finished frame
 FLOOR_BYTES = 3_000_000_000  # always left free
+ALPHA_VIDEO = "presenter_alpha.webm"
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 Matte = Callable[[Path, Path], Any]
@@ -101,6 +102,34 @@ def _matte(clip: Path, out: Path) -> None:
 
 def folder(root: Path, manifest: dict) -> Path:
     return root / manifest["layout"].get("cutouts", "05_cutouts") / "presenter"
+
+
+def alpha_video_path(root: Path, manifest: dict) -> Path:
+    return folder(root, manifest).parent / ALPHA_VIDEO
+
+
+def alpha_video(root: Path, manifest: dict) -> Path | None:
+    """All the cut-out frames as one transparent video that starts at second 0 of the reel; ``None`` without frames.
+
+    It is the copy people keep and reuse; the frames are working files. VP9 because both editors read its alpha and
+    it is about 25 times smaller than ProRes 4444, whose alpha FilmCraft and EffectCraft did not show reliably.
+    """
+    src, out = folder(root, manifest), alpha_video_path(root, manifest)
+    made = {int(f.stem): f for f in src.glob("[0-9]*.webp")} if src.is_dir() else {}
+    if not made:
+        return out if out.is_file() else None
+    if out.is_file() and out.stat().st_mtime >= max(f.stat().st_mtime for f in made.values()):
+        return out
+    part = out.with_name(f".{out.stem}.part.webm")
+    with tempfile.TemporaryDirectory() as tmp:
+        blank = Path(tmp) / "blank.webp"
+        _run(["-i", str(next(iter(made.values()))), "-vf", "format=yuva420p,colorchannelmixer=aa=0", "-frames:v", "1", "-c:v", "libwebp", "-lossless", "1", str(blank)])
+        for f in range(max(made) + 1):  # stretches without a cutout stay transparent, so times match the reel
+            (Path(tmp) / _name(f)).symlink_to(made[f].resolve() if f in made else blank)
+        _run(["-framerate", str(FPS), "-i", str(Path(tmp) / "%05d.webp"), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "20", "-b:v", "0",
+              "-g", str(FPS), "-deadline", "realtime", "-cpu-used", "8", "-row-mt", "1", "-tile-columns", "2", str(part)])
+    part.replace(out)
+    return out
 
 
 def _name(frame: int) -> str:

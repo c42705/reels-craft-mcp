@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from reels_craft_mcp import edit_plan
 from reels_craft_mcp import project_manager as pm
-from reels_craft_mcp import scene_build, scene_text
+from reels_craft_mcp import presenter_cutout, scene_build, scene_text
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.caption_pages import paginate
 from reels_craft_mcp.craft_client import REPO_ROOT, CraftClient
@@ -420,6 +420,9 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
         asm.alternatives()
         if scene:
             asm.scene(scene)
+            cut = presenter_cutout.alpha_video_path(root, manifest)
+            if cut.is_file():
+                asm.item(cut)  # in the media panel, ready to drag: the presenter without background
         asm.visuals(beats)
         asm.music(end, words)
         pages = asm.captions(words, style, scene["wallWords"] if scene else ())

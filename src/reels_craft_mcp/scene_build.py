@@ -184,6 +184,8 @@ def render(project_dir: str, mode: str = "preview", scale: Optional[float] = Non
         from reels_craft_mcp import scene_sfx
 
         wav = root / manifest["layout"]["sfx"] / "scene3d.wav"
+        if scene.auto_presenter and (video := presenter_cutout.alpha_video(root, manifest)):
+            result["presenterVideo"] = _rel(root, video)
         result["sounds"] = scene_sfx.write_wav(scene.resolved, wav)
         # Read again: the render can take long and another tool may have written the manifest meanwhile.
         manifest = pm.load_manifest(root)

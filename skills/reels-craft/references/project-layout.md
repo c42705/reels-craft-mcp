@@ -11,7 +11,7 @@ Fuente: `DEFAULT_LAYOUT` en `src/reels_craft_mcp/project_manager.py`.
 | `sfx` | `02_audio/sfx/` | SFX usados. |
 | `broll` | `03_broll/` | Stock / imágenes IA / screen recordings. |
 | `graphics` | `04_graphics/` | `<gid>/<gid>.ecproj` + `renders/<gid>_vNNN.mov`. |
-| `cutouts` | `05_cutouts/` | `person_alpha.mov` (qtrle/argb) y/o secuencia PNG RGBA. |
+| `cutouts` | `05_cutouts/` | `person_alpha.mov` (qtrle/argb) y/o secuencia PNG RGBA. `presenter_alpha.webm`: la persona sin fondo en un solo video (VP9 con alfa, empieza en el segundo 0 del reel), lista para FilmCraft y EffectCraft; `presenter/` son fotogramas de trabajo. |
 | `captions` | `06_captions/` | `.srt` / `.vtt` exportados. |
 | `edit` | `07_edit/` | `<slug>.fcproj` (proyecto maestro). |
 | `exports` | `08_exports/` | `preview_vNNN.mp4`, `final_vNNN.mp4`. |
