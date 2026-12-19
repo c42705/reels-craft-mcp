@@ -109,6 +109,40 @@ class Resolution(unittest.TestCase):
         self.assertEqual(spec, before)
 
 
+class Extras(unittest.TestCase):
+    """Blows, lamps, written sounds, gestures of the presenter and texts that change."""
+
+    SPEC = {
+        "version": 1,
+        "objects": [obj(params={"text": [{"at": {"word": "One"}, "text": "1"}, {"at": {"word": "Another"}, "text": "2"}]}, impact=0.1)],
+        "impacts": [{"at": {"word": "goes"}, "strength": 0.2}],
+        "lamps": [{"pos": [0, 0, 5], "keys": [{"at": {"word": "goes"}, "value": 60, "ease": 0}, {"at": "start", "value": 0}]}],
+        "presenter": {"poses": [{"at": "start"}], "actions": [{"move": "recoil", "at": {"word": "goes"}}]},
+        "sounds": {"cues": [{"at": {"word": "Another"}, "sound": "thud", "gain": 0.4}]},
+    }
+
+    def test_every_moment_is_anchored_to_words(self):
+        r = s3.resolve_spec(self.SPEC, WORDS, 10)
+        self.assertEqual([k["at"] for k in r["objects"][0]["params"]["text"]], [0.0, 4.0])
+        self.assertEqual(r["impacts"], [[0.5, 0.1], [2.0, 0.2]])
+        self.assertEqual([k["at"] for k in r["lamps"][0]["keys"]], [0.0, 2.0])
+        self.assertEqual((r["presenter"]["actions"][0]["at"], r["sounds"]["cues"][0]["at"]), (2.0, 4.0))
+
+    def test_mistakes_are_named(self):
+        for change, message in (
+            ({"impacts": [{"strength": 1}]}, "impacts"), ({"lamps": [{"pos": [1]}]}, "lamps"),
+            ({"sounds": {"cues": [{"at": 0, "sound": "boom"}]}}, "sounds.cues"), ({"presenter": {"actions": [{"at": 0, "move": "dance"}]}}, "presenter.actions"),
+            ({"camera": {"keys": [{"at": 0, "curve": "zigzag"}]}}, "curve"),
+        ):
+            self.assertTrue(any(message in e for e in s3.validate_spec({**self.SPEC, **change})), change)
+        self.assertEqual(s3.validate_spec(self.SPEC), [])
+
+    def test_a_lamp_keeps_its_light_in_later_segments(self):
+        late = s3.segment_spec(s3.resolve_spec(self.SPEC, WORDS, 10), 8, 10)
+        self.assertEqual(late["lamps"][0]["keys"][-1]["value"], 60)
+        self.assertEqual(late["presenter"]["actions"], [])
+
+
 class Cache(unittest.TestCase):
     def keys(self, spec, root=Path("."), **kw):
         return [s["key"] for s in s3.plan_segments(s3.resolve_spec(spec, WORDS, 10), root, **{"mode": "preview", "scale": 0.5, "lib": "x", **kw})]

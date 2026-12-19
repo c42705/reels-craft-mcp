@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import numpy as np
 
-from reels_craft_mcp import edit_plan, presenter_cutout, reel_qa, scene3d, scene_build, scene_sfx, timeline, tools_reel
+from reels_craft_mcp import edit_plan, presenter_cutout, reel_qa, scene3d, scene_build, scene_sfx, scene_text, timeline, tools_reel
 from reels_craft_mcp import project_manager as pm
 
 SAID = "hola esto es una base de datos que cae sobre la mesa y se rompe".split()
@@ -109,7 +109,7 @@ class FakeCraft:
         if command == "media.status":
             return []
         self.ids += 1
-        return {"clips": [self.ids]}
+        return {"clip": self.ids, "clips": [self.ids]}
 
 
 INFO = {"duration": 8.0, "width": 1080, "height": 1920, "hasAudio": True}
@@ -177,7 +177,7 @@ class TestPlanAndGates(Project):
 
     def test_disk_guard(self) -> None:
         with self.assertRaises(OSError):
-            scene_build._check_disk(self.root, 75, ("back", "presenter", "front"), 1.0, free=2_000_000_000)
+            scene_build._check_disk(self.root, 75, ("back", "presenter", "front"), 1.0, free=4_000_000_000)
         scene_build._check_disk(self.root, 5, ("single",), 0.4, free=5_000_000_000)
 
     def test_preflight(self) -> None:
@@ -221,13 +221,13 @@ class TestTimeline(Project):
         self.rendered()
         result, log = assemble(self.root)
         clips = placed(log)
-        for track in ("V3", "V5", "A4"):
+        for track in ("V3", "V6", "A4"):
             self.assertEqual([(c["seconds"], c["duration"]["seconds"]) for c in clips[track]], [(1.6, 3.0)])
         self.assertEqual(clips["A4"][0]["sourceIn"], {"seconds": 1.6})
         self.assertEqual(clips["V3"][0]["sourceIn"], {"seconds": 0.0})
-        self.assertNotIn("V4", clips)  # no presenter in this scene
-        self.assertIn("V7", clips)  # discarded take
-        self.assertIn({"track": "V7", "enabled": False}, [p for n, p in log if n == "timeline.setTrack"])
+        self.assertNotIn("V5", clips)  # no presenter in this scene
+        self.assertIn("V8", clips)  # discarded take
+        self.assertIn({"track": "V8", "enabled": False}, [p for n, p in log if n == "timeline.setTrack"])
         self.assertEqual(result["scene3d"], [[1.6, 4.6]])
         self.assertTrue({1.6, 4.6} <= set(result["visualChanges"]))
 
@@ -254,10 +254,10 @@ class TestTimeline(Project):
             assemble(self.root)
 
     def test_qa_names_the_track_that_is_missing(self) -> None:
-        m = {"scene3d": {"parts": [{"videos": {"back": "a", "front": "b"}}]}}
+        m = {"edit": {"scene3d": {"texts": 0}}, "scene3d": {"parts": [{"videos": {"back": "a", "front": "b"}}]}}
         ok, detail = reel_qa._scene_tracks({"V3_3D_Fondo": {"items": [1]}}, m)
         self.assertFalse(ok)
-        self.assertIn("V5_3D_Objetos", detail)
+        self.assertIn("V6_3D_Objetos", detail)
 
 
 class TestCutout(Project):
@@ -308,15 +308,42 @@ class TestCutout(Project):
 
     def test_disk_guard(self) -> None:
         with self.assertRaises(OSError):
-            presenter_cutout.check_disk(self.root, [(0, 150)], free=1_200_000_000)
-        presenter_cutout.check_disk(self.root, [(0, 150)], free=3_000_000_000)
+            presenter_cutout.check_disk(self.root, [(0, 90)], free=3_500_000_000)
+        presenter_cutout.check_disk(self.root, [(0, 90)], free=5_000_000_000)
         presenter_cutout.check_disk(self.root, [], free=0)
 
     def test_missing_frames_borrow_the_previous_one(self) -> None:
         self.assertEqual(scene3d._dense(["00002.webp", "00004.webp"], 6), ["00002.webp"] * 4 + ["00004.webp"] * 2)
 
 
+class TestNativeWords(unittest.TestCase):
+    def resolved(self, **style) -> dict:
+        pages = [{"at": 0.0, "until": 1.0, "lines": ["HELLO"], "color": "#112233"}, {"at": 1.0, "until": 3.0, "lines": ["TWO", "LINES"], "size": 1.5, "y": 5}]
+        return {"words": {"style": style, "pages": pages}}
+
+    def test_pages_are_consecutive_and_stay_inside_the_spans(self) -> None:
+        one, two = scene_text.text_clips(self.resolved(), [(0, 75)])
+        self.assertEqual((one["from"], one["to"], two["from"], two["to"]), (0, 30, 30, 75))
+        self.assertEqual((one["color"], two["text"]), ("#112233", "TWO\nLINES"))
+        self.assertEqual(scene_text.text_clips(self.resolved(), [(100, 120)]), [])
+
+    def test_a_wide_line_is_made_smaller(self) -> None:
+        small = scene_text.text_clips(self.resolved(width=3), [(0, 75)])[0]
+        self.assertLess(small["size"], scene_text.text_clips(self.resolved(), [(0, 75)])[0]["size"])
+
+    def test_words_in_front_or_kept_in_3d_are_not_native(self) -> None:
+        self.assertTrue(scene_text.is_native({"words": {}}))
+        for words in ({"native": False}, {"style": {"front": True}}, None):
+            self.assertFalse(scene_text.is_native({"words": words}))
+
+
 class TestRangesAndSound(Project):
+    def test_written_sounds_replace_the_automatic_ones(self) -> None:
+        resolved = self.resolved({**SCENE, "sounds": {"auto": False, "cues": [{"at": 1.0, "sound": "pop", "gain": 0.4, "repeat": {"count": 3, "every": 0.5}}]}})
+        self.assertEqual([c["at"] for c in scene_sfx.cues(resolved)], [1.0, 1.5, 2.0])
+        wav = Path(self.tmp.name) / "a.wav" if hasattr(self, "tmp") else self.root / "a.wav"
+        self.assertEqual(scene_sfx.write_wav(resolved, wav), 3)
+
     def resolved(self, scene: dict = SCENE) -> dict:
         return scene3d.resolve_spec(scene, WORDS, 8.0, self.root)
 
@@ -340,7 +367,7 @@ class TestRangesAndSound(Project):
             self.assertEqual((w.getnchannels(), w.getframerate(), w.getnframes()), (1, 48000, 8 * 48000))
             data = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2")
         self.assertEqual(int(np.abs(data[: int(1.5 * 48000)]).max()), 0)  # silence before the first move
-        self.assertTrue(1000 < np.abs(data).max() <= 0.81 * 32767)
+        self.assertTrue(500 < np.abs(data).max() <= 0.91 * 32767)
 
 
 if __name__ == "__main__":

@@ -9,25 +9,30 @@ Biblioteca opcional de objetos, movimientos y ambiente. Se usa solo cuando el gu
 | Campo | Contenido |
 |---|---|
 | `stage` | `floor` (`y`, `front`, `back`, `finish`, o `false`), `wall`, `pattern` (`dots`, `grid`, `stripes`), `light`, `fog` |
-| `acts` | `at`, `wall`, `floor`, `text`, `light`: paleta y luz por acto |
-| `camera` | `fov`, `sway`, `keys` (`at`, `pos`, `look`, `ease`) |
-| `presenter` | `frames` (carpeta con alfa; sin él, en modo raw, el motor recorta a la persona del video), `tint`, `shadow`, `poses` (`at`, `scale`, `x`, `y`, `tilt`) |
-| `words` | `style` (`anim`: pop, slide, rise, none; `y`, `z`, `font`, `upper`…) y `pages` (`"LÍNEA\|LÍNEA"`); sin `pages` se generan solas |
-| `objects` | `type`, `params`, `pos`, `rot`, `scale`, `on` (`floor` o `free`), `enter`, `exit`, `actions`, `tracks`, `repeat`, `impact` |
-| `particles` | `at`, `pos`, `count`, `colors`, `speed`, `shape` |
+| `acts` | `at`, `wall`, `floor`, `text`, `light`, `ease`, `curve`: paleta y luz por acto |
+| `camera` | `fov`, `sway` (`x`, `y`, `z`, `speed`), `keys` (`at`, `pos`, `look`, `ease`) |
+| `presenter` | `frames` (carpeta con alfa; sin él, en modo raw, el motor recorta a la persona del video), `tint`, `shadow`, `poses` (`at`, `scale`, `x`, `y`, `tilt`, `ease`: 0 corta en seco), `drift` (acercamiento lento), `actions` (gestos, p. ej. `recoil`) |
+| `words` | `style` (`anim`: pop, slide, rise, none; `y`, `z`, `font`, `size`, `width`, `height`, `leading`, `tracking`, `upper`…) y `pages` (`"LÍNEA\|LÍNEA"` o `text`, `size`, `y`, `leading`); sin `pages` se generan solas. `native: false` las deja dentro del render |
+| `objects` | `type`, `params`, `pos`, `rot`, `scale`, `on` (`floor` o `free`), `enter`, `exit`, `actions`, `tracks`, `idle` (vaivén continuo: `x`, `y`, `ry`, `rz`, `speed`, `phase`, `hop`), `repeat`, `impact` |
+| `particles` | `at`, `pos`, `count`, `colors`, `speed`, `shape`; `move: "settle"` es polvo que cae y se queda hasta `until` |
+| `impacts` | `at`, `strength`: golpes de cámara sueltos |
+| `lamps` | `pos`, `color`, `reach`, `keys` (`at`, `value`): luces puntuales |
+| `sounds` | `auto: false` apaga los sonidos automáticos; `cues`: `at`, `sound` (thud, whoosh, pop, click, tone, chime), `gain`, `f`, `d`, `repeat` |
 | `module` | Piezas propias del video: `export default kit => { kit.object('nombre', p => malla); kit.move('enter', 'nombre', (o, u, k) => {}) }` |
 
-Los tipos, entradas, salidas, gestos y pistas disponibles están en `OBJECTS`, `ENTER`, `EXIT`, `ACTION` y `TRACKS` de `scene3d.py`. Parámetros comunes: `color`, `accent`, `paper`, `ink`, `text`, `size`, `finish` (matte, paper, gloss, rubber, metal, satin, glass), `glow`.
+Los tipos, entradas, salidas, gestos y pistas disponibles están en `OBJECTS`, `ENTER`, `EXIT`, `ACTION` y `TRACKS` de `scene3d.py`. Parámetros comunes: `color`, `accent`, `paper`, `ink`, `text`, `size`, `finish` (matte, paper, gloss, rubber, metal, satin, glass), `glow`. `text` puede cambiar con el tiempo: `[{"at": …, "text": …}]`. Las claves de pistas y poses admiten `curve` (out, linear, in, inOut, back).
 
 ## En el proyecto
 
 1. `scene3d_catalog`: piezas, movimientos y qué falta en el equipo.
 2. `scene3d_stills`: fotogramas de muestra en `09_review/escena3d`, también antes de aprobar el plan.
 3. `scene3d_render` `preview`: video plano a 480p sin sonido. `final`: capas y efectos de sonido; pide el plan aprobado.
-4. `assemble_reel`: fondo, presentadora y objetos en V3, V4 y V5, gráficos en V6 y sonido 3D en A4.
+4. `assemble_reel`: fondo en V3, textos de la pared en V4, presentadora en V5, objetos en V6, gráficos en V7 y sonido 3D en A4.
 
 - **Tiempo de `enter`:** `at` es el momento en que la pieza ya está colocada; el golpe suena ahí.
+- **Sin rebote:** `rise` y `slide` admiten `ease: "out"`, para que una pieza no se pase de su sitio y tape la cara.
 - **Palabras en la pared:** las que se leen en la pared mientras se dicen no salen en los subtítulos. `captions.srt` las conserva todas. Deja que las páginas se generen solas si no quieres subtítulos sueltos entre frases.
+- **Editar en FilmCraft sin renderizar:** textos de la pared (texto, fuente, color, tamaño, posición, duración), posición, escala, color y efectos de cada capa, y volumen. Los textos que van sobre objetos, los colores y los movimientos de las piezas exigen volver a renderizar.
 - **Repetir:** solo se dibujan los tramos que cambian. Si cambian los cortes, el recorte de la persona se rehace.
 - **Disco:** el motor se detiene antes de empezar si no hay sitio.
 

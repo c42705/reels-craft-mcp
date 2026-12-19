@@ -27,19 +27,21 @@ from reels_craft_mcp.speech_align import map_words_to_timeline, normalize_text
 TOOL_DIR = SIDECAR_ROOT / "tools" / "scene3d"
 OBJECTS = {
     "block": "sólido con texto opcional", "sphere": "esfera", "cylinder": "cilindro", "discs": "pila de discos; pista value",
-    "window": "ventana de aplicación; button, rows o frames (video)", "card": "tarjeta; icon, text o rows", "tag": "etiqueta con agujero",
-    "box": "caja de envío", "gear": "engranaje; spin, teeth", "calendar": "calendario; days; pista value", "clock": "reloj; speed",
-    "gauge": "medidor; pista value", "chair": "silla", "figure": "persona esquemática", "bubble": "globo de chat", "chart": "panel de barras; values; pista value",
+    "window": "ventana de aplicación; button, rows, frames (video), close; pista value", "card": "tarjeta; icon, text, rows, heading o band", "tag": "etiqueta con agujero o en píldora",
+    "box": "caja de envío", "gear": "engranaje; spin, teeth; pista value (vueltas)", "calendar": "calendario; days; pista value", "clock": "reloj; speed",
+    "gauge": "medidor; pista value", "chair": "silla", "figure": "persona esquemática", "bubble": "globo de chat", "chart": "panel de barras; values, stand, low; pista value", "board": "tablero de tareas; columns", "plug": "conector con dos clavijas",
     "checklist": "lista con marcas; items; pista value", "text": "palabras sueltas", "icon": "check, cross, plus, play, arrow, cursor",
     "ring": "aro", "cone": "cono", "gem": "gema facetada", "path": "tubo entre puntos (cable, ruta, línea); points; pista value", "picture": "secuencia de imágenes",
 }
 ENTER = ("none", "drop", "rise", "pop", "slide", "snap", "spin", "zoom", "float")
 EXIT = ("none", "trap", "fall", "collapse", "pop", "sink", "slide", "compress", "zoom")
-ACTION = ("shake", "jump", "pulse", "squash", "turn")
+ACTION = ("shake", "jump", "pulse", "squash", "swing", "recoil", "tremble", "turn")
 TRACKS = ("value", "x", "y", "z", "rx", "ry", "rz", "scale", "glow", "color")
 MODES = {"preview": ("single",), "final": ("back", "presenter", "front")}
 SEGMENT_SEC = 2.0
 EXIT_HOLD = 1.2  # seconds an object stays drawable after its exit starts; same default as lib/stage.js
+CURVES = ("out", "linear", "in", "inOut", "back")
+SOUNDS = ("thud", "whoosh", "pop", "click", "tone", "chime")
 MAX_PARTICLES = 400
 MAX_OBJECTS = 400
 CUTOUT_MARK = "cutout.json"  # written by presenter_cutout next to the frames
@@ -191,6 +193,17 @@ def _vec(value: Any, n: int = 3) -> bool:
     return isinstance(value, list) and len(value) == n and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in value)
 
 
+def _curves(node: Any) -> list[Any]:
+    """Every ``curve`` written anywhere in the spec."""
+    if isinstance(node, dict):
+        return ([node["curve"]] if "curve" in node else []) + [c for v in node.values() for c in _curves(v)]
+    return [c for v in node for c in _curves(v)] if isinstance(node, list) else []
+
+
+def _num(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
 def _inside(root: Path, rel: Any) -> Path | None:
     if not isinstance(rel, str) or not rel or Path(rel).is_absolute():
         return None
@@ -203,10 +216,10 @@ def validate_spec(spec: Any, root: Path | None = None) -> list[str]:
     if not isinstance(spec, dict):
         return ["La escena debe ser un objeto JSON."]
     errors: list[str] = []
-    unknown = set(spec) - {"version", "stage", "acts", "camera", "presenter", "words", "objects", "particles", "fonts", "module", "fps", "width", "height"}
+    unknown = set(spec) - {"version", "stage", "acts", "camera", "presenter", "words", "objects", "particles", "fonts", "module", "fps", "width", "height", "impacts", "lamps", "sounds"}
     if unknown:
         errors.append(f"Campos desconocidos en la escena: {', '.join(sorted(unknown))}.")
-    for key, kind in (("stage", dict), ("camera", dict), ("presenter", dict), ("words", dict), ("acts", list), ("objects", list), ("particles", list), ("fonts", list)):
+    for key, kind in (("stage", dict), ("camera", dict), ("presenter", dict), ("words", dict), ("acts", list), ("objects", list), ("particles", list), ("fonts", list), ("impacts", list), ("lamps", list), ("sounds", dict)):
         if spec.get(key) is not None and not isinstance(spec[key], kind):
             errors.append(f'"{key}" debe ser {"una lista" if kind is list else "un objeto"}.')
     if errors:
@@ -233,6 +246,23 @@ def validate_spec(spec: Any, root: Path | None = None) -> list[str]:
                 errors.append(f'{group_}[{i}]: falta "at".')
             elif any(k in row and not _vec(row[k]) for k in ("pos", "look")):
                 errors.append(f'{group_}[{i}]: "pos" y "look" son listas de 3 números.')
+    for value in _curves(spec):
+        if value not in CURVES:
+            errors.append(f'curve {value!r} no existe: usa {", ".join(CURVES)}.')
+    for i, hit in enumerate(spec.get("impacts") or []):
+        if not isinstance(hit, dict) or "at" not in hit or not _num(hit.get("strength", 0.2)):
+            errors.append(f'impacts[{i}]: usa {{"at", "strength"}}.')
+    for i, lamp in enumerate(spec.get("lamps") or []):
+        if not isinstance(lamp, dict) or ("pos" in lamp and not _vec(lamp["pos"])) or not all(isinstance(k, dict) and "at" in k and _num(k.get("value")) for k in lamp.get("keys") or []):
+            errors.append(f'lamps[{i}]: usa "pos" (3 números), "color", "reach" y "keys" ({{"at", "value"}}).')
+    for i, cue in enumerate((spec.get("sounds") or {}).get("cues") or []):
+        if not isinstance(cue, dict) or "at" not in cue or cue.get("sound") not in SOUNDS or not all(_num(cue[k]) for k in ("gain", "f", "d", "grit") if k in cue):
+            errors.append(f'sounds.cues[{i}]: usa "at", "sound" ({", ".join(SOUNDS)}) y, si hace falta, "gain", "f", "d", "grit" o "notes".')
+    for i, act in enumerate((spec.get("presenter") or {}).get("actions") or []):
+        if not isinstance(act, dict) or "at" not in act:
+            errors.append(f'presenter.actions[{i}]: necesita "move" y "at".')
+        else:
+            known(act.get("move"), ACTION, f"presenter.actions[{i}]", "gesto")
     ids: set[str] = set()
     for i, obj in enumerate(spec.get("objects") or []):
         where = f"objects[{i}]"
@@ -363,6 +393,8 @@ def resolve_spec(spec: dict, words: Sequence[dict], duration: float, root: Path 
         out["camera"]["keys"] = _fill(out["camera"]["keys"], ("pos", "look"))
     if (out.get("presenter") or {}).get("poses"):
         out["presenter"]["poses"] = _fill(out["presenter"]["poses"], ("x", "y", "scale", "tilt"))
+    for lamp in out.get("lamps") or []:
+        lamp["keys"] = sorted(lamp.get("keys") or [{"at": 0.0, "value": 40}], key=lambda k: k["at"])
     for page in (out.get("words") or {}).get("pages", []):
         act = [a for a in out["acts"] if page["at"] >= a["at"] - 0.01][-1:] or out["acts"][:1]
         page.setdefault("color", act[0].get("text") or out["words"]["style"].get("color") or _ink(act[0].get("wall", "#E9E2D2")))
@@ -371,7 +403,7 @@ def resolve_spec(spec: dict, words: Sequence[dict], duration: float, root: Path 
         tracks = obj.get("tracks") or {}
         for name, track in tracks.items():
             if isinstance(track, dict):
-                tracks[name] = [{"at": -1e6, "value": track["from"]}, {"at": track["at"], "value": track["to"], "ease": track.get("dur", 0.6)}]
+                tracks[name] = [{"at": -1e6, "value": track["from"]}, {"at": track["at"], "value": track["to"], "ease": track.get("dur", 0.6), **({"curve": track["curve"]} if "curve" in track else {})}]
             else:
                 tracks[name] = sorted(track, key=lambda k: k["at"])
         for item in _expand(obj):
@@ -381,7 +413,7 @@ def resolve_spec(spec: dict, words: Sequence[dict], duration: float, root: Path 
     if errors:
         raise SceneError(errors)
     out["objects"] = objects
-    out["impacts"] = sorted([o["enter"]["at"], float(o["impact"])] for o in objects if o.get("impact") and o.get("enter"))
+    out["impacts"] = sorted([[o["enter"]["at"], float(o["impact"])] for o in objects if o.get("impact") and o.get("enter")] + [[h["at"], float(h.get("strength", 0.2))] for h in out.get("impacts") or []])
     out.update(fps=spec.get("fps", 30), width=spec.get("width", 1080), height=spec.get("height", 1920), duration=round(float(duration), 3))
     return out
 
@@ -408,10 +440,14 @@ def segment_spec(resolved: dict, a: float, b: float) -> dict:
         out["camera"]["keys"] = _keys_for(out["camera"]["keys"], a, b)
     if (out.get("presenter") or {}).get("poses"):
         out["presenter"]["poses"] = _keys_for(out["presenter"]["poses"], a, b)
+    if (out.get("presenter") or {}).get("actions"):
+        out["presenter"]["actions"] = [g for g in out["presenter"]["actions"] if a - 3 < g["at"] < b]
+    if resolved.get("lamps"):
+        out["lamps"] = [{**lamp, "keys": _keys_for(lamp["keys"], a, b) or lamp["keys"][:1]} for lamp in resolved["lamps"]]
     if resolved.get("words"):
         out["words"] = {"style": resolved["words"]["style"], "pages": [p for p in resolved["words"]["pages"] if p["at"] - 0.1 < b and p["until"] > a - 0.1]}
     out["objects"] = [o for o in resolved["objects"] if _life(o)[0] < b and _life(o)[1] > a]
-    out["particles"] = [p for p in resolved.get("particles") or [] if p["at"] < b and p["at"] + p.get("dur", 1.1) > a]
+    out["particles"] = [p for p in resolved.get("particles") or [] if p["at"] < b and (p.get("until", math.inf) if p.get("move") == "settle" else p["at"] + p.get("dur", 1.1)) > a]
     out["impacts"] = [i for i in resolved["impacts"] if i[0] < b and i[0] + 1 > a]
     return out
 

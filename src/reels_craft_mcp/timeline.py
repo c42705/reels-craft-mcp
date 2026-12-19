@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from reels_craft_mcp import edit_plan
 from reels_craft_mcp import project_manager as pm
-from reels_craft_mcp import scene_build
+from reels_craft_mcp import scene_build, scene_text
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.caption_pages import paginate
 from reels_craft_mcp.craft_client import REPO_ROOT, CraftClient
@@ -37,10 +37,11 @@ MUSIC_DB, MUSIC_OPEN_DB, SFX_DB = -20.0, -15.0, -11.0
 TRACKS = (("V1", "V1_Aroll"), ("V2", "V2_Broll"), ("V3", "V3_Graphics"), ("V4", "V4_alt"), ("A1", "A1_Voice"), ("A2", "A2_SFX"), ("A3", "A3_Music"))
 # With a 3D scene its layers go between the B-roll and the graphics, so titles stay on top.
 TRACKS_3D = (
-    ("V1", "V1_Aroll"), ("V2", "V2_Broll"), ("V3", "V3_3D_Fondo"), ("V4", "V4_3D_Presentadora"), ("V5", "V5_3D_Objetos"), ("V6", "V6_Graphics"), ("V7", "V7_alt"),
+    ("V1", "V1_Aroll"), ("V2", "V2_Broll"), ("V3", "V3_3D_Fondo"), ("V4", "V4_3D_Textos"), ("V5", "V5_3D_Presentadora"), ("V6", "V6_3D_Objetos"), ("V7", "V7_Graphics"), ("V8", "V8_alt"),
     ("A1", "A1_Voice"), ("A2", "A2_SFX"), ("A3", "A3_Music"), ("A4", "A4_SFX_3D"),
 )
-SCENE_TRACKS = (("back", "V3", "FONDO"), ("presenter", "V4", "PRESENTADORA"), ("front", "V5", "OBJETOS"))
+SCENE_TRACKS = (("back", "V3", "FONDO"), ("presenter", "V5", "PRESENTADORA"), ("front", "V6", "OBJETOS"))
+TEXT_TRACK = 3  # V4, counted from 0
 
 
 def frames(seconds: float) -> int:
@@ -254,8 +255,26 @@ class _Assembler:
                     clip = self.place(path, track, start, end, f"3D{n:02d} · {label}")
                     self.param(clip, "scale", round(self.cover(path)[0], 2))
             self.place(self.root / scene["sfx"], "A4", start, end, f"3D{n:02d} · SFX", start)
+        for text in scene["texts"]:
+            self._wall_text(text)
         # What happens under the scene is not seen.
         self.changes = [t for t in self.changes if not any(a < t < b for a, b in inside)] + scene["changes"]
+
+    def _wall_text(self, text: Dict[str, Any]) -> None:
+        """One page of wall words as an editable text clip, with its pop as Motion keyframes."""
+        start = text["from"] / FPS
+        clip = self.fc.run(
+            "graphics.newText", text=text["text"], newClip=True, track=TEXT_TRACK, time=_ticks(start), seconds=(text["to"] - text["from"]) / FPS,
+            position=text["position"], size=text["size"], font=text["font"], fontStyle=text["style"],
+        )["clip"]
+        self.fc.run("graphics.set", clip=clip, layer=0, props={"align": "center", "fill_color": text["color"], "tracking": text["tracking"], "leading": text["leading"]})
+        self.fc.run("clip.rename", clip=clip, name=f"TXT · {' '.join(text['text'].split())[:40]}")
+        if text["pop"]:
+            self.param(clip, "anchor", text["centre"])
+            self.param(clip, "position", text["centre"])
+            for at, scale in scene_text.POP:
+                if at < (text["to"] - text["from"]) / FPS:
+                    self.param(clip, "scale", scale, start + at)
 
     def _into_project(self, path: Path, role: str, prefix: str = "") -> Path:
         """Copy external media into the project so the folder stays portable."""
@@ -382,16 +401,16 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
     words = timeline_words(manifest, beats)
     with CraftClient("filmcraft") as fc:
         fc.run("file.newProject", name=manifest["slug"])
-        fc.run("file.newSequence", name="Main_9x16", width=W, height=H, fps=FPS, video=7 if scene else 4, audio=4 if scene else 3)
+        fc.run("file.newSequence", name="Main_9x16", width=W, height=H, fps=FPS, video=8 if scene else 4, audio=4 if scene else 3)
         for track, name in TRACKS_3D if scene else TRACKS:
             fc.run("timeline.setTrack", track=track, name=name)
         asm = _Assembler(fc, root, manifest)
         if scene:
-            asm.graphics_track, asm.alt_track = "V6", "V7"
+            asm.graphics_track, asm.alt_track = "V7", "V8"
         fc.run("timeline.setTrack", track=asm.alt_track, enabled=False)
         fc.run("timeline.setTrack", track="A2", volumeDb=SFX_DB)
         if scene:
-            fc.run("timeline.setTrack", track="A4", volumeDb=SFX_DB)
+            fc.run("timeline.setTrack", track="A4", volumeDb=0.0)  # the mix is already at its level
         end = asm.voice_raw() if manifest["mode"] == "raw" else asm.voice_text(beats)
         asm.alternatives()
         if scene:
@@ -408,7 +427,7 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
         "fcproj": str(fcproj.relative_to(root)), "sha256": pm.file_sha256(fcproj), "duration": round(end, 3), "visualChanges": changes,
     }
     if scene:
-        manifest["edit"]["scene3d"] = {"spans": [[p["from"] / FPS, p["to"] / FPS] for p in scene["parts"]], "wallWords": scene["wallWords"]}
+        manifest["edit"]["scene3d"] = {"spans": [[p["from"] / FPS, p["to"] / FPS] for p in scene["parts"]], "wallWords": scene["wallWords"], "texts": len(scene["texts"])}
     pm.save_manifest(root, manifest)
     return {"ok": not offline, "fcproj": str(fcproj), "duration": round(end, 3), "captions": len(pages), "offline": offline, "visualChanges": changes, **({"scene3d": manifest["edit"]["scene3d"]["spans"]} if scene else {})}
 

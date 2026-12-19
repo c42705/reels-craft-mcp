@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from reels_craft_mcp import edit_plan, presenter_cutout, scene3d
+from reels_craft_mcp import edit_plan, presenter_cutout, scene3d, scene_text
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.graphics import FPS, beats_with_times
 from reels_craft_mcp.scene3d import SceneError
@@ -22,7 +22,7 @@ from reels_craft_mcp.voice_track import timeline_words
 
 PREVIEW_SCALE = 4 / 9  # 480x854
 LAYER_BYTES_SEC = {"single": 2_000_000, "back": 2_000_000, "presenter": 4_000_000, "front": 4_000_000}  # generous, one second at 1080x1920
-FLOOR_BYTES = 1_000_000_000
+FLOOR_BYTES = 3_000_000_000
 STALE_WORK_SEC = 6 * 3600
 Span = Tuple[int, int]
 
@@ -78,7 +78,10 @@ class Scene:
     def fingerprint(self) -> str:
         """Changes when an existing render no longer matches the plan, the words or the cuts."""
         module = self.spec.get("module")
-        blob = [self.spec, self.words, self.spans, self.duration,
+        drawn = self.spec
+        if scene_text.is_native(drawn):  # native words are not in the render: changing them does not age it
+            drawn = {k: v for k, v in drawn.items() if k != "words"}
+        blob = [drawn, self.words, self.spans, self.duration,
                 pm.file_sha256(self.root / module) if module else None,
                 presenter_cutout.cutout_key(self.root, self.manifest) if self.auto_presenter else None]
         return hashlib.sha256(json.dumps(blob, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:24]
@@ -170,6 +173,8 @@ def render(project_dir: str, mode: str = "preview", scale: Optional[float] = Non
     _check_disk(scene.out, length, [k for k in scene3d.MODES[mode] if k != "presenter" or scene.spec.get("presenter")], factor)
     print_ = scene.fingerprint()
     spec, cut = scene.with_presenter(scene.spans)
+    if mode == "final" and scene_text.is_native(spec):
+        spec = {k: v for k, v in spec.items() if k != "words"}  # the timeline adds them as FilmCraft text
     done = scene3d.render_scene(root, spec, scene.words, scene.duration, scene.out, mode=mode, scale=factor, ranges=scene.spans, gl="auto")
     parts = [{"from": p["from"], "to": p["to"], "videos": {k: _rel(root, v) for k, v in p["videos"].items()}} for p in done["parts"]]
     result = {"ok": True, "mode": mode, "parts": parts, "spans": _seconds(scene.spans), "cutout": cut, **{k: done[k] for k in ("segments", "rendered", "reused", "frames")}}
@@ -203,7 +208,8 @@ def layers(root: Path, manifest: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     files = [root / rel for p in made.get("parts") or [] for rel in p["videos"].values()] + ([root / made["sfx"]] if made.get("sfx") else [])
     if not files or made.get("fingerprint") != scene.fingerprint() or not all(f.is_file() for f in files):
         raise ValueError("La escena 3D no está renderizada o cambió el plan, los cortes o las palabras: ejecuta scene3d_render con mode=final")
-    return {"parts": made["parts"], "sfx": made["sfx"], "wallWords": wall_words(scene), "changes": _changes(scene)}
+    return {"parts": made["parts"], "sfx": made["sfx"], "wallWords": wall_words(scene), "changes": _changes(scene),
+            "texts": scene_text.text_clips(scene.resolved, scene.spans) if scene_text.is_native(scene.spec) else []}
 
 
 def _inside(scene: Scene, t: float) -> bool:

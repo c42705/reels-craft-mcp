@@ -140,7 +140,7 @@ def _project_checks(root: Path, manifest: Dict[str, Any]) -> List[Dict[str, Any]
     outside = [m["name"] for m in media if not Path(m["path"]).resolve().is_relative_to(root)]
     tracks = {t["name"]: t for t in sequence["video"] + sequence["audio"]}
     scene = manifest["edit"].get("scene3d")
-    alt_name, graphics_name = ("V7_alt", "V6_Graphics") if scene else ("V4_alt", "V3_Graphics")
+    alt_name, graphics_name = ("V8_alt", "V7_Graphics") if scene else ("V4_alt", "V3_Graphics")
     alt = tracks.get(alt_name) or {}
     on_v3 = [c["duration"] / 254_016_000_000 for c in (tracks.get(graphics_name) or {}).get("items", [])]
     expected = [g for k, g in manifest["graphics"].items() if k != BACKGROUND_ID]
@@ -158,12 +158,15 @@ def _project_checks(root: Path, manifest: Dict[str, Any]) -> List[Dict[str, Any]
 def _scene_tracks(tracks: Dict[str, Any], manifest: Dict[str, Any]) -> Tuple[bool, str]:
     """Every rendered 3D layer has its clip."""
     missing = []
-    for layer, name in (("back", "V3_3D_Fondo"), ("presenter", "V4_3D_Presentadora"), ("front", "V5_3D_Objetos")):
+    for layer, name in (("back", "V3_3D_Fondo"), ("presenter", "V5_3D_Presentadora"), ("front", "V6_3D_Objetos")):
         want = sum(layer in p["videos"] for p in (manifest.get("scene3d") or {}).get("parts") or [])
         have = len((tracks.get(name) or {}).get("items", []))
         if have < want:
             missing.append(f"{name} ({have} de {want})")
-    return not missing, f"Faltan capas 3D: {', '.join(missing)}" if missing else "Fondo, presentadora y objetos en sus pistas"
+    want, have = manifest["edit"]["scene3d"].get("texts", 0), len((tracks.get("V4_3D_Textos") or {}).get("items", []))
+    if have < want:
+        missing.append(f"V4_3D_Textos ({have} de {want})")
+    return not missing, f"Faltan capas 3D: {', '.join(missing)}" if missing else "Fondo, textos, presentadora y objetos en sus pistas"
 
 
 def _hook_visible(graphics: List[Dict[str, Any]], spans: List[List[float]]) -> Dict[str, Any]:

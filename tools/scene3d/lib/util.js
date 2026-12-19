@@ -9,13 +9,13 @@ export const ease = {
   inOut: x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2,
   back: x => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2,
 };
-/** Value of a keyframe list [{at, ease, value}] at t; `mix(a, b, k)` blends two values. */
+/** Value of a keyframe list [{at, ease, curve, value}] at t; `mix(a, b, k)` blends two values. `ease` = seconds, `curve` = out | linear | in | inOut | back. */
 export function keyed(keys, t, mix, dflt) {
   if (!keys.length) return dflt;
   let i = 0; while (i + 1 < keys.length && t >= keys[i + 1].at) i++;
   if (!i) return keys[0].value;
-  const k = ease.out(prog(t, keys[i].at, keys[i].ease ?? .35));
-  return k >= 1 ? keys[i].value : mix(keys[i - 1].value, keys[i].value, k);
+  const u = prog(t, keys[i].at, keys[i].ease ?? .35), k = (ease[keys[i].curve] || ease.out)(u);
+  return u >= 1 ? keys[i].value : mix(keys[i - 1].value, keys[i].value, k);
 }
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const lerp3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));

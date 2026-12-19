@@ -17,10 +17,10 @@ from typing import Any, Callable, Iterable, Sequence
 from reels_craft_mcp.scene3d import CUTOUT_MARK
 
 FPS = 30
-WIDTH, HEIGHT = 720, 1280
-CHUNK, PREROLL = 150, 12  # frames; the matting model needs a short run-up to settle
-FRAME_BYTES = 120_000  # generous size of one finished frame
-FLOOR_BYTES = 1_000_000_000  # always left free
+WIDTH, HEIGHT = 1080, 1920  # the presenter fills the frame: anything smaller looks soft in the final
+CHUNK, PREROLL = 90, 12  # frames; the matting model needs a short run-up to settle
+FRAME_BYTES = 200_000  # generous size of one finished frame
+FLOOR_BYTES = 3_000_000_000  # always left free
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 Matte = Callable[[Path, Path], Any]
@@ -96,7 +96,7 @@ def _matte(clip: Path, out: Path) -> None:
     import person_matting
 
     sync_migrated_env()
-    person_matting.extract_person_alpha_video(clip, out, fps=FPS, work_width=540, work_height=960, downsample_ratio=0.5)
+    person_matting.extract_person_alpha_video(clip, out, fps=FPS, work_width=720, work_height=1280, downsample_ratio=0.5)
 
 
 def folder(root: Path, manifest: dict) -> Path:
