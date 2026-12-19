@@ -88,19 +88,19 @@
 
 > **Nota de composición:** El render lleva **solo texto + persona recortada** sobre fondo transparente (alfa). El fondo original sale de `V1` en FilmCraft, de modo que la corrección de color de `V1` sigue aplicando.
 >
-> **Peculiaridad verificada en E2E (EffectCraft `v0.26.0`):** En modo headless/software, EffectCraft **no decodifica** video `qtrle/argb` ni `prores_ks` como footage de entrada; **sí importa secuencias PNG RGBA** (`"sequence": true`, `"frameRate": 30`) con alfa perfecto (`unlabeledAlpha: []`). `person_cutout_alpha` genera automáticamente `pngSequenceFirstFrame` (`frame_0001.png`) con `workWidth=540` (borde nítido en pelo, lentes y hombros a `1080×1920`).
+> **Formato del recorte:** `person_cutout_alpha` devuelve `cutout`, un WebM (VP9 con alfa) que EffectCraft y FilmCraft leen con su transparencia. EffectCraft no mostró bien `qtrle/argb` ni `prores_ks` como material de entrada.
 
 ```json
 // 1. Nueva comp 9:16 con la duración del hook
 {"id": "comp.new", "params": {"name": "b01_hook", "width": 1080, "height": 1920, "frameRate": 30, "duration": 3.5}}
 
-// 2. Importar secuencia PNG RGBA (frame_0001.png con sequence: true)
-{"id": "file.import", "params": {"paths": ["/abs/path/05_cutouts/frames/frame_0001.png"], "sequence": true, "frameRate": 30}}
+// 2. Importar la persona recortada
+{"id": "file.import", "params": {"paths": ["/abs/path/05_cutouts/<cutout>.webm"]}}
 
 // 3. Crear capa de texto en zona de hook (y = yRatio * 1920, dentro de 220..680 px)
 {"id": "layer.newText", "params": {"text": "AI CASE STUDY", "name": "b01 · TXT · Hook", "position": [540, 500], "font": "Inter", "style": "Black", "size": 124, "fill": "#B2DD4C", "justify": "center"}}
 
-// 4. Colocar secuencia de persona recortada ENCIMA del texto (index: 1 = capa superior, item = id devuelto por file.import)
+// 4. Colocar la persona recortada ENCIMA del texto (index: 1 = capa superior, item = id devuelto por file.import)
 {"id": "layer.addItem", "params": {"item": 2, "index": 1, "time": 0.0}}
 
 // 5. Guardar .ecproj editable + renderizar ProRes 4444 RGBA con alfa straight

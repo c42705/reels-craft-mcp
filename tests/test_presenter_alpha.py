@@ -6,12 +6,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import seafile_upload_project as sup  # noqa: E402
 
 from reels_craft_mcp import presenter_cutout as pc  # noqa: E402
+from reels_craft_mcp import tools_catalog  # noqa: E402
 
 
 class TestAlphaVideo(unittest.TestCase):
@@ -37,6 +39,18 @@ class TestAlphaVideo(unittest.TestCase):
         self.assertEqual(len(alpha), 4)
         self.assertTrue(max(alpha[:2]) < 10 and min(alpha[2:]) > 245, alpha)
         self.assertEqual([f for f in sup.select(self.root)[0] if f.parent.parent.name == "05_cutouts" or f.parent.name == "05_cutouts"], [video])
+
+    def test_cutout_tool_leaves_one_webm_and_no_heavy_files(self):
+        work = self.root / "tmp" / "cutout_x_1"
+        work.mkdir(parents=True)
+        mov = work / "person_alpha.mov"
+        pc._run(["-f", "lavfi", "-i", "color=red:s=90x160:r=30:d=0.2,format=argb", "-c:v", "qtrle", str(mov)])
+        with mock.patch.object(tools_catalog, "run_clip_tool", return_value={"ok": True, "alphaMovPath": str(mov)}):
+            res = tools_catalog._cutout({"mediaPath": "x.mp4", "projectDir": str(self.root)})
+        self.assertEqual(Path(res["cutout"]), self.root.resolve() / "05_cutouts" / "cutout_x_1.webm")
+        self.assertTrue(Path(res["cutout"]).is_file())
+        self.assertFalse(mov.exists())
+        self.assertEqual(list(self.root.rglob("*.png")), [])
 
 
 if __name__ == "__main__":

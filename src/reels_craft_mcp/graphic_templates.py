@@ -288,7 +288,7 @@ TEMPLATE_PARAMS: Dict[str, str] = {
     "steps": "title, steps[2-4], revealOn?[palabra o frase dicha por paso] o revealAt?[s]",
     "callout": "text, target?[x,y] (solo si hay algo que señalar en la imagen)",
     "scene": "objects[{name, kind: cube|sphere|cylinder|cone|torus|plane|text|slab|group, color?, position?, keys?: {position|scale|rotationY|...: [[s o {word}, valor]]}, children?}], camera?, lights? (3D nativo de EffectCraft: cada objeto es una capa editable)",
-    "text_behind": "text, cutoutFirstFrame (PNG RGBA de person_cutout_alpha), headTop (headBand.topRatio de esa tool)",
+    "text_behind": "text, cutout (WebM de person_cutout_alpha), headTop (headBand.topRatio de esa tool)",
 }
 
 

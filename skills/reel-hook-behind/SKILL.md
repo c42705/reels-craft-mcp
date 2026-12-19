@@ -17,9 +17,9 @@ El texto queda detrás de la persona usando recorte RGBA neuronal (`person_cutou
 1. **Elige un rango continuo de la fuente** (sin cortes internos) para el hook, y sobre un único segmento sin cortar.
 2. **Recorta la persona:**
    - `person_cutout_alpha` con `mediaPath`, `inSec`, `outSec` y `projectDir`.
-   - Anota `pngSequenceFirstFrame` (PNG RGBA) y `headBand.topRatio` (altura de la coronilla).
+   - Anota `cutout` (WebM con transparencia) y `headBand.topRatio` (altura de la coronilla).
 3. **Planifica el beat:** en el `plan`, crea un beat `hook` cuyo `graphic` usa la plantilla `text_behind`:
-   - `template: "text_behind"`, `params: {"text": "...", "cutoutFirstFrame": "<ruta del PNG>", "headTop": <headBand.topRatio>}`.
+   - `template: "text_behind"`, `params: {"text": "...", "cutout": "<ruta del WebM>", "headTop": <headBand.topRatio>}`.
    - `start`/`end` van en tiempo de **timeline** e `inSec`/`outSec` en tiempo de la **fuente**. Deben cubrir el mismo instante y durar lo mismo, dentro de un único segmento `s` del manifiesto: `inSec = s.sourceStart + (start - s.start)`.
 4. **G1 (router):** `save_edit_plan` → `preflight_check` → aprobación → `approve_edit_plan`.
 5. **Construir:** `build_graphics` — crea el `.ecproj` (texto + persona recortada encima) y el render ProRes 4444 alfa.

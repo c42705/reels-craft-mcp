@@ -218,8 +218,9 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             for el in elements:
                 _add_element(ec, el, brand["font"], end - start, visible_at_start=beat["intent"] == "hook")
             if spec["template"] == "text_behind":
-                frame = _resolve(root, str(params.get("cutoutFirstFrame") or ""))
-                item = ec.run("file.import", paths=[str(frame)], sequence=True, frameRate=FPS)
+                person = _resolve(root, str(params.get("cutout") or params.get("cutoutFirstFrame") or ""))
+                still = {"sequence": True, "frameRate": FPS} if person.suffix == ".png" else {}  # plans made before the WebM
+                item = ec.run("file.import", paths=[str(person)], **still)
                 ids = item.get("items") if isinstance(item, dict) else item
                 layer = ec.run("layer.addItem", item=ids[0], index=1, time=0.0)["layer"]
                 ec.run("layer.rename", layer=layer, name="IMG · Persona recortada")

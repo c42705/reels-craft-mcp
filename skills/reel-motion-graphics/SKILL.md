@@ -22,12 +22,12 @@ y (vía MCP `effectcraft`) editar el `.ecproj` directamente.
 | `comparison` | `leftTitle`, `leftText`, `rightTitle`, `rightText`, `revealOn?[palabra que muestra la segunda tarjeta]` |
 | `steps` | `title`, `steps[2-4]`, `revealOn?[palabra o frase dicha por paso]` o `revealAt?[s]` |
 | `callout` | `text`, `target?[x,y]` (solo si hay algo que señalar en la imagen) |
-| `text_behind` | `text`, `cutoutFirstFrame` (PNG RGBA de `person_cutout_alpha`), `headTop` (`headBand.topRatio` de esa tool) |
+| `text_behind` | `text`, `cutout` (WebM de `person_cutout_alpha`), `headTop` (`headBand.topRatio` de esa tool) |
 
 - `revealOn` acepta una palabra o frase que se dice en ese beat; se convierte en `revealAt` (segundos dentro del gráfico).
 - Para `callout.target`, `x` debe quedar en `110–910` e `y` en `980–1190`.
 - **Sobre vídeo (modo raw)** la cara queda siempre libre: `list`, `comparison` y `steps` ocupan toda la pantalla con fondo de marca; el resto se coloca debajo de la cara. Ajusta con `layout` (`below_face`/`fullscreen`) y `faceBottom` (píxel donde acaba la barbilla, por defecto 890).
-- `text_behind` requiere `cutoutFirstFrame` (ver `reel-hook-behind`).
+- `text_behind` requiere `cutout` (ver `reel-hook-behind`).
 
 ## Escena 3D nativa (`scene`)
 

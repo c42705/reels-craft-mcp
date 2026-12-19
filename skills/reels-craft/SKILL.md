@@ -121,6 +121,8 @@ El entregable es un proyecto que una persona pueda ajustar. Para cada elemento u
 
 La persona recortada y el B-roll siempre son video; su posición y sus efectos sí se editan.
 
+**Persona recortada: siempre un solo WebM con transparencia (VP9 con alfa)** en `05_cutouts/`. Nunca entregues ni subas secuencias de imágenes o MOV con alfa del recorte: pesan mucho más y EffectCraft no siempre los muestra.
+
 ## Escenas 3D (opcionales)
 
 El 3D es una decisión creativa a partir del guion, nunca el punto de partida. La mayoría de los beats se cuentan mejor con B-roll, infografía o la persona.

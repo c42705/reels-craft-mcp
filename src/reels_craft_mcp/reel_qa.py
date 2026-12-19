@@ -81,9 +81,9 @@ def _check_plan_assets(root: Path, manifest: Dict[str, Any], plan: Dict[str, Any
             except (ValueError, TypeError) as exc:
                 problems.append(f"{beat['id']}: {exc}")
             if graphic["template"] == "text_behind":
-                frame = Path(str(params.get("cutoutFirstFrame") or "")).expanduser()
+                frame = Path(str(params.get("cutout") or params.get("cutoutFirstFrame") or "")).expanduser()
                 if not (frame if frame.is_absolute() else root / frame).is_file():
-                    problems.append(f"{beat['id']}: falta cutoutFirstFrame")
+                    problems.append(f"{beat['id']}: falta cutout (el video de person_cutout_alpha)")
         broll = beat.get("broll")
         if broll:
             path = Path(broll["path"]).expanduser()

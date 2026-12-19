@@ -22,6 +22,9 @@ CHUNK, PREROLL = 90, 12  # frames; the matting model needs a short run-up to set
 FRAME_BYTES = 200_000  # generous size of one finished frame
 FLOOR_BYTES = 3_000_000_000  # always left free
 ALPHA_VIDEO = "presenter_alpha.webm"
+# The one format for a person without background: both editors read it and it is far smaller than any .mov with alpha.
+ALPHA_CODEC = ["-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "20", "-b:v", "0", "-g", str(FPS),
+               "-deadline", "realtime", "-cpu-used", "8", "-row-mt", "1", "-tile-columns", "2", "-an"]
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 Matte = Callable[[Path, Path], Any]
@@ -126,8 +129,16 @@ def alpha_video(root: Path, manifest: dict) -> Path | None:
         _run(["-i", str(next(iter(made.values()))), "-vf", "format=yuva420p,colorchannelmixer=aa=0", "-frames:v", "1", "-c:v", "libwebp", "-lossless", "1", str(blank)])
         for f in range(max(made) + 1):  # stretches without a cutout stay transparent, so times match the reel
             (Path(tmp) / _name(f)).symlink_to(made[f].resolve() if f in made else blank)
-        _run(["-framerate", str(FPS), "-i", str(Path(tmp) / "%05d.webp"), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-crf", "20", "-b:v", "0",
-              "-g", str(FPS), "-deadline", "realtime", "-cpu-used", "8", "-row-mt", "1", "-tile-columns", "2", str(part)])
+        _run(["-framerate", str(FPS), "-i", str(Path(tmp) / "%05d.webp"), *ALPHA_CODEC, str(part)])
+    part.replace(out)
+    return out
+
+
+def to_alpha_webm(movie: Path, out: Path) -> Path:
+    """Turn a movie with alpha into the WebM that is kept."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    part = out.with_name(f".{out.stem}.part.webm")
+    _run(["-i", str(movie), *ALPHA_CODEC, str(part)])
     part.replace(out)
     return out
 

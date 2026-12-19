@@ -21,6 +21,7 @@ from config import (
 from provider_check import test_sidecar_providers
 import project_manager as pm
 from srt_export import write_srt
+from reels_craft_mcp import presenter_cutout
 from reels_craft_mcp.tools_reel import REEL_TOOLS
 from workflows import probe_media as _probe_media
 from workflows import run_descript_transcribe, run_raw_workflow
@@ -170,27 +171,19 @@ def _cutout(args: Dict[str, Any]) -> Dict[str, Any]:
         "forceLocal": bool(args.get("forceLocal", False)),
     })
     alpha_mov = Path(str(res.get("alphaMovPath") or ""))
-    png_first: str | None = None
+    video: Path | None = None
     project_dir = str(args.get("projectDir") or "").strip()
-    if alpha_mov.is_file() and bool(args.get("exportPngSequence", True)):
+    if alpha_mov.is_file():
+        folder = alpha_mov.parent
         if project_dir:
             p_root = Path(project_dir).expanduser().resolve()
             layout = (pm.load_manifest(p_root) if (p_root / "edit_manifest.json").is_file() else {}).get("layout", pm.DEFAULT_LAYOUT)
-            frames_dir = p_root / layout["cutouts"] / f"{alpha_mov.parent.name}_frames"
-        else:
-            frames_dir = alpha_mov.parent / "frames"
-        frames_dir.mkdir(parents=True, exist_ok=True)
-        ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
-        subprocess.run(
-            [ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error", "-i", str(alpha_mov), str(frames_dir / "frame_%04d.png")],
-            check=True, timeout=120,
-        )
-        first = frames_dir / "frame_0001.png"
-        if first.is_file():
-            png_first = str(first)
+            folder = p_root / layout["cutouts"]
+        name = f"{alpha_mov.parent.name}.webm" if project_dir else "person_alpha.webm"
+        video = presenter_cutout.to_alpha_webm(alpha_mov, folder / name)
+        alpha_mov.unlink()  # hundreds of MB; the WebM is the copy that is kept
     return {
-        "ok": bool(res.get("ok", True)), "alphaMovPath": res.get("alphaMovPath"),
-        "pngSequenceFirstFrame": png_first,
+        "ok": bool(res.get("ok", True)), "cutout": str(video) if video else None,
         "behindTextPath": res.get("behindTextUrl"), "inSec": res.get("inSec"),
         "outSec": res.get("outSec"), "duration": res.get("duration"),
         "headBand": res.get("headBand"), "yRatio": res.get("yRatio"),
@@ -280,9 +273,9 @@ TOOLS: List[Tuple[str, str, Dict[str, Any], ToolHandler]] = [
         "type": "object", "required": ["mediaPath"],
         "properties": {"mediaPath": {"type": "string"}, "language": {"type": "string", "default": "auto"}, "useGemini": {"type": "boolean", "default": True}, "fallbackText": {"type": "string"}},
     }, _transcribe),
-    ("person_cutout_alpha", "Extract RGBA person cutout (qtrle MOV + EffectCraft-ready RGBA PNG sequence) + head ratio.", {
+    ("person_cutout_alpha", "Cut the person out of the footage: one transparent WebM (VP9 with alpha) for FilmCraft and EffectCraft + head ratio.", {
         "type": "object", "required": ["mediaPath"],
-        "properties": {"mediaPath": {"type": "string"}, "projectDir": {"type": "string"}, "inSec": {"type": "number", "default": 0.0}, "outSec": {"type": "number"}, "fps": {"type": "integer"}, "workWidth": {"type": "integer", "default": 540}, "exportPngSequence": {"type": "boolean", "default": True}, "behindText": {"type": "string"}, "renderBehindMov": {"type": "boolean", "default": False}},
+        "properties": {"mediaPath": {"type": "string"}, "projectDir": {"type": "string"}, "inSec": {"type": "number", "default": 0.0}, "outSec": {"type": "number"}, "fps": {"type": "integer"}, "workWidth": {"type": "integer", "default": 540}, "behindText": {"type": "string"}, "renderBehindMov": {"type": "boolean", "default": False}},
     }, _cutout),
     ("auto_reframe_9x16", "Track speaker face and crop footage smoothly into a vertical 9:16 MP4.", {
         "type": "object", "required": ["mediaPath"],
