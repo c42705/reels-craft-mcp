@@ -60,7 +60,7 @@ def _support(k: Board, kind: str, text: str, idx: int, accent: str) -> List[int]
         parts.append(k.line(f"Ticket · Inf {idx}", _zigzag(CX, CY + 370, 620, 14), PAPER, 2, closed=True, fill=PAPER))
         parts.append(k.label("STORE · RECEIPT", (CX, CY - 295), (520, 50), 36, INK, font=MONO, style="Black"))
         parts.append(k.line(f"Ticket · R1 {idx}", [(270, CY - 245), (810, CY - 245)], soft(INK, PAPER, 0.5), 3, dash=(10, 10)))
-        parts.append(k.label("PLAN FEE       $49.00", (CX, CY - 195), (520, 40), 30, soft(INK, PAPER, 0.45), font=MONO, style="Bold"))
+        parts.append(k.label("QTY 1", (CX, CY - 195), (520, 40), 30, soft(INK, PAPER, 0.45), font=MONO, style="Bold"))
         parts.append(k.box(f"Ticket · Acento {idx}", (CX, CY - 20), (550, 235), accent, radius=10))
         parts.append(k.label(text, (CX, CY - 20), (500, 200), 46, INK, font=MONO, style="Black", lines=3))
         parts.append(k.line(f"Ticket · R2 {idx}", [(270, CY + 135), (810, CY + 135)], soft(INK, PAPER, 0.5), 3, dash=(10, 10)))

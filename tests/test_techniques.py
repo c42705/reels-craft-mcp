@@ -31,6 +31,14 @@ def words_of(sample):
 
 
 class Techniques(unittest.TestCase):
+    def test_rules_between_moments_work_with_words(self):
+        words = [{"word": "hire", "start": 10.0, "end": 10.4}, {"word": "judgment", "start": 11.0, "end": 11.6}]
+        good = {"technique": "particles", "text": "A", "on": {"word": "hire"}, "outOn": {"word": "judgment"}}
+        self.assertEqual(techniques.validate(good), [])
+        techniques.resolve(good, words, 9.5, 13.0)
+        with self.assertRaisesRegex(ValueError, "posterior"):
+            techniques.resolve({**good, "on": good["outOn"], "outOn": good["on"]}, words, 9.5, 13.0)
+
     def test_samples(self):
         for name, mod in techniques.catalog().items():
             with self.subTest(name):

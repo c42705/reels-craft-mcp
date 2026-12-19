@@ -27,13 +27,14 @@ SAMPLE = {
 def build(k: Board, p: Dict[str, Any]) -> None:
     msgs, accent = p["messages"], k.b["accent"]
     n = len(msgs)
+    width, size = (520, 54) if n <= 3 else (460, 34)  # a short exchange fills the phone
     ons = [m.get("on", round(0.6 + i * (k.d - 1.5) / max(1, n - 1), 2)) for i, m in enumerate(msgs)]
     k.bg("#090E1A", line="#141E33")
     k.show(k.box("Teléfono · Marco", (540, 735), (780, 990), "#0F172A", radius=44, stroke="#334155", width=6, shadow=True), 0.0)
     chat_rig = k.null("Chat · Mensajes", (0, 0))
     y_acc, gap, specs = 0.0, 22.0, []
     for m in msgs:
-        wrapped, fs, tw, th = fit_text(m["text"], 460, 220, 34, family=k.b["font"], style="Medium", min_size=26, max_lines=4)
+        wrapped, fs, tw, th = fit_text(m["text"], width, 300, size, family=k.b["font"], style="Medium", min_size=26, max_lines=4)
         me = m["from"] == "me"
         bw = max(210.0, tw + (98.0 if me else 56.0))
         bh = max(80.0, th + (52.0 if me else 40.0))

@@ -94,7 +94,15 @@ def validate(p: Dict[str, Any]) -> List[str]:
         errors.append("speaker: usa left, center, right o false (sin la cara de la persona)")
     if p.get("background") is not None:
         errors += _value("color", p["background"], "background")
-    return errors or (list(mod.verify(params)) if hasattr(mod, "verify") else [])
+    return errors or _verify(mod, params)
+
+
+def _verify(mod: ModuleType, params: Dict[str, Any]) -> List[str]:
+    """The technique's own rules. Those that compare moments wait until ``resolve`` turns words into seconds."""
+    try:
+        return list(mod.verify(params)) if hasattr(mod, "verify") else []
+    except TypeError:
+        return []
 
 
 def needs_person(p: Dict[str, Any]) -> bool:
@@ -133,7 +141,11 @@ def resolve(p: Dict[str, Any], words: Sequence[Dict[str, Any]], start: float, en
             elif inner and isinstance(v, dict):
                 walk(v, inner, f"{where}.{key}")
 
-    walk(out, catalog()[p["technique"]].FIELDS, str(p["technique"]))
+    mod = catalog()[p["technique"]]
+    walk(out, mod.FIELDS, str(p["technique"]))
+    errors = _verify(mod, {k: v for k, v in out.items() if k not in ("technique", *COMMON)})
+    if errors:
+        raise ValueError("; ".join(errors))
     return {**out, "duration": end - start}
 
 

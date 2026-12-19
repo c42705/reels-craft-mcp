@@ -236,7 +236,10 @@ def review_techniques(plan: dict, project_dir: str | Path) -> tuple[list[str], l
     records = creative.get("beats") if isinstance(creative, dict) else None
     reasons = {b.get("beatId") for b in records or [] if isinstance(b, dict) and str(b.get("why") or "").strip()}
     unexplained = [f"{bid} ({name})" for bid, name in used if name.startswith("creative:") and bid not in reasons]
+    unexplained += [f"{b.get('id')} (B-roll)" for b in plan.get("beats") or [] if b.get("broll") and b.get("id") not in reasons]
     blocking = [f"Falta explicar en creative.beats por qué esa técnica cuenta mejor la frase: {', '.join(unexplained)}"] if unexplained else []
+    if isinstance(creative, dict) and not str((creative.get("concept") or {}).get("topic") or "").strip():
+        blocking.append("Falta creative.concept.topic: de qué trata el video (su oficio o tema). Los efectos y el B-roll deben salir de ese tema")
 
     advice, beats_of = [], {}
     for bid, name in used:
@@ -245,7 +248,10 @@ def review_techniques(plan: dict, project_dir: str | Path) -> tuple[list[str], l
         if len(ids) > (3 if name == "creative:hand_object" else 1):
             advice.append(f"{name} se repite en {', '.join(ids)}")
 
-    full, run = {bid for bid, name in used if name.startswith("creative:")}, []
+    from reels_craft_mcp.techniques import catalog
+
+    covers = {f"creative:{n}" for n, mod in catalog().items() if not getattr(mod, "PERSON", False)}  # the others keep the presenter on screen
+    full, run = {bid for bid, name in used if name in covers}, []
     if plan.get("mode") == "raw":
         for bid in [str(b.get("id")) for b in plan.get("beats") or []] + [""]:
             if bid in full:

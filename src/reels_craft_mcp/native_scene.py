@@ -167,6 +167,7 @@ def build(ec: CraftClient, name: str, scene: Dict[str, Any]) -> Dict[str, int]:
         raise ValueError("Escena no válida: " + "; ".join(errors))
     ec.tool("open_project", {"new": True})
     ec.run("comp.new", name=name, width=1080, height=1920, frameRate=FPS, duration=_snap(scene["duration"]))
+    ec.run("comp.renderer", renderer="advanced3d")  # slabs and text have volume only there
     made: Dict[str, int] = {}
     cam = scene.get("camera") or {}
     made["Cámara"] = ec.run("layer.newCamera", name="Cámara", type="twoNode", position=cam.get("position", [540, 500, -2600]), poi=cam.get("poi", [540, 1250, 0]),

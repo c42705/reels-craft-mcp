@@ -93,11 +93,11 @@ def bind(tree: Any, words: Sequence[Dict[str, Any]], found: Sequence[Dict[str, A
         return isinstance(v, dict) and "gesture" in v
 
     def find(v: Dict[str, Any], where: str) -> tuple[float, Dict[str, Any]]:
-        at = resolve_time({k: x for k, x in v.items() if k != "gesture"}, local, end - start, where)
+        at = resolve_time({k: x for k, x in v.items() if k not in ("gesture", "offset")}, local, end - start, where)
         g = nearest(found, start + at)
         if v["gesture"] is not True or g is None:
             raise ValueError(f"{where}: no hay un gesto de la mano cerca de «{v.get('word')}»; ejecuta analyze_gestures o quita \"gesture\"")
-        return round(min(max(0.0, g["peak"] - start), end - start), 3), g
+        return round(min(max(0.0, g["peak"] + float(v.get("offset") or 0) - start), end - start), 3), g
 
     def walk(node: Any, where: str) -> Any:
         if isinstance(node, list):

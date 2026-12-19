@@ -12,7 +12,7 @@ Pipeline con validación humana obligatoria. La IA propone, el usuario aprueba, 
 `health_and_doctor`, `init_project`, `get_project_manifest`, `probe_media`,
 `save_edit_plan`, `preflight_check`, `approve_edit_plan`,
 `synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`,
-`export_reel`, `qa_report`, `set_music`, `add_credit`, `search_creative_index`, `analyze_gestures`, `search_sounds`, `graphic_stills`.
+`export_reel`, `qa_report`, `set_music`, `add_credit`, `search_creative_index`, `analyze_gestures`, `search_sounds`, `graphic_stills`, `draft_preview`.
 Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`, `person_cutout_alpha`,
 `auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`. Solo si el guion pide 3D: `scene3d_catalog`, `scene3d_stills`, `scene3d_render`.
 
@@ -29,7 +29,7 @@ Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`
    - Antes de escribir el plan, sigue «Elegir las técnicas» (abajo).
 2. `save_edit_plan` con el `plan` (esquema abajo). Valida y lo guarda como `draft`.
 3. `preflight_check`. Si un check bloqueante falla, corrígelo antes de continuar.
-4. **Muestra el plan al usuario como tabla corta** (beats: id, intento, tiempo, tratamiento, gráfico).
+4. **Muestra el plan al usuario como tabla corta** (beats: id, intento, tiempo, tratamiento, gráfico). En modo raw acompáñalo con `draft_preview`: el plan completo en movimiento, a baja resolución y con la voz real. Míralo tú antes y corrige lo que no se lea.
 5. **Espera la aprobación explícita** del usuario.
 6. `approve_edit_plan` con `approvedBy`. **Nunca** lo llames sin que el usuario haya aprobado ese plan exacto. Editar el plan (volver a `save_edit_plan`) anula la aprobación anterior.
 
@@ -119,7 +119,11 @@ El índice creativo reúne técnicas sacadas de cientos de skills abiertas: qué
 
 **Regla: el guion elige la técnica.** En cada plan, el director creativo recorre todos los beats, compara las opciones del índice y decide cuál cuenta mejor cada frase, sin que el usuario tenga que pedirlo. Las técnicas `creative` están aprobadas por el usuario (`aprobada` en el índice): úsalas con libertad y no pidas permiso por cada una; el plan completo sí se aprueba como siempre.
 
-1. Define primero la idea visual del video a partir del guion completo. Cada video lleva su propio mundo.
+1. Escribe primero el tema real del video en `creative.concept.topic` (por ejemplo, «contratar diseñadores UX por su criterio y no por pantallas bonitas») y define la idea visual **dentro de ese tema**. Cada video lleva su propio mundo, y ese mundo sale del oficio del que se habla.
+   - **Regla: todo apegado al tema.** Efectos, objetos 3D, textos de ejemplo y B-roll muestran cosas de ese oficio. En un video de UX: pantallas, prototipos, lienzos de diseño, tableros de métricas, embudos, entrevistas con usuarios, equipos trabajando con pantallas.
+   - Las palabras se leen con el sentido que tienen en el video. «Pretty» en un video de UX son pantallas bonitas, no joyas; «shine» son maquetas que lucen bien, no brillos.
+   - Prueba de cada elemento: visto sin sonido, ¿se sabe de qué trata el video? Si pertenece a otro mundo (joyas, casino, deporte…), cámbialo, aunque la metáfora sea ingeniosa.
+   - En `search_broll` incluye el oficio en la búsqueda («ux designer wireframe screen»), no la palabra suelta. Mira los resultados antes de elegir; si ninguno es del tema, no pongas B-roll.
 2. Beat por beat, `search_creative_index` con la frase que se dice o su intención («dice que algo no funciona y da la alternativa»). Pasa en `avoid` las técnicas ya usadas en este video y en los últimos.
 3. Compara al menos dos candidatas y elige la que **explique** la frase, no la más vistosa ni la primera de la lista: el buscador propone, tú decides. Si encajan igual, prefiere la aprobada. Si ninguna ayuda, deja a la persona sola: también da ritmo.
 4. `con` indica la herramienta y `hoy` si ya sale: `listo`, o `parcial` (sale lo básico; el resto se simplifica o se afina a mano: dilo). Las que aún no existen quedan fuera salvo con `includeNew`; no las prometas, propónlas como mejora aparte.
@@ -127,7 +131,7 @@ El índice creativo reúne técnicas sacadas de cientos de skills abiertas: qué
 6. Las manos (modo raw, opcional): `analyze_gestures` lista los movimientos fuertes y la palabra de cada uno. Si un gesto ya representa lo que se dice (aparta algo, señala, junta), haz que el efecto lo siga con `{"word": "...", "gesture": true}`. Mira también si la persona sostiene un objeto y aprovéchalo. Sigue las reglas de «Objetos que responden a las manos».
 7. Si el video aún no se ha grabado, propón en el guion uno o dos gestos u objetos concretos, con la frase exacta donde van.
 8. Los gráficos `presenter` y `creative` ya traen sus sonidos. Añade otros con `sfx` en el beat solo donde aporten; `search_sounds` dice qué sonido va con cada momento.
-9. Anota cada decisión en `creative.beats` (`why`: qué aclara esa técnica en esa frase) y muéstrala en la tabla del plan. `preflight_check` lo comprueba: sin el motivo de una técnica `creative` no se puede seguir, y avisa si repites una en el video, si encadenas más de dos a pantalla completa o si otro proyecto ya la usa. Corrige esos avisos o explica al usuario por qué los dejas.
+9. Anota cada decisión en `creative.beats` (`why`: qué aclara esa técnica en esa frase) y muéstrala en la tabla del plan. `preflight_check` lo comprueba: sin el tema del video, o sin el motivo de una técnica `creative` o de un B-roll, no se puede seguir, y avisa si repites una en el video, si encadenas más de dos a pantalla completa o si otro proyecto ya la usa. Corrige esos avisos o explica al usuario por qué los dejas.
 
 ## Objetos que responden a las manos
 

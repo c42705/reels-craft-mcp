@@ -71,7 +71,7 @@ def _make(k: Board, o: Dict[str, Any], n: int) -> Tuple[int, List[int]]:
 def _path(hand: Sequence[Sequence[float]]) -> List[Tuple[float, float, float]]:
     """Hand positions in pixels, over the palm, inside the frame and ending above the captions."""
     lift = 60 + max(0.0, hand[-1][2] * H - 60 - 1120)
-    return [(t, min(max(x, 0.18), 0.82) * W, min(1120.0, max(y * H - lift, 800.0))) for t, x, y in hand]
+    return [(t, min(max(x, 0.25), 0.75) * W, min(1120.0, max(y * H - lift, 800.0))) for t, x, y in hand]
 
 
 def build(k: Board, p: Dict[str, Any]) -> None:

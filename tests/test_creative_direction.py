@@ -24,7 +24,7 @@ BEAT_IDS = ["b01", "b02", "b03", "b04"]
 
 def make_creative(resource: str = "kinetic_type", palette=("#111111", "#B2DD4C")) -> dict:
     return {
-        "concept": {"title": "El engranaje", "metaphor": "una máquina que encaja", "why": "Claro"},
+        "concept": {"topic": "contratar diseñadores UX", "title": "El engranaje", "metaphor": "una máquina que encaja", "why": "Claro"},
         "palette": list(palette),
         "alternatives": [
             {"title": "Pizarra", "uses3d": False, "whyNot": "muy escolar"},
@@ -271,6 +271,17 @@ class TestTechniqueChoice(unittest.TestCase):
             self.assertIn("b01 (creative:chart)", blocking[0])
             self.assertEqual(cd.review_techniques(self.plan("creative:chart", creative=make_creative()), tmp)[0], [])
             self.assertEqual(cd.review_techniques(self.plan("presenter:marker"), tmp), ([], []))
+
+    def test_the_topic_is_required_and_broll_needs_its_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            creative = make_creative()
+            plan = self.plan("creative:chart", creative=creative)
+            del creative["concept"]["topic"]
+            self.assertIn("concept.topic", cd.review_techniques(plan, tmp)[0][0])
+            creative["concept"]["topic"] = "UX"
+            creative["beats"] = [b for b in creative["beats"] if b["beatId"] != "b02"]
+            plan["beats"][1]["broll"] = {"path": "team.mp4"}
+            self.assertIn("b02 (B-roll)", cd.review_techniques(plan, tmp)[0][0])
 
     def test_repetition_and_long_runs_are_advised(self):
         with tempfile.TemporaryDirectory() as tmp:

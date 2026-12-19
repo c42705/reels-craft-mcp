@@ -58,10 +58,10 @@ def build(k: Board, p: Dict[str, Any]) -> None:
     big = k.label(f"0 of {total}", (540, 300), (860, 165), 144, WHITE, style="Black", name="TXT · Proporción")
     k.pop(big, 0.2)
     k.slide(k.label(p["label"], (540, 425), (860, 96), 44, "#C9D3E6", lines=2), 0.35, dy=36)
-    top, bottom = 500, 1105
+    top, bottom = 490, 1105 if p.get("restLabel") else 1230  # the key is only needed to tell two groups apart
     row_h = (bottom - top) / rows
     col_w = 880 / cols
-    s = min(col_w * 0.88, row_h * 0.82)
+    s = min(col_w * 0.88, row_h * 0.92)
     base, green = "#3A4A6B", k.b["accent"]
     green_start = p.get("on", min(k.d - 1.4, 0.4 + rows * 0.14 + 0.5))
     green_dur = max(0.1, min(2.4, k.d - 0.8 - green_start))
@@ -87,9 +87,6 @@ def build(k: Board, p: Dict[str, Any]) -> None:
         k.slide(k.label(p["label"], (564, 1150), (824, 46), 36, WHITE, align="left"), green_start, dx=-36, dy=0)
         k.pop(k.dot("Clave · resto", (118, 1205), 28, base), green_start + 0.1)
         k.slide(k.label(p["restLabel"], (564, 1205), (824, 46), 36, GREY, align="left"), green_start + 0.1, dx=-36, dy=0)
-    else:
-        k.pop(k.dot("Clave · verde", (118, 1175), 28, green), green_start)
-        k.slide(k.label(p["label"], (564, 1175), (824, 46), 36, WHITE, align="left"), green_start, dx=-36, dy=0)
 
 
 def cues(p: Dict[str, Any]) -> List[Any]:

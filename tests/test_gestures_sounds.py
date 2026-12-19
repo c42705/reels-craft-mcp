@@ -15,6 +15,10 @@ PILE = {"technique": "overload", "items": list("abcd"), "on": 0.2, "until": 1.5,
 
 
 class Gestures(unittest.TestCase):
+    def test_offset_counts_from_the_gesture(self):
+        at = lambda **k: gestures.bind({"on": {"word": "drama", "gesture": True, **k}}, WORDS, [SMALL, SWIPE], 31.0, 35.0)["on"]  # noqa: E731
+        self.assertAlmostEqual(at(offset=0.5), at() + 0.5, places=3)
+
     def test_moment_follows_the_strongest_hand_near_the_word(self):
         out = fx.resolve(PILE, WORDS, 31.0, 35.0, [SMALL, SWIPE])
         self.assertAlmostEqual(out["clearOn"], 2.6, places=2)
