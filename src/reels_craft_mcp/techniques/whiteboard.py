@@ -57,7 +57,23 @@ def _circle(k: Board, c: Sequence[float], r: Sequence[float], color: str, at: fl
     k.line("Círculo", pts, color, 5, at=at, dur=0.6, closed=True, smooth=True)
 
 
-def _icon(k: Board, kind: str, c: Sequence[float], color: str, on: float) -> None:
+class _Bigger:
+    """Draws the same icon larger around its centre."""
+
+    def __init__(self, k: Board, c: Sequence[float], s: float) -> None:
+        self.k, self.c, self.s, self.arc, self.pop = k, c, s, k.arc, k.pop
+
+    def _at(self, p: Sequence[float]) -> List[float]:
+        return [self.c[i] + (p[i] - self.c[i]) * self.s for i in (0, 1)]
+
+    def line(self, name: str, points: Sequence[Sequence[float]], color: str, width: float, **more: Any) -> int:
+        return self.k.line(name, [self._at(p) for p in points], color, width * self.s, **more)
+
+    def dot(self, name: str, at: Sequence[float], size: float, color: str) -> int:
+        return self.k.dot(name, self._at(at), size * self.s, color)
+
+
+def _icon(k: Any, kind: str, c: Sequence[float], color: str, on: float) -> None:
     x, y = c
     if kind == "none":
         return
@@ -101,10 +117,15 @@ def build(k: Board, p: Dict[str, Any]) -> None:
     notes = p["notes"]
     ons = [n.get("on", 1.4 + i * 0.9) for i, n in enumerate(notes)]
     ys = [480 + i * (670 / max(1, len(notes) - 1)) for i in range(len(notes))] if len(notes) > 1 else [700]
+    few = len(notes) <= 3  # few notes are written large, so the board does not look empty
+    if few:
+        ys = [590 + i * 250 for i in range(len(notes))]
+    size, gap, per = (76, 66, 36) if few else (40, 48, 18)
     for n, y, on in zip(notes, ys, ons):
-        _icon(k, n["icon"], (170, y), ink, on)
-        k.show(k.label(n["text"], (580, y), (700, 90), 40, ink, align="left", lines=2), on + 0.2)
-        w = min(700, 18 * len(n["text"]))
-        _underline(k, 230 + w / 2, y + 48, w, ink, on + 0.35)
+        _icon(_Bigger(k, (180, y), 1.8) if few else k, n["icon"], (180, y) if few else (170, y), ink, on)
+        left = 260 if few else 230
+        k.show(k.label(n["text"], (left + 365, y), (730, 170 if few else 90), size, ink, align="left", lines=2), on + 0.2)
+        w = min(700, per * len(n["text"]))
+        _underline(k, left + w / 2, y + gap, w, ink, on + 0.35)
     if p.get("circle"):
-        _circle(k, (540, ys[p["circle"] - 1]), (430, 70), k.b["accent"], p.get("circleOn", k.d - 0.8))
+        _circle(k, (540, ys[p["circle"] - 1]), (440, 110 if few else 70), k.b["accent"], p.get("circleOn", k.d - 0.8))

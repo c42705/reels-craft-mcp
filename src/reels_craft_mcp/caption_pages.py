@@ -88,6 +88,8 @@ def paginate(
 
         for j in range(i, n):
             w = words[j]
+            if one_line and one_line(w["start"]):  # the page may begin before the objects arrive
+                max_lines = 1
 
             # Word-count limit
             if len(page_words) >= max_words:
@@ -102,6 +104,13 @@ def paginate(
 
             # Sentence-ending punctuation → new page
             if _ends_sentence(w["word"]):
+                closed = True
+                break
+
+            # A comma closes the idea: the next phrase starts its own page. A lone word that opens a sentence
+            # ("Comment, DATA") stays with what follows
+            tail = len(page_words) > 1 or i > 0 and words[i - 1]["word"].rstrip()[-1:] not in {*_SENTENCE_END, ",", ";", ":"}
+            if tail and w["word"].rstrip()[-1:] in (",", ";", ":"):
                 closed = True
                 break
 

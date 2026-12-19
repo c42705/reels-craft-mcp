@@ -95,11 +95,15 @@ def moments(scene: Dict[str, Any]) -> List[float]:
 
 
 def top_in_centre(video: Path) -> float:
-    """Highest row (1920 px scale) that the scene covers in the middle of the frame, where the face is."""
+    """Highest row (1920 px scale) that the scene covers in the middle of the frame, where the face is. A scene with its own
+    background replaces the shot on purpose, so it covers nothing."""
     import numpy as np
 
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "fps=6,alphaextract,crop=iw/2:ih,scale=54:192", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
-    rows = (np.frombuffer(raw, np.uint8).reshape(-1, 192, 54) > 128).sum(axis=2) > 2
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "fps=6,alphaextract,crop=iw*0.4:ih,scale=54:192", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    solid = np.frombuffer(raw, np.uint8).reshape(-1, 192, 54) > 128
+    if solid.mean() > 0.97:
+        return 1920.0
+    rows = solid.sum(axis=2) > 2
     covered = np.flatnonzero(rows.any(axis=0))
     return float(covered[0] * 10) if len(covered) else 1920.0
 

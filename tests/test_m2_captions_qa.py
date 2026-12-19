@@ -122,6 +122,19 @@ class TestCaptionPages(unittest.TestCase):
         pages = cp.paginate(words)
         self.assertEqual(len(pages), 2)
 
+    def test_phrases_are_not_joined(self) -> None:
+        words = [{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.35} for i, w in enumerate(["98%", "stay,", "zero", "gambles,", "hire", "judgment"])]
+        self.assertEqual([p["text"] for p in cp.paginate(words, "energico")], ["98% STAY,", "ZERO GAMBLES,", "HIRE JUDGMENT"])
+
+    def test_a_lone_word_before_a_comma(self) -> None:
+        told = lambda *ws: [p["text"] for p in cp.paginate([{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.35} for i, w in enumerate(ws)], "energico", None, lambda t: True)]  # noqa: E731
+        self.assertEqual(told("Three", "hundred", "weeks", "later,", "amazing", "design,"), ["THREE HUNDRED WEEKS", "LATER,", "AMAZING DESIGN,"])
+        self.assertEqual(told("Comment,", "DATA"), ["COMMENT, DATA"])
+
+    def test_one_line_when_the_objects_arrive_mid_page(self) -> None:
+        words = [{"word": "interesting", "start": 0.0, "end": 0.4}, {"word": "conversation", "start": 0.5, "end": 0.9}]
+        self.assertEqual(len(cp.paginate(words, "energico", None, lambda t: t > 0.3)), 2)
+
     def test_gap_triggers_new_page(self) -> None:
         words = [
             {"word": "Hola", "start": 0.0, "end": 0.4},

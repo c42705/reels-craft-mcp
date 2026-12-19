@@ -479,6 +479,7 @@ def shoulder(k: Kit, p: Dict[str, Any]) -> None:
     room = k.room()
     k.effect(room, "Gaussian Blur", 1, repeatEdge=True)
     k.keys(room, "effects/#1/blurriness", [(first - 0.2, 0), (first + 0.15, 28)])
+    person = k.person()  # behind the cards: a head that leans would hide the words
     cards = []
     for side, x, color, ink in (("left", 180, "#1B2436", "#FFFFFF"), ("right", W - 180, k.b["accent"], INK)):
         card, on = p[side], p[side]["on"]
@@ -492,7 +493,6 @@ def shoulder(k: Kit, p: Dict[str, Any]) -> None:
         out = -420 if side == "left" else W + 420
         k.keys(box, "transform/position", [(on - 0.1, [out, y]), (on + 0.22, [x, y])])
         cards.append(box)
-    person = k.person()
     k.carry(pivot, room, person)
     k.keys(pivot, "transform/scale", [(first - 0.2, [100, 100]), (first + 0.2, [108, 108]), (k.d, [112, 112])])
 
