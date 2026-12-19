@@ -15,7 +15,7 @@ FIELDS = {"objects[1-3]": {
 SAMPLE = {"objects": [{"text": "Rule 3", "as": "card", "action": "place", "on": {"word": "three", "gesture": True}},
                       {"text": "New tool", "as": "glass", "action": "throw", "on": {"word": "buy", "gesture": True}},
                       {"text": "Expert", "as": "card", "action": "catch", "on": {"word": "bring", "gesture": True}}]}
-SOUNDS = {"card": "tarjeta", "paper": "papel", "coin": "dinero", "ball": "golpe", "glass": "romper", "word": "entrada"}
+SOUNDS = {"card": "book-page-flip", "paper": "paper-crumple", "coin": "money-bag-jingle", "ball": "plop-2", "glass": "glass-3", "word": "finger-snap"}  # names in the library
 SIZES = {"card": (380, 220), "paper": (330, 250), "coin": (230, 230), "ball": (230, 230), "glass": (340, 220), "word": (620, 170)}
 COLORS = {"card": "#B2DD4C", "paper": PAPER, "coin": "#FFD166", "ball": "#E5383B", "glass": "#CFE8F7", "word": "#FFFFFF"}
 
@@ -36,7 +36,7 @@ def cues(p: Dict[str, Any]) -> List[Tuple[float, str]]:
     for o in p["objects"]:
         out.append((o["on"], SOUNDS[o["as"]]))
         if o["action"] in ("throw", "hit"):
-            out.append((o["on"] + 0.16, "barrido"))
+            out.append((o["on"] + 0.16, "fast-cloth-whoosh"))
     return out
 
 

@@ -21,6 +21,8 @@ COVERS = {1: "system", 2: "editorial", 3: "screenshot", 4: "cursor_demo", 5: "wo
           31: "metric_morph", 32: "tracked_labels", 33: "pictogram", 34: "cinema", 35: "evidence_board", 36: "receipt", 37: "kinetic_type", 38: "tree", 39: "bento", 40: "selective_color",
           41: "phrase_supports", 42: "process_time", 43: "antique_map", 44: "voice_wave", 45: "iso_sticker", 46: "distribution", 47: "genie", 48: "magnifier", 49: "matrix_rain", 50: "control_panel", 51: "player"}
 
+PARTIAL = {23, 25, 32, 43}  # they work, with a limit that the plan must respect
+
 
 def main() -> None:
     measures = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 else {}
@@ -43,7 +45,7 @@ def main() -> None:
         text = text[:old.start()] + f"- [x] {body}\n{note}\n" + ("\n" if text[old.end():].startswith("## ") else "") + text[old.end():]
         for entry in index["techniques"]:
             if entry["tecnica"] == title:
-                entry.update(con=f"creative:{names[0]}", hoy="listo", como=" / ".join(f"{n}: {built[n].ABOUT}" for n in names))
+                entry.update(con=f"creative:{names[0]}", hoy="parcial" if number in PARTIAL else "listo", como=" / ".join(f"{n}: {built[n].ABOUT}" for n in names) + (f". Límite: {limits}" if limits else ""))
     text = re.sub(r"^.*técnicas del índice creativo que.*$", f"51 técnicas del índice creativo que el motor no podía hacer: {done} hechas, {51 - done} pendientes.", text, count=1, flags=re.M)
     doc.write_text(text, encoding="utf-8")
     index_file.write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")

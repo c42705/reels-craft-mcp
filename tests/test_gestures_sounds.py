@@ -91,7 +91,8 @@ class CreativeIndex(unittest.TestCase):
         first = found[0]["tecnica"]
         self.assertNotIn(first, [r["tecnica"] for r in creative_index.search("before we had ten tools, after we had one", avoid=[first])["results"]])
         self.assertFalse([r for r in creative_index.search("mapa ruta país", limit=30)["results"] if r["hoy"] == "nuevo"])
-        self.assertTrue([r for r in creative_index.search("mapa ruta país", limit=30, include_new=True)["results"] if r["hoy"] == "nuevo"])
+        self.assertIn("creative:world_map", [r["con"] for r in creative_index.search("mapa ruta país")["results"]])
+        self.assertEqual(creative_index.search("the hand throws it away, discard")["results"][0]["hoy"], "listo")
 
 
 if __name__ == "__main__":

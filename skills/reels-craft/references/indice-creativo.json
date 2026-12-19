@@ -48,10 +48,10 @@
     "en todo el mundo",
     "supply chain"
    ],
-   "con": "nuevo",
-   "como": "Construir motor cartográfico 3D con texturas satelitales, fronteras vectoriales, arcos geodésicos y vuelo de cámara.",
+   "con": "creative:world_map",
+   "como": "world_map: mapa mundial oscuro con países destacados, pines, ruta curva y cámara / globe: globo terráqueo 3D que gira hasta un lugar con atmósfera, estrellas y pin. Límite: contornos sencillos, sin ciudades ni relieve",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-animation-skills",
@@ -159,10 +159,10 @@
     "capas internas",
     "how it's built inside"
    ],
-   "con": "nuevo",
-   "como": "Construir visor 3D con explosión por capas, plano de corte rayos X y split-wipe a plano técnico.",
+   "con": "creative:exploded",
+   "como": "exploded: vista explosionada isométrica en plano azul con líneas guía y reensamblado",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-animation-skills",
@@ -196,10 +196,10 @@
     "así nace",
     "we reached"
    ],
-   "con": "nuevo",
-   "como": "Construir sistema de partículas 3D con interpolación hacia siluetas de texto, logotipos o números.",
+   "con": "creative:particles",
+   "como": "particles: nube de partículas que se agrupa en una palabra o cifra y se dispersa",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "charlie947/motion-graphics-skills",
@@ -388,10 +388,10 @@
     "en esa fecha",
     "the route"
    ],
-   "con": "nuevo",
-   "como": "Falta una plantilla de mapa con ruta que se dibuja, marcadores y sellos.",
+   "con": "creative:antique_map",
+   "como": "antique_map: mapa antiguo de pergamino con rosa de los vientos, ruta roja y X final. Límite: sin imágenes de satélite",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "parcial",
    "fuentes": [
     {
      "repo": "Safiullah-Rahu/claude-video-skills",
@@ -627,10 +627,10 @@
     "ranking",
     "top companies"
    ],
-   "con": "nuevo",
-   "como": "Construir componente de gráfico animado con interpolación de posiciones, barras crecientes y reescalado de ejes.",
+   "con": "creative:bar_race",
+   "como": "bar_race: carrera de barras que cambian de longitud y de puesto con el tiempo",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "iart-ai/motion-skills",
@@ -748,10 +748,10 @@
     "punto de inflexión",
     "market data"
    ],
-   "con": "nuevo",
-   "como": "Construir graficador de líneas, barras y dona con etiqueta seguidora, pines de hito y pie de fuente.",
+   "con": "creative:chart",
+   "como": "chart: gráfico de línea, barras o dona que se dibuja con las cifras dichas",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-animation-skills",
@@ -864,10 +864,10 @@
     "cuál es mejor",
     "let's rank"
    ],
-   "con": "nuevo",
-   "como": "Construir plantilla tier-list S-F con insignias que caen y se acomodan en filas al ser nombradas.",
+   "con": "creative:tier_list",
+   "como": "tier_list: lista de niveles con fichas que caen y se colocan en su fila",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-editing-skills",
@@ -896,10 +896,10 @@
     "retorno de inversión",
     "how much you save"
    ],
-   "con": "nuevo",
-   "como": "Crear paquete de widgets financieros animados: calculadora interactiva, ticker bursátil y barras de capital.",
+   "con": "creative:finance",
+   "como": "finance: cotización, calculadora o reparto de un presupuesto en partes proporcionales",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "howoneai/xiaolin-explainer-packaging",
@@ -960,10 +960,10 @@
     "lo que realmente significa",
     "zooming in on"
    ],
-   "con": "nuevo",
-   "como": "Construir sistema de visualización de datos 2.5D con transición morfing entre tipos de gráfico.",
+   "con": "creative:metric_morph",
+   "como": "metric_morph: los mismos datos pasan de columnas a línea y a círculos proporcionales",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "HeyChengC/wallstreet-explainer",
@@ -992,10 +992,10 @@
     "este objeto cuesta",
     "look at the numbers"
    ],
-   "con": "nuevo",
-   "como": "Agregar rastreo de movimiento 2D/3D (motion tracking) para fijar tarjetas y gráficos al metraje.",
+   "con": "creative:tracked_labels",
+   "como": "tracked_labels: etiquetas con línea guía ancladas a un punto real de la toma; lo siguen cuando se mueve. Límite: pierde el punto si una mano lo tapa",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "parcial",
    "fuentes": [
     {
      "repo": "edenfunf/reelmimic",
@@ -1024,10 +1024,10 @@
     "imagina que cada icono",
     "la población"
    ],
-   "con": "nuevo",
-   "como": "Crear componente generador de rejillas y filas de iconos proporcionales al valor numérico.",
+   "con": "creative:pictogram",
+   "como": "pictogram: pictograma de personas que aparecen fila a fila y se destacan una a una",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "satyaxbt/reel-skills",
@@ -1056,10 +1056,10 @@
     "en el 90% de los casos",
     "risk vs reward"
    ],
-   "con": "nuevo",
-   "como": "Desarrollar simulador de miles de curvas aleatorias acumuladas en histograma o campana animada.",
+   "con": "creative:distribution",
+   "como": "distribution: simulación estadística con histograma en forma de campana, curva y marcador",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "satyaxbt/reel-skills",
@@ -1182,10 +1182,10 @@
     "part one",
     "business breakdown"
    ],
-   "con": "nuevo",
-   "como": "Falta una plantilla de página editorial con cabecera, cita y fuente; presenter:panel solo hace barras.",
+   "con": "creative:editorial",
+   "como": "editorial: página de revista con titular de serif y cita resaltada en verde",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Viprasol-Tech/claude-video-editing-skills",
@@ -1276,10 +1276,10 @@
     "esta compañía",
     "powered by"
    ],
-   "con": "nuevo",
-   "como": "Construir animador vectorial SVG capaz de trazar contornos y descomponer capas de un logotipo.",
+   "con": "creative:logo_draw",
+   "como": "logo_draw: logotipo vectorial con guías de construcción, trazado de contornos y piezas de color. Límite: cinco símbolos propios; no importa un logo SVG",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "parcial",
    "fuentes": [
     {
      "repo": "iart-ai/motion-design-skills",
@@ -1313,10 +1313,10 @@
     "el problema era",
     "everything changed"
    ],
-   "con": "nuevo",
-   "como": "Añadir máscara de desaturación selectiva con transición animada hacia saturación completa en el giro.",
+   "con": "creative:selective_color",
+   "como": "selective_color: la sala pierde el color mientras el presentador lo conserva, y luego el color vuelve en barrido radial",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Safiullah-Rahu/claude-video-skills",
@@ -1340,10 +1340,10 @@
     "nueva interfaz",
     "built for scale"
    ],
-   "con": "nuevo",
-   "como": "Desarrollar shaders de glassmorfismo, decodificador de glifos HUD y cinta 3D entrelazada con el hablante.",
+   "con": "creative:hud",
+   "como": "hud: panel HUD translúcido futurista con desenfoque, aros giratorios, escala móvil y lecturas decodificadas",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "tuzhechen2005/opus-video-skills",
@@ -1377,10 +1377,10 @@
     "requisitos legales",
     "in conclusion"
    ],
-   "con": "nuevo",
-   "como": "Falta una plantilla de ficha con sello que cae.",
+   "con": "creative:official_card",
+   "como": "official_card: ficha oficial rayada con filas mecanografiadas letra a letra y sello de goma",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Safiullah-Rahu/claude-video-skills",
@@ -1414,10 +1414,10 @@
     "cada módulo",
     "think of it like"
    ],
-   "con": "nuevo",
-   "como": "Crear biblioteca de iconos isométricos vectoriales con extrusión y contorno negro animables.",
+   "con": "creative:iso_sticker",
+   "como": "iso_sticker: iconos isométricos extruidos con borde negro grueso tipo pegatina. Límite: 8 iconos disponibles",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "kelvinkn17/skills",
@@ -1441,10 +1441,10 @@
     "el fraude",
     "follow the clues"
    ],
-   "con": "nuevo",
-   "como": "Falta un tablero de recortes unidos por un hilo que avanza; presenter:paper solo compone una palabra.",
+   "con": "creative:evidence_board",
+   "como": "evidence_board: tablero de corcho con notas y fotos conectadas por hilo rojo y elemento clave rodeado",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-animation-skills",
@@ -1473,10 +1473,10 @@
     "código oculto",
     "system breach"
    ],
-   "con": "nuevo",
-   "como": "Implementar filtro shader de lluvia de caracteres, silueta ASCII y líneas de barrido CRT.",
+   "con": "creative:matrix_rain",
+   "como": "matrix_rain: lluvia digital de caracteres verdes sobre negro con mensaje revelado y líneas CRT",
    "valor": 1,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "satyaxbt/reel-skills",
@@ -1500,10 +1500,10 @@
     "el problema aquí",
     "here is the fix"
    ],
-   "con": "nuevo",
-   "como": "Falta anotar sobre capturas; presenter:marker marca solo texto propio.",
+   "con": "creative:screenshot",
+   "como": "screenshot: captura de una app en tarjeta redondeada, con cámara que acerca y marcas dibujadas",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "haiderfarooq3/khan-explainer",
@@ -1532,10 +1532,10 @@
     "esto dispara",
     "workflow diagram"
    ],
-   "con": "nuevo",
-   "como": "Desarrollar motor de diagramas animados de trazo manual con carriles, nodos y pulsos luminosos.",
+   "con": "creative:flow",
+   "como": "flow: flujo de proceso dibujado a mano, paso a paso",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "cclank/lanshu-animated-architecture-diagram",
@@ -1574,10 +1574,10 @@
     "tokens",
     "arquitectura de software"
    ],
-   "con": "nuevo",
-   "como": "Construir graficador técnico de nodos, hilos, token buckets, sobres de datos y visores JSON.",
+   "con": "creative:system",
+   "como": "system: diagrama de arquitectura con nodos, enlaces ortogonales y paquetes de datos",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "iart-ai/explainer-video-skills",
@@ -1631,10 +1631,10 @@
     "en este párrafo",
     "look at this line"
    ],
-   "con": "nuevo",
-   "como": "Crear efecto de foco luminoso (spotlight) con zoom progresivo sobre documento y nota lateral conectada.",
+   "con": "creative:document",
+   "como": "document: página de documento sobre escritorio oscuro, con resaltador y citas que destacan cada pasaje",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "howoneai/xiaolin-explainer-packaging",
@@ -1769,10 +1769,10 @@
     "imagina este esquema",
     "how it connects"
    ],
-   "con": "nuevo",
-   "como": "Construir lienzo de pizarra/libreta con trazos SVG dibujándose progresivamente y desplazamiento de cámara.",
+   "con": "creative:whiteboard",
+   "como": "whiteboard: pizarra o cuaderno con título escrito a mano y notas con iconos dibujados",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "edenfunf/reelmimic",
@@ -1922,10 +1922,10 @@
     "en proporción",
     "how the algorithm"
    ],
-   "con": "nuevo",
-   "como": "Integrar renderizador matemático animado (estilo Manim) para ecuaciones, curvas y vectores proporcionales.",
+   "con": "creative:math_plot",
+   "como": "math_plot: plano matemático con ejes, curva progresiva, tangente móvil y fórmula",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "satyaxbt/reel-skills",
@@ -1954,10 +1954,10 @@
     "se va acumulando",
     "takes minutes"
    ],
-   "con": "nuevo",
-   "como": "Crear componentes animados de reloj/anillo temporal y física 2D de apilado por caída.",
+   "con": "creative:process_time",
+   "como": "process_time: anillo de tiempo que se llena mientras las tareas caen y se apilan",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "daiyixiang666/hat9-motion",
@@ -1981,10 +1981,10 @@
     "lo extraño es",
     "the real cost"
    ],
-   "con": "nuevo",
-   "como": "Construir componente gráfico de impresora térmica que extruye líneas de texto en papel y corta.",
+   "con": "creative:receipt",
+   "como": "receipt: ticket térmico que sale línea a línea de la impresora con código de barras y corte final",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Rudywizz/rudywizz-motion",
@@ -2013,10 +2013,10 @@
     "dos caminos",
     "level up"
    ],
-   "con": "nuevo",
-   "como": "Crear graficador vectorial minimalista sobre negro de árboles ramificados y trayectorias con puntos brillantes.",
+   "con": "creative:tree",
+   "como": "tree: árbol mínimo que se abre en ramas y hojas",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "artemnovitckii/claude-animation-skills",
@@ -2045,10 +2045,10 @@
     "alerta roja",
     "rate limit"
    ],
-   "con": "nuevo",
-   "como": "Desarrollar tablero SVG animado con interruptores, display 7 segmentos y luces estroboscópicas de alerta.",
+   "con": "creative:control_panel",
+   "como": "control_panel: panel industrial con interruptores basculantes, display de 7 segmentos y alarma",
    "valor": 1,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "srvjha/reel-animated-explainer",
@@ -2222,10 +2222,10 @@
     "regístrate",
     "join now"
    ],
-   "con": "nuevo",
-   "como": "Construir botón animado CTA/Seguir con cursor, efecto elástico de clic, partículas de confeti y cierre.",
+   "con": "creative:cta_button",
+   "como": "cta_button: llamada a la acción: caja de comentario o botón elástico pulsado con estallido de confeti",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Rudywizz/rudywizz-motion",
@@ -2254,10 +2254,10 @@
     "mira esta página",
     "check this box"
    ],
-   "con": "nuevo",
-   "como": "Falta una plantilla de captura de pantalla con foco, zoom y lista.",
+   "con": "creative:screenshot",
+   "como": "screenshot: captura de una app en tarjeta redondeada, con cámara que acerca y marcas dibujadas",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Agentchengfeng/chengfeng-videocut-skills",
@@ -2301,10 +2301,10 @@
     "cuando haces clic",
     "smart search"
    ],
-   "con": "nuevo",
-   "como": "Construir componentes UI modulares aislados con morfing de estado y tarjetas de insignia NEW.",
+   "con": "creative:ui_morph",
+   "como": "ui_morph: una misma tarjeta UI se transforma sin cortes entre botón, aviso, tarjeta y switch",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "charlie947/motion-graphics-skills",
@@ -2343,10 +2343,10 @@
     "le pregunté a la IA",
     "DM me"
    ],
-   "con": "nuevo",
-   "como": "Crear componente de chat animado con burbujas, indicador de escribiendo y ticks sincronizados.",
+   "con": "creative:chat",
+   "como": "chat: chat móvil con cabecera de contacto, puntos de escritura, burbujas que empujan y checks azules",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "nexu-io/openmotion",
@@ -2380,10 +2380,10 @@
     "atajo de teclado",
     "watch what happens"
    ],
-   "con": "nuevo",
-   "como": "Construir sistema de cursor simulado con ondas de clic, seguimiento de zoom por zonas y badge de teclas.",
+   "con": "creative:cursor_demo",
+   "como": "cursor_demo: demo de producto sobre una captura: el cursor pulsa, escribe y la cámara acerca",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "heygen-com/hyperframes",
@@ -2474,10 +2474,10 @@
     "vibe coding",
     "mira lo que genera"
    ],
-   "con": "nuevo",
-   "como": "Construir módulo IDE y barra de prompt con streaming de código, tool calls y transición al resultado.",
+   "con": "creative:code_editor",
+   "como": "code_editor: editor de código oscuro con pestaña, números de línea, colores de sintaxis y línea destacada / prompt: asistente IA: barra de prompt que se escribe, envío, pasos con spinner a check y respuesta",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "ythx-101/live-panel-skill",
@@ -2521,10 +2521,10 @@
     "dentro de la plataforma",
     "no messy recording"
    ],
-   "con": "nuevo",
-   "como": "Construir kit de maquetas UI vectoriales animadas (navegador, escritorio, botones y conectores).",
+   "con": "creative:browser",
+   "como": "browser: ventana de navegador limpia con barra de dirección, titular, botón pulsado y tarjetas",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "digitalsamba/agent-video-toolkit",
@@ -2563,10 +2563,10 @@
     "te envío el enlace",
     "browser demo"
    ],
-   "con": "nuevo",
-   "como": "Falta reencuadrar grabaciones de pantalla siguiendo el cursor, con la persona en recuadro.",
+   "con": "creative:screen_follow",
+   "como": "screen_follow: recorrido 9:16 con paneo y zoom suave por una pantalla ancha o alta, con presentador en esquina. Límite: la captura debe tener buena resolución para el zoom",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "puntorigen/avatar-skills",
@@ -2627,10 +2627,10 @@
     "install",
     "CLI tool"
    ],
-   "con": "nuevo",
-   "como": "Construir emulador animado de terminal con ritmo de escritura humano, colores ANSI y spinner.",
+   "con": "creative:terminal",
+   "como": "terminal: terminal oscura con comandos escritos a ritmo humano, cursor parpadeante, salidas en color y scroll",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "iart-ai/motion-skills",
@@ -2716,10 +2716,10 @@
     "CDN",
     "slow loading"
    ],
-   "con": "nuevo",
-   "como": "Construir interfaz simulada de reproductor con barra de carga/búfer, spinner y medidor de bitrate.",
+   "con": "creative:player",
+   "como": "player: reproductor multimedia con barra de progreso, tiempo, spinner de carga y caída de calidad",
    "valor": 1,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "srvjha/reel-animated-explainer",
@@ -2998,10 +2998,10 @@
     "mientras te muestro",
     "let's test this"
    ],
-   "con": "nuevo",
-   "como": "Falta la persona en burbuja circular sobre la demostración; se puede montar a mano en FilmCraft.",
+   "con": "creative:pip_demo",
+   "como": "pip_demo: el presentador se encoge a un círculo en la esquina para mostrar una demo y puede volver a pantalla completa",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "HeyChengC/wallstreet-explainer",
@@ -3022,6 +3022,39 @@
      "repo": "srvjha/reel-animated-explainer",
      "skill": "pip-grid",
      "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Objeto que responde a la mano",
+   "cat": "persona",
+   "que": "Un objeto, carta o palabra que la mano lanza, atrapa, coloca o golpea, con el sonido de su material.",
+   "cuando": [
+    "cuando la frase nombra una acción y la mano la representa: descartar, traer, dejar, golpear"
+   ],
+   "senales": [
+    "discard",
+    "let it go",
+    "don't buy",
+    "bring",
+    "leave it",
+    "drop",
+    "throw it away",
+    "pick one",
+    "deja",
+    "trae",
+    "descarta",
+    "suelta"
+   ],
+   "con": "creative:hand_object",
+   "como": "creative:hand_object con el momento en la palabra y gesture true; solo si analyze_gestures confirma el gesto.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "hand_object",
+     "license": "propia"
     }
    ]
   },
@@ -3193,10 +3226,10 @@
     "cuatro bloques",
     "inside the ecosystem"
    ],
-   "con": "nuevo",
-   "como": "Construir layout animado tipo bento grid que escale y reubique la cámara del hablante en celdas.",
+   "con": "creative:bento",
+   "como": "bento: rejilla bento: el presentador en celda redondeada que se reacomoda al llegar de 2 a 4 tarjetas",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "srvjha/reel-animated-explainer",
@@ -3395,10 +3428,10 @@
     "en segundos",
     "watch how fast"
    ],
-   "con": "nuevo",
-   "como": "El motor no ajusta cortes al compás ni cambia la velocidad; se hace a mano en FilmCraft.",
+   "con": "creative:beat_montage",
+   "como": "beat_montage: montaje de clips cortados al compás, con rampa de velocidad, golpe de zoom y destello. Límite: hay que indicar el BPM; no lo detecta de la música",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "parcial",
    "fuentes": [
     {
      "repo": "iart-ai/motion-design-skills",
@@ -3437,10 +3470,10 @@
     "lo más duro",
     "todo empezó cuando"
    ],
-   "con": "nuevo",
-   "como": "Faltan bandas de cine y color cinematográfico; el ritmo pausado ya sale con pacing calmado.",
+   "con": "creative:cinema",
+   "como": "cinema: ritmo cinematográfico: bandas negras, etalonaje cálido o frío, grano fino, zoom lento y subtítulo serif",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Viprasol-Tech/claude-video-editing-skills",
@@ -3580,10 +3613,10 @@
     "audio clip",
     "podcast quote"
    ],
-   "con": "nuevo",
-   "como": "Construir visualizador de espectro/amplitud reactivo al volumen del clip de audio con barra de progreso.",
+   "con": "creative:voice_wave",
+   "como": "voice_wave: onda que se mueve con la voz real, con una frase y la barra de progreso, como una nota de voz o un podcast",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "iart-ai/youtube-video-skills",
@@ -4037,10 +4070,10 @@
     "en el recibo",
     "someone wrote"
    ],
-   "con": "nuevo",
-   "como": "Crear biblioteca de plantillas de soportes cotidianos (recibo, búsqueda, prensa, libreta) con texto editable.",
+   "con": "creative:phrase_supports",
+   "como": "phrase_supports: frase contada en 2 a 4 soportes reales (buscador, ticket, periódico, cuaderno, post-it, cartel)",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "abdullohazis/inimotion-lyrics",
@@ -4128,10 +4161,10 @@
     "lanzamiento",
     "decrypted"
    ],
-   "con": "nuevo",
-   "como": "Construir generadores de texto decodificador, split-flap, máquina de escribir y shader glitch RGB.",
+   "con": "creative:text_decode",
+   "como": "text_decode: palabras grandes con efecto glitch, decodificado, máquina de escribir o panel de aeropuerto",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "GordenSun/react-bits-video",
@@ -4170,10 +4203,10 @@
     "design",
     "next chapter"
    ],
-   "con": "nuevo",
-   "como": "Añadir soporte para fuentes variables animadas, texto sobre curvas SVG y matriz de puntos.",
+   "con": "creative:kinetic_type",
+   "como": "kinetic_type: tipografía cinética palabra a palabra con pesos variables, énfasis ancho y diseño en pila o curva",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "iart-ai/kinetic-typography-skills",
@@ -4303,10 +4336,10 @@
     "ahora veamos",
     "meanwhile"
    ],
-   "con": "nuevo",
-   "como": "El motor corta en seco; estas transiciones se añaden a mano en FilmCraft.",
+   "con": "creative:push_transition",
+   "como": "push_transition: transición whip-push con desenfoque direccional, zoom 12% y paralaje 2.5D alternando direcciones",
    "valor": 3,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "heygen-com/hyperframes",
@@ -4483,10 +4516,10 @@
     "abro la terminal",
     "switching to my screen"
    ],
-   "con": "nuevo",
-   "como": "Implementar efecto de deformación tipo genio macOS para abrir y minimizar ventanas sobre la toma.",
+   "con": "creative:genie",
+   "como": "genie: efecto genio macOS: el presentador se absorbe en un ícono del dock revelando una ventana y puede volver",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "srvjha/reel-animated-explainer",
@@ -4510,10 +4543,10 @@
     "si miras de cerca",
     "deep dive"
    ],
-   "con": "nuevo",
-   "como": "Construir transición combinada de lente lupa con aumento interno y deformación page-peel hacia collage.",
+   "con": "creative:magnifier",
+   "como": "magnifier: lupa que recorre una imagen en 1 a 4 paradas y luego la página se despega revelando al presentador",
    "valor": 2,
-   "hoy": "nuevo",
+   "hoy": "listo",
    "fuentes": [
     {
      "repo": "Safiullah-Rahu/claude-video-skills",

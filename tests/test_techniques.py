@@ -41,7 +41,7 @@ class Techniques(unittest.TestCase):
                 ready = techniques.resolve(p, words_of(mod.SAMPLE), 0, 6.0, HAND)
                 self.assertEqual(techniques.validate(ready), [])
                 cues = techniques.cues({k: v for k, v in ready.items()})
-                self.assertTrue(all(sound in sfx_library.MOMENTS for _, sound in cues), cues)
+                self.assertTrue(all(sound in sfx_library.MOMENTS or sound in sfx_library.sounds() for _, sound in cues), cues)
                 self.assertTrue(all(0 <= t <= 6.5 for t, _ in cues), cues)
                 self.assertTrue(techniques.moments(ready))
 

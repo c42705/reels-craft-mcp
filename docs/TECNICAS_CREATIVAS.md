@@ -87,23 +87,8 @@ De 681 repositorios listados, 577 tenían skills utilizables (2.009). Quedaron 1
 
 - Las descripciones son propias. No se copió código ni texto; las fuentes y sus licencias quedan anotadas.
 - La selección se hizo leyendo la descripción de cada skill, no su código.
-- `hoy` dice si ya se puede hacer: listo 39, parcial 37, nuevo 51.
+- `hoy` dice si ya se puede hacer. Las 51 que faltaban se construyeron: `docs/PENDIENTES_TECNICAS.md`.
 - La skill creativa lo consulta frase por frase con `search_creative_index`.
-
-### Lo que más repiten las fuentes y aún no tenemos
-
-| Técnica | Skills que la usan | Qué haría falta |
-|---|---|---|
-| Diagramas de nodos, sistemas y paquetes de datos | 7 | Construir graficador técnico de nodos, hilos, token buckets, sobres de datos y visores JSON. |
-| Maquetación de revista editorial y citas | 6 | Falta una plantilla de página editorial con cabecera, cita y fuente; presenter:panel solo hace barras. |
-| Globo terráqueo y mapas 3D con rutas | 5 | Construir motor cartográfico 3D con texturas satelitales, fronteras vectoriales, arcos geodésicos y vuelo de cámara. |
-| Gráficos animados de línea, barras y dona | 5 | Construir graficador de líneas, barras y dona con etiqueta seguidora, pines de hito y pie de fuente. |
-| Capturas web o de app con foco y checklist | 5 | Falta una plantilla de captura de pantalla con foco, zoom y lista. |
-| Cursor animado con auto-zoom, ondas y atajos | 5 | Construir sistema de cursor simulado con ondas de clic, seguimiento de zoom por zonas y badge de teclas. |
-| IDE, código y flujo de prompt o agente IA | 5 | Construir módulo IDE y barra de prompt con streaming de código, tool calls y transición al resultado. |
-| Diagrama de flujo y estados con trazo vivo | 4 | Desarrollar motor de diagramas animados de trazo manual con carriles, nodos y pulsos luminosos. |
-| Componentes y tarjetas UI con transiciones continuas | 4 | Construir componentes UI modulares aislados con morfing de estado y tarjetas de insignia NEW. |
-| Interfaz limpia reconstruida con cursor y ventanas | 4 | Construir kit de maquetas UI vectoriales animadas (navegador, escritorio, botones y conectores). |
 
 ## Los efectos siguen las manos
 

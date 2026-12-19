@@ -38,7 +38,7 @@ def _num(v: float) -> str:
     return f"{v:g}"
 
 
-def _frames(vals: List[Any], times: List[float], dur: float = 0.5) -> List[Any]:
+def _frames(vals: List[Any], times: List[float], dur: float = 0.45) -> List[Any]:
     out = [(times[0], vals[0])]
     for i in range(1, len(vals)):
         out += [(times[i], vals[i - 1]), (times[i] + dur, vals[i])]
@@ -51,20 +51,20 @@ def build(k: Board, p: Dict[str, Any]) -> None:
     times = p.get("times") or [0.4 + i * (k.d - 1.6) / max(1, m - 1) for i in range(m)]
     k.bg("ink", line="#1E2A44")
     for i, (period, t) in enumerate(zip(periods, times)):
-        lab = k.label(period, (300, 300), (420, 110), 84, WHITE, align="left", style="Black", name=f"Periodo · {period}")
+        lab = k.label(period, (310, 290), (440, 120), 104, k.b["accent"], align="left", style="Black", name=f"Periodo · {period}")
         k.pop(lab, t)
         if i + 1 < m:
             k.keys(lab, "transform/opacity", [(times[i + 1] - 1 / 30, 100), (times[i + 1], 0)], ease=0)
-    top, bottom = 400, 1180
+    top, bottom = 395, 1195
     row_h = (bottom - top) / n
-    bar_h = min(84, row_h * 0.62)
-    x0, max_w = 340, 470
+    bar_h = min(92, row_h * 0.64)
+    x0, max_w, lbl_x = 365, 480, 215
     max_val = max(max(it["values"]) for it in items) or 1
     decimals = 0 if all(float(v).is_integer() for it in items for v in it["values"]) else 1
     for j, it in enumerate(items):
         color = it.get("color") or PALETTE[j % len(PALETTE)]
         vals = it["values"]
-        ws = [max(8, max_w * v / max_val) for v in vals]
+        ws = [max(10, max_w * v / max_val) for v in vals]
         ys = []
         for i in range(m):
             order = sorted(range(n), key=lambda q: (-items[q]["values"][i], q))
@@ -76,13 +76,17 @@ def build(k: Board, p: Dict[str, Any]) -> None:
         k.keys(bar, "transform/anchor", _frames([[-w / 2, 0] for w in ws], times))
         k.keys(bar, "transform/position", _frames([[x0, y] for y in ys], times))
         k.pop(bar, times[0])
-        k.slide(k.label(it["label"], (205, ys[0]), (230, 80), 34, WHITE, align="left", lines=2), times[0], dx=-60, dy=0)
-        val = k.label(_num(vals[0]), (x0 + ws[0] + 85, ys[0]), (150, 70), 44, WHITE, style="Black", name=f"Valor · {it['label']}")
-        k.keys(val, "transform/position", _frames([[x0 + w + 85, y] for w, y in zip(ws, ys)], times))
+        lbl = k.label(it["label"], (lbl_x, ys[0]), (250, 88), 42, WHITE, align="right", lines=2, name=f"TXT · {it['label']}")
+        lx0, ly0 = k.spot(lbl)[:2]
+        k.keys(lbl, "transform/position", _frames([[lx0, y + (ly0 - ys[0])] for y in ys], times))
+        k.pop(lbl, times[0])
+        val = k.label(_num(vals[0]), (x0 + ws[0] + 82, ys[0]), (124, 72), 50, WHITE, align="left", style="Black", name=f"Valor · {it['label']}")
+        vx0, vy0 = k.spot(val)[:2]
+        k.keys(val, "transform/position", _frames([[vx0 + (w - ws[0]), y + (vy0 - ys[0])] for w, y in zip(ws, ys)], times))
         k.pop(val, times[0])
         parts = [f"{vals[0]:g}"]
         for i in range(1, m):
-            parts.append(f"({vals[i] - vals[i - 1]:g})*ease(time,{times[i]:.3f},{times[i] + 0.5:.3f},0,1)")
+            parts.append(f"({vals[i] - vals[i - 1]:g})*ease(time,{times[i]:.3f},{times[i] + 0.45:.3f},0,1)")
         k.expr(val, "text/sourceText", f"({'+'.join(parts)}).toFixed({decimals})")
 
 

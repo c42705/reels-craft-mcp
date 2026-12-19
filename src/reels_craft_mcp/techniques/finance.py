@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Sequence
 
-from reels_craft_mcp.techniques.kit import WHITE, Board
+from reels_craft_mcp.techniques.kit import GREY, WHITE, Board
 
 ABOUT = "cotización, calculadora o reparto de un presupuesto en partes proporcionales"
 WHEN = "muestra una cifra financiera, un cálculo o cómo se reparte un total"
@@ -83,8 +83,8 @@ def _ticker(k: Board, p: Dict[str, Any]) -> None:
     col = k.b["accent"] if up else "#E5383B"
     k.bg("ink", line="#1E2A44")
     if p.get("label"):
-        k.slide(k.label(p["label"], (540, 280), (860, 70), 48, "#C9D3E6"), on, dy=-40)
-    big = k.label(_money(price, cur), (540, 430), (860, 160), 120, WHITE, style="Black", name="TXT · Precio")
+        k.slide(k.label(p["label"], (540, 280), (860, 70), 50, "#C9D3E6"), on, dy=-40)
+    big = k.label(_money(price, cur), (540, 430), (860, 160), 124, WHITE, style="Black", name="TXT · Precio")
     k.count(big, on, 1.2, price - change, price, decimals=_dec(price), prefix=cur)
     k.pop(big, on)
     if up:
@@ -93,7 +93,7 @@ def _ticker(k: Board, p: Dict[str, Any]) -> None:
         k.arrow("Flecha · baja", (380, 530), (380, 610), col, 12, at=on + 0.9, dur=0.3, head=36)
     prev = price - change
     pct = change / prev * 100 if prev else 0
-    k.slide(k.label(f"{'+' if up else ''}{pct:.1f}%", (640, 570), (400, 80), 64, col, align="left", style="Black", name="TXT · Cambio"), on + 1.0, dx=60, dy=0)
+    k.slide(k.label(f"{'+' if up else ''}{pct:.1f}%", (640, 570), (400, 80), 68, col, align="left", style="Black", name="TXT · Cambio"), on + 1.0, dx=60, dy=0)
     n, start = 10, price - change
     amp = max(abs(change), abs(price) * 0.05, 1) * 0.18
     vals = [start + change * i / (n - 1) + amp * math.sin(i * 1.9) * (1 if i < n - 1 else 0) for i in range(n)]
@@ -104,15 +104,15 @@ def _ticker(k: Board, p: Dict[str, Any]) -> None:
     for gy in (720, 910, 1100):
         k.line("Guía", [(90, gy), (990, gy)], "#1E2A44", 2)
     k.line("Línea · precio", pts, col, 10, at=on + 0.2, dur=1.2, smooth=True)
-    k.pop(k.dot("Punto · precio", pts[-1], 30, col, stroke=WHITE, width=6), on + 1.4)
+    k.pop(k.dot("Punto · precio", pts[-1], 32, col, stroke=WHITE, width=6), on + 1.4)
 
 
 def _calculator(k: Board, p: Dict[str, Any]) -> None:
     expr, result, on = p["expression"], p["result"], p.get("on", 0.4)
     k.bg("ink", line="#1E2A44")
     k.box("Pantalla", (540, 360), (900, 220), "#0F1B33", radius=24, stroke="#2E4A7A", width=3)
-    e = k.label(expr, (540, 320), (840, 80), 56, WHITE, align="right", style="Bold", name="TXT · Expresión")
-    res = k.label(_money(result, ""), (540, 420), (840, 100), 84, k.b["accent"], align="right", style="Black", name="TXT · Resultado")
+    e = k.label(expr, (540, 315), (840, 80), 56, WHITE, align="right", style="Bold", name="TXT · Expresión")
+    res = k.label(_money(result, ""), (540, 420), (840, 100), 86, k.b["accent"], align="right", style="Black", name="TXT · Resultado")
     rows = [["C", "±", "%", "÷"], ["7", "8", "9", "×"], ["4", "5", "6", "-"], ["1", "2", "3", "+"], ["0", ".", "="]]
     x0, y0, gap = 90, 500, 16
     kw, kh = (900 - 3 * gap) / 4, (700 - 4 * gap) / 5
@@ -145,44 +145,71 @@ def _calculator(k: Board, p: Dict[str, Any]) -> None:
     k.pop(res, res_at)
 
 
-def _run(k: Board, dot: int, xa: float, xb: float, y: float, start: float) -> None:
-    travel, pause = 0.9, 0.35
-    pos, op, t = [], [], start
-    while t < k.d - 0.2:
-        pos += [(t, [xa, y]), (t + travel, [xb, y])]
-        op += [(t, 100), (t + travel, 100), (t + travel + 0.02, 0), (t + travel + pause, 0), (t + travel + pause + 0.02, 100)]
-        t += travel + pause + 0.04
-    if pos:
-        k.keys(dot, "transform/position", pos, ease=0)
-        k.keys(dot, "transform/opacity", op, ease=0)
+def _bezier(x0: float, y0: float, x1: float, y1: float, steps: int = 12) -> List[List[float]]:
+    dx = (x1 - x0) * 0.55
+    c1x, c2x = x0 + dx, x1 - dx
+    pts = []
+    for i in range(steps + 1):
+        u = i / steps
+        m = 1 - u
+        x = m**3 * x0 + 3 * m**2 * u * c1x + 3 * m * u**2 * c2x + u**3 * x1
+        y = m**3 * y0 + 3 * m**2 * u * y0 + 3 * m * u**2 * y1 + u**3 * y1
+        pts.append([x, y])
+    return pts
+
+
+def _pulse(k: Board, dot: int, pts: Sequence[Sequence[float]], start: float) -> None:
+    travel, pause = 0.75, 0.4
+    pos, op, t = [(0.0, list(pts[0]))], [(0.0, 0)], start
+    n = len(pts) - 1
+    while t < k.d - 0.3:
+        for idx, pt in enumerate(pts):
+            pos.append((t + travel * idx / n, list(pt)))
+        op += [(t - 1 / 30, 0), (t, 100), (t + travel, 100), (t + travel + 0.04, 0)]
+        t += travel + pause
+    k.keys(dot, "transform/position", pos, ease=0)
+    k.keys(dot, "transform/opacity", op, ease=0)
 
 
 def _flow(k: Board, p: Dict[str, Any]) -> None:
     total, parts, cur, on = p["total"], p["parts"], p.get("currency", ""), p.get("on", 0.4)
     k.bg("ink", line="#1E2A44")
     if p.get("label"):
-        k.slide(k.label(p["label"], (540, 270), (860, 70), 48, "#C9D3E6"), on, dy=-40)
-    big = k.label(_money(total, cur), (540, 370), (860, 140), 110, k.b["accent"], style="Black", name="TXT · Total")
+        k.slide(k.label(p["label"], (540, 265), (860, 65), 46, "#C9D3E6"), on, dy=-30)
+    big = k.label(_money(total, cur), (540, 345), (860, 120), 104, k.b["accent"], style="Black", name="TXT · Total")
     k.count(big, on, 0.8, 0, total, decimals=_dec(total), prefix=cur)
     k.pop(big, on)
+    trunk_x, trunk_w, trunk_h = 155, 88, 460
+    trunk_top = 825 - trunk_h / 2
+    k.pop(k.box("Tronco · Marco", (trunk_x, 825), (trunk_w + 4, trunk_h + 4), "#0F1B33", radius=6, stroke="#2E4A7A", width=3), on + 0.1)
     n = len(parts)
-    top, bottom = 500, 1160
-    slot = (bottom - top) / n
-    band_h = min(84, slot * 0.55)
-    x0, max_w = 310, 500
+    y_cursor = trunk_top
+    card_top, card_bot = 480, 1170
+    slot = (card_bot - card_top) / n
+    card_h = min(124, slot - 16)
     for i, pt in enumerate(parts):
-        t = pt.get("on", on + 0.8 + i * 0.3)
-        y = top + (i + 0.5) * slot
-        w = max(12, max_w * pt["amount"] / total)
+        t = pt.get("on", on + 0.7 + i * 0.3)
         col = PALETTE[i % len(PALETTE)]
-        band = k.box(f"Banda · {pt['label']}", (x0, y), (w, band_h), col, radius=14)
-        k.grow(band, t, 0.5, axis="x")
-        k.show(k.label(pt["label"], (195, y), (200, 80), 34, WHITE, align="left", lines=2), t)
-        k.slide(k.label(_money(pt["amount"], cur), (905, y), (170, 60), 40, WHITE, align="left", style="Black"), t + 0.2, dx=40, dy=0)
-        for d in range(2):
-            dot = k.dot(f"Moneda · {pt['label']} {d}", (x0 + 12, y), 18, WHITE)
-            k.set(dot, "transform/opacity", 0)
-            _run(k, dot, x0 + 12, max(x0 + 20, x0 + w - 12), y, t + 0.6 + d * 0.45)
+        frac = pt["amount"] / total
+        bh = max(18, trunk_h * frac)
+        sy = y_cursor + bh / 2
+        y_cursor += bh
+        dy = card_top + (i + 0.5) * slot
+        seg = k.box(f"Tronco · {pt['label']}", (trunk_x, sy), (trunk_w, bh + 1), col, radius=0)
+        k.grow(seg, on + 0.25 + i * 0.08, 0.35, axis="y")
+        pts = _bezier(trunk_x + trunk_w / 2, sy, 560, dy)
+        band = k.line(f"Banda · {pt['label']}", pts, col, bh, at=t, dur=0.5, smooth=True)
+        k.set(band, "contents/group/contents/stroke/cap", 0)
+        card = k.box(f"Destino · {pt['label']}", (772, dy), (424, card_h), "#0F1B33", radius=16, stroke=col, width=3)
+        k.pop(card, t + 0.3)
+        lbl = k.label(pt["label"], (704, dy), (252, 82), 38, WHITE, align="left", lines=2)
+        amt = k.label(_money(pt["amount"], cur), (906, dy - 16), (130, 52), 38, col, align="right", style="Black")
+        pct = k.label(f"{round(100 * frac)}%", (906, dy + 28), (130, 36), 30, GREY, align="right", style="Bold")
+        for layer in (lbl, amt, pct):
+            k.show(layer, t + 0.35)
+        dot = k.dot(f"Flujo · {pt['label']}", pts[0], min(18, bh * 0.45), WHITE)
+        k.set(dot, "transform/opacity", 0)
+        _pulse(k, dot, pts, t + 0.55)
 
 
 def build(k: Board, p: Dict[str, Any]) -> None:
@@ -198,4 +225,4 @@ def cues(p: Dict[str, Any]) -> List[Any]:
         step = min(0.22, max(0.08, (p.get("duration", 6) * 0.4) / max(1, len(expr))))
         return [(on, "teclado"), (on + len(expr) * step + 0.25, "acierto")]
     parts = p.get("parts") or []
-    return [(on, "dinero")] + [(pt.get("on", on + 0.8 + i * 0.3), "clic") for i, pt in enumerate(parts[:4])]
+    return [(on, "dinero")] + [(pt.get("on", on + 0.7 + i * 0.3), "clic") for i, pt in enumerate(parts[:4])]

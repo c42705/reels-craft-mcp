@@ -18,12 +18,12 @@ FIELDS = {
 }
 SAMPLE = {
     "surface": "notebook",
-    "title": "Plan de lanzamiento",
+    "title": "Launch plan",
     "notes": [
-        {"text": "Define el problema en una frase", "icon": "bulb", "on": 1.0},
-        {"text": "Prueba con cinco usuarios", "icon": "check", "on": 2.0},
-        {"text": "Mide y ajusta cada semana", "icon": "arrow", "on": 3.0},
-        {"text": "Evita lanzar sin datos", "icon": "cross", "on": 4.0},
+        {"text": "Say the problem in one line", "icon": "bulb", "on": 1.0},
+        {"text": "Test with five users", "icon": "check", "on": 2.0},
+        {"text": "Measure every week", "icon": "arrow", "on": 3.0},
+        {"text": "Never launch blind", "icon": "cross", "on": 4.0},
     ],
     "circle": 2,
     "circleOn": 4.8,

@@ -35,39 +35,42 @@ def verify(p: Dict[str, Any]) -> List[str]:
 def build(k: Board, p: Dict[str, Any]) -> None:
     days, unit, tasks = p["days"], p["unit"], p["tasks"]
     k.bg("ink", line="#1E2A44")
-    cx, cy, r = 280, 540, 160
-    ring_start, ring_dur = 0.3, min(2.5, k.d * 0.45)
-    k.line("Anillo · fondo", k.arc((cx, cy), r, 0, 360, 60), "#2E4A7A", 28, smooth=True)
-    arc = k.line("Anillo · tiempo", k.arc((cx, cy), r, 0, 360, 60), k.b["accent"], 28, smooth=True)
+    cx, cy, r = 540, 445, 195
+    ring_start, ring_dur = 0.25, min(2.4, k.d * 0.42)
+    k.line("Anillo · fondo", k.arc((cx, cy), r, 0, 360, 60), "#2E4A7A", 32, smooth=True)
+    arc = k.line("Anillo · tiempo", k.arc((cx, cy), r, 0, 360, 60), k.b["accent"], 32, smooth=True)
     k.draw(arc, ring_start, ring_dur)
-    num = k.label(f"{days:g}", (cx, cy - 20), (260, 120), 100, WHITE, style="Black", name="TXT · Días")
+    num = k.label(f"{days:g}", (cx, cy - 22), (300, 145), 132, WHITE, style="Black", name="TXT · Días")
     k.count(num, ring_start, ring_dur, 0, days, decimals=0 if float(days).is_integer() else 1)
     k.pop(num, ring_start)
-    k.slide(k.label(unit, (cx, cy + 90), (300, 60), 38, GREY), ring_start + 0.1, dy=30)
-    px, pw = 785, 380
-    bottom, bh, gap = 1180, 90, 12
-    n = len(tasks)
+    k.slide(k.label(unit, (cx, cy + 78), (280, 60), 42, GREY, style="Bold"), ring_start + 0.1, dy=24)
+    px, pw = 540, 700
+    bottom, gap, n = 1220, 12, len(tasks)
+    bh = min(102, (500 - (n - 1) * gap) / n)
     ons = [t.get("on", 0.5 + i * min(0.8, (k.d - 1.8) / max(1, n - 1))) for i, t in enumerate(tasks)]
     limit_on = p.get("limitOn")
     limit_count = max(1, n - 2)
     limit_y = bottom - limit_count * (bh + gap) + gap / 2
-    if limit_on is not None:
-        k.line("Límite", [(580, limit_y), (990, limit_y)], "#E5383B", 5, at=0.3, dur=0.4, dash=(16, 10))
-        k.show(k.label("Límite", (520, limit_y), (120, 40), 34, "#E5383B", align="right"), 0.4)
+    blocks = []
     for i, (task, on) in enumerate(zip(tasks, ons)):
         y = bottom - bh / 2 - i * (bh + gap)
         col = PALETTE[i % len(PALETTE)]
-        block = k.box(f"Tarea · {task['text']}", (px, y), (pw, bh), col, radius=16, shadow=True)
-        txt = k.label(task["text"], (px, y), (pw - 30, bh - 12), 36, WHITE, lines=2, name=f"TXT · {task['text']}")
+        block = k.box(f"Tarea · {task['text']}", (px, y), (pw, bh), col, radius=18, shadow=True)
+        txt = k.label(task["text"], (px, y), (pw - 48, bh - 14), 44, WHITE, lines=2, name=f"TXT · {task['text']}")
         k.carry(block, txt)
-        k.keys(block, "transform/position", [(on, [px, y - 520]), (on + 0.34, [px, y + 10]), (on + 0.48, [px, y - 4]), (on + 0.6, [px, y])])
+        k.keys(block, "transform/position", [(on, [px, y - 130]), (on + 0.28, [px, y + 8]), (on + 0.42, [px, y])])
         k.show(block, on)
-        if limit_on is not None:
+        k.show(txt, on)
+        blocks.append((block, col))
+    if limit_on is not None:
+        k.line("Límite", [(130, limit_y), (950, limit_y)], "#E5383B", 5, at=0.3, dur=0.4, dash=(18, 10))
+        k.show(k.label("Limit", (155, limit_y - 28), (120, 42), 34, "#E5383B", align="left", style="Black"), 0.35)
+        for block, col in blocks:
             k.keys(block, "contents/group/contents/fill/color", [(limit_on, col), (limit_on + 0.25, "#E5383B")])
 
 
 def cues(p: Dict[str, Any]) -> List[Any]:
-    out = [(0.3, "barrido")]
+    out = [(0.25, "barrido")]
     ons = [t.get("on", 0.5 + i * 0.8) for i, t in enumerate(p["tasks"])]
     out += [(t, "golpe") for t in ons[:4]]
     if p.get("limitOn") is not None:
