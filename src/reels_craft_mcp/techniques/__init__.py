@@ -22,6 +22,7 @@ from types import ModuleType
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 FPS = 30
+COMMON = ("technique", "duration", "speaker", "background")  # accepted by every technique
 COLOR = re.compile(r"#[0-9a-fA-F]{6}$")
 
 
@@ -87,10 +88,12 @@ def validate(p: Dict[str, Any]) -> List[str]:
     mod = catalog().get(str(p.get("technique")))
     if not mod:
         return [f"technique debe ser una de: {', '.join(catalog())}"]
-    params = {k: v for k, v in p.items() if k not in ("technique", "duration", "speaker")}
+    params = {k: v for k, v in p.items() if k not in COMMON}
     errors = check(mod.FIELDS, params)
     if p.get("speaker") not in (None, False, "left", "center", "right"):
         errors.append("speaker: usa left, center, right o false (sin la cara de la persona)")
+    if p.get("background") is not None:
+        errors += _value("color", p["background"], "background")
     return errors or (list(mod.verify(params)) if hasattr(mod, "verify") else [])
 
 
@@ -191,7 +194,8 @@ def build(ec: Any, name: str, p: Dict[str, Any], brand: Dict[str, str], find: Ca
     ec.run("comp.new", name=name, width=W, height=H, frameRate=FPS, duration=round(p["duration"] * FPS) / FPS)
     board = Board(ec, p["duration"], media or {}, brand, top, chin or top + 520, find)
     board.levels = list(levels)
-    catalog()[p["technique"]].build(board, {k: v for k, v in p.items() if k not in ("technique", "duration", "speaker")})
+    board.backdrop = p.get("background")
+    catalog()[p["technique"]].build(board, {k: v for k, v in p.items() if k not in COMMON})
     if media and not needs_person(p) and p.get("speaker") is not False:
         board.speaker(str(p.get("speaker") or "center"), shrink=getattr(catalog()[p["technique"]], "SHRINK", True))
 

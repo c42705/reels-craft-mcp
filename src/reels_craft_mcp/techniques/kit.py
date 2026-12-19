@@ -20,11 +20,16 @@ SERIF = "Noto Serif Display"
 
 class Board(Kit):
     levels: List[float] = []
+    backdrop: Optional[str] = None  # colour chosen by the plan for this video
 
     # --- backgrounds -------------------------------------------------------------------------------------------
     def bg(self, style: str = "ink", line: Optional[str] = None) -> int:
         """Full background. ``ink``, ``paper``, ``brand``, ``black`` or a colour; ``line`` adds a soft grid of that colour."""
         color = {"ink": INK, "paper": PAPER, "brand": self.b["background"], "black": "#000000"}.get(style, style)
+        if self.backdrop:
+            if _dark(self.backdrop) != _dark(color):
+                raise ValueError(f"background: esta técnica necesita un fondo {'oscuro' if _dark(color) else 'claro'} para que se lean los textos")
+            color = self.backdrop
         layer = self.solid("Fondo", color)
         if line:
             for n, (pts, rep, off) in enumerate(((((0, 0), (0, H)), W // 120, [120, 0]), (((0, 0), (W, 0)), H // 120, [0, 120]))):

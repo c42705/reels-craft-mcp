@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from reels_craft_mcp import creative_index, gestures, presenter_fx as fx, sfx_library as sfx  # noqa: E402
+from reels_craft_mcp import creative_index, gestures, presenter_fx as fx, sfx_library as sfx, techniques  # noqa: E402
 
 WORDS = [{"word": "discard", "start": 32.8, "end": 33.1}, {"word": "drama", "start": 33.4, "end": 33.9}]
 SWIPE = {"start": 33.5, "peak": 33.6, "end": 33.8, "from": [0.55, 0.8], "to": [0.82, 0.63], "size": 0.4, "speed": 2.0, "direction": "up-right", "fingers": 4}
@@ -76,7 +76,7 @@ class CreativeIndex(unittest.TestCase):
         others = {"scene", "broll", "sfx", "captions", "corte", "guion", "nuevo", "title", "list", "counter", "comparison", "steps", "callout"}
         for e in creative_index.load():
             kind, _, technique = e["con"].partition(":")
-            self.assertTrue(technique in fx.TECHNIQUES if kind == "presenter" else kind in others, e["con"])
+            self.assertTrue(technique in fx.TECHNIQUES if kind == "presenter" else technique in techniques.catalog() if kind == "creative" else kind in others, e["con"])
             self.assertEqual(e["hoy"] == "nuevo", e["con"] == "nuevo", e["tecnica"])
             self.assertTrue(e["cuando"] and e["senales"] and e["fuentes"])
 
