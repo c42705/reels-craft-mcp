@@ -12,7 +12,7 @@ Pipeline con validación humana obligatoria. La IA propone, el usuario aprueba, 
 `health_and_doctor`, `init_project`, `get_project_manifest`, `probe_media`,
 `save_edit_plan`, `preflight_check`, `approve_edit_plan`,
 `synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`,
-`export_reel`, `qa_report`, `set_music`, `add_credit`.
+`export_reel`, `qa_report`, `set_music`, `add_credit`, `search_creative_index`, `analyze_gestures`, `search_sounds`, `graphic_stills`.
 Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`, `person_cutout_alpha`,
 `auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`. Solo si el guion pide 3D: `scene3d_catalog`, `scene3d_stills`, `scene3d_render`.
 
@@ -26,6 +26,7 @@ Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`
 
 1. `init_project` con `slug`, `mode` (`raw`/`text`), `sourcePath` (solo raw), `brandKit`, `captionPreset`. Anota el `projectRoot`.
    - En modo raw, después de `init_project` y antes del plan, ejecuta `auto_cut_raw` con ese `projectDir` (ver `reel-talking-head`) para tener `segments` sobre los que mapear los beats.
+   - Antes de escribir el plan, sigue «Elegir las técnicas» (abajo).
 2. `save_edit_plan` con el `plan` (esquema abajo). Valida y lo guarda como `draft`.
 3. `preflight_check`. Si un check bloqueante falla, corrígelo antes de continuar.
 4. **Muestra el plan al usuario como tabla corta** (beats: id, intento, tiempo, tratamiento, gráfico).
@@ -73,6 +74,7 @@ beats: [                               # al menos 1; el primero debe ser hook
       "params": { ... },               # según plantilla (ver reel-motion-graphics)
       "start"?: número, "end"?: número # opcional; por defecto cubre todo el beat
     },
+    "sfx"?: [{"sound": momento|nombre, "at": segundo|{"word"}}],  # ver search_sounds
     "treatment"?: string               # opcional, descripción del tratamiento visual
   }
 ]
@@ -110,6 +112,18 @@ Intents válidos: `hook, context, point, example, number, contrast, payoff, cta`
 - `references/project-layout.md` — carpetas, pistas y reglas de versionado.
 - `references/motion-tokens.md` — tiempos de animación, captions, marca, audio.
 - `references/mcp-recipes.md` — parámetros exactos de FilmCraft/EffectCraft.
+
+## Elegir las técnicas
+
+El índice creativo reúne técnicas sacadas de cientos de skills abiertas: qué muestra cada una, cuándo la pide el guion y con qué herramienta nuestra se hace. Consúltalo, no lo leas entero.
+
+1. Define primero la idea visual del video a partir del guion completo. Cada video lleva su propio mundo.
+2. Beat por beat, `search_creative_index` con la frase que se dice o su intención («dice que algo no funciona y da la alternativa»). Pasa en `avoid` las técnicas ya usadas en este video y en los últimos.
+3. Elige la que **explique** la frase, no la más vistosa. Si ninguna ayuda, deja a la persona sola: también da ritmo.
+4. `con` indica la herramienta y `hoy` si ya sale: `listo`, o `parcial` (sale lo básico; el resto se simplifica o se afina a mano: dilo). Las que aún no existen quedan fuera salvo con `includeNew`; no las prometas, propónlas como mejora aparte.
+5. Las manos (modo raw, opcional): `analyze_gestures` lista los movimientos fuertes y la palabra de cada uno. Si un gesto ya representa lo que se dice (aparta algo, señala, junta), haz que el efecto lo siga con `{"word": "...", "gesture": true}`. Muchos gestos no significan nada: úsalo una o dos veces por video. Mira también si la persona sostiene un objeto y aprovéchalo.
+6. Si el video aún no se ha grabado, propón en el guion uno o dos gestos u objetos concretos, con la frase exacta donde van.
+7. Los gráficos `presenter` ya traen sus sonidos. Añade otros con `sfx` en el beat solo donde aporten; `search_sounds` dice qué sonido va con cada momento.
 
 ## Regla: primero lo nativo
 

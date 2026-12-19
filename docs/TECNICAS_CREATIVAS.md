@@ -81,18 +81,36 @@ El directorio «Awesome Claude Video Skills» lista 683 repositorios. Filtramos 
 
 **Siguiente tanda recomendada:** 1) sonidos de SoundKit; 2) muro de titulares, vértigo y golpe de cámara; 3) repetición deportiva (congelar y dibujar encima), que combina `freeze` y `marker`; 4) mapa con ruta y objeto que se desarma, como escenas 3D nativas.
 
-## Para la siguiente pasada: los efectos reaccionan a las manos
+## Índice creativo
 
-Comentarios del equipo (2026-12-18). Objetivo: mejorar la retención. Pendiente, aún sin construir.
+De 681 repositorios listados, 577 tenían skills utilizables (2.009). Quedaron 1.381 candidatas tras quitar repetidas; 342 describen una técnica visual, de sonido, de ritmo o de guion, y se agrupan en 122 técnicas. Con cinco propias que faltaban, el índice tiene 127: `skills/reels-craft/references/indice-creativo.json`.
 
-- **Gestos:** tener en cuenta el movimiento de las manos al elegir el efecto y su momento. Ejemplo del equipo: cuando habla de cosas que se van y hace un gesto con la mano, ese gesto debería mandarlas «a volar».
-- **Objetos en la mano (props):** si la persona sostiene algo, integrarlo en la elección del efecto.
+- Las descripciones son propias. No se copió código ni texto; las fuentes y sus licencias quedan anotadas.
+- La selección se hizo leyendo la descripción de cada skill, no su código.
+- `hoy` dice si ya se puede hacer: listo 39, parcial 37, nuevo 51.
+- La skill creativa lo consulta frase por frase con `search_creative_index`.
 
-Propuesta técnica, por validar:
+### Lo que más repiten las fuentes y aún no tenemos
 
-1. `analyze_source` detecta manos en local y guarda, por tramo, posición, dirección, velocidad y el instante de cada gesto fuerte.
-2. El agente recibe esa lista junto con la transcripción y elige técnicas que encajen con palabra **y** gesto.
-3. Los momentos del plan aceptan un ancla de gesto además de la de palabra, con su dirección: los avisos salen hacia donde va la mano.
-4. Primeras técnicas: `overload` (barrer), `orbit` (empujar el giro), `shatter` (romper con un golpe), `backdrop` (cambiar de escenario con la mano).
-5. Prueba: la escena de las ventanas que se van en el SOC_667.
-6. Guía de grabación con gestos y props sugeridos según el guion, para planearlos antes de grabar.
+| Técnica | Skills que la usan | Qué haría falta |
+|---|---|---|
+| Diagramas de nodos, sistemas y paquetes de datos | 7 | Construir graficador técnico de nodos, hilos, token buckets, sobres de datos y visores JSON. |
+| Maquetación de revista editorial y citas | 6 | Falta una plantilla de página editorial con cabecera, cita y fuente; presenter:panel solo hace barras. |
+| Globo terráqueo y mapas 3D con rutas | 5 | Construir motor cartográfico 3D con texturas satelitales, fronteras vectoriales, arcos geodésicos y vuelo de cámara. |
+| Gráficos animados de línea, barras y dona | 5 | Construir graficador de líneas, barras y dona con etiqueta seguidora, pines de hito y pie de fuente. |
+| Capturas web o de app con foco y checklist | 5 | Falta una plantilla de captura de pantalla con foco, zoom y lista. |
+| Cursor animado con auto-zoom, ondas y atajos | 5 | Construir sistema de cursor simulado con ondas de clic, seguimiento de zoom por zonas y badge de teclas. |
+| IDE, código y flujo de prompt o agente IA | 5 | Construir módulo IDE y barra de prompt con streaming de código, tool calls y transición al resultado. |
+| Diagrama de flujo y estados con trazo vivo | 4 | Desarrollar motor de diagramas animados de trazo manual con carriles, nodos y pulsos luminosos. |
+| Componentes y tarjetas UI con transiciones continuas | 4 | Construir componentes UI modulares aislados con morfing de estado y tarjetas de insignia NEW. |
+| Interfaz limpia reconstruida con cursor y ventanas | 4 | Construir kit de maquetas UI vectoriales animadas (navegador, escritorio, botones y conectores). |
+
+## Los efectos siguen las manos
+
+`analyze_gestures` encuentra los movimientos fuertes en el propio equipo (MediaPipe, opcional: `./scripts/install.sh --hands`). Un momento con `"gesture": true` ocurre en el gesto, y los avisos, la palabra rota o el fondo se mueven hacia donde va la mano.
+
+Pendiente: reconocer objetos que la persona sostiene. Por ahora los ve el agente al revisar los fotogramas.
+
+## Sonidos
+
+272 efectos CC0 de `soundza/soundkit`, nivelados para quedar bajo la voz. Se eligen por momento (papel, golpe, aviso…) y cada proyecto recibe una combinación distinta. Las pistas de música de ese repositorio no se importaron: no traían el audio.

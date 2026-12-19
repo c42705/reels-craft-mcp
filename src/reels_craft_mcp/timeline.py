@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from reels_craft_mcp import edit_plan
 from reels_craft_mcp import project_manager as pm
-from reels_craft_mcp import presenter_cutout, scene_build, scene_text
+from reels_craft_mcp import gestures, presenter_cutout, presenter_fx, scene_build, scene_text, sfx_library
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.caption_pages import paginate
 from reels_craft_mcp.craft_client import REPO_ROOT, CraftClient
@@ -234,6 +234,7 @@ class _Assembler:
                 clip = self.place(path, "V2", beat["start"], end, f"{beat['id']} · BROLL · {path.stem[:32]}")
                 self.param(clip, "scale", round(self.cover(path)[0], 2))
                 self.changes += [beat["start"], end]
+        cues = sfx_library.planned(beats, self.m.get("timelineWords") or [], gestures.on_timeline(self.m))
         for gid, g in self.m["graphics"].items():
             if gid == BACKGROUND_ID:
                 continue
@@ -242,13 +243,17 @@ class _Assembler:
             self.changes += [start, end]
             self.changes += [start + float(t) for t in g.get("reveals") or []]
             # A technique around the presenter starts as the plain shot, so its sounds go where things happen.
-            hits = [start + float(t) for t in g.get("reveals") or []] if g["template"] == "presenter" else [start]
-            free = 0.0
-            for n, at in enumerate(hits):
-                sfx = SFX_DIR / ("pop.wav" if g["template"] in ("counter", "callout") or n else "whoosh.wav")
-                if sfx.is_file() and at >= free:
-                    free = at + probe_media(sfx)["duration"]
-                    self.place(self._into_project(sfx, "sfx"), "A2", at, free, f"SFX · {sfx.stem}")
+            if g["template"] == "presenter":
+                found = g.get("cues")
+                if found is None:  # built before the sound library
+                    found = presenter_fx.cues(presenter_fx.resolve(g["params"], self.m.get("timelineWords") or [], start, end, gestures.on_timeline(self.m)))
+                cues += [(start + float(t), moment) for t, moment in found]
+                continue
+            sfx = SFX_DIR / ("pop.wav" if g["template"] in ("counter", "callout") else "whoosh.wav")
+            if sfx.is_file():
+                self.place(self._into_project(sfx, "sfx"), "A2", start, start + probe_media(sfx)["duration"], f"SFX · {sfx.stem}")
+        for clip in sfx_library.lay_out(cues, str(self.m.get("projectId") or self.root.name)):
+            self.place(self._into_project(clip["path"], "sfx"), "A2", clip["start"], clip["end"], f"SFX · {clip['name']}", clip["in"])
 
     def scene(self, scene: Dict[str, Any]) -> None:
         """Rendered 3D layers, each on its own track, and their sound."""

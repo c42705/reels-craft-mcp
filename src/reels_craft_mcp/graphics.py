@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from reels_craft_mcp import edit_plan, native_scene, presenter_fx
+from reels_craft_mcp import edit_plan, gestures, native_scene, presenter_fx
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
 from reels_craft_mcp import speech_align as sa
@@ -183,11 +183,12 @@ def human_edited(root: Path, entry: Dict[str, Any]) -> bool:
 
 def _compose(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, want: Dict[str, Any], params: Dict[str, Any], words: List[Dict[str, Any]], chin: Optional[float], brand_id: str) -> Dict[str, Any]:
     """Build one planned graphic in the open EffectCraft process, without saving it."""
+    hands = gestures.on_timeline(manifest) if manifest.get("gestures") else []
     beat, spec, (start, end) = want["beat"], want["spec"], want["range"]
     brand = BRANDS.get(brand_id, BRANDS["stargety"])
     elements = build_elements(spec["template"], params, end - start, brand_id, footage=manifest["mode"] == "raw")
-    native = native_scene.resolve(params, words, start, end) if spec["template"] == "scene" else None
-    fx = presenter_fx.resolve(params, words, start, end) if spec["template"] == "presenter" else None
+    native = native_scene.resolve(gestures.bind(params, words, hands, start, end), words, start, end) if spec["template"] == "scene" else None
+    fx = presenter_fx.resolve(params, words, start, end, hands) if spec["template"] == "presenter" else None
     media = presenter_fx.footage(root, manifest, gid, start, end) if fx else {}
     if native:
         native_scene.build(ec, gid, native)
@@ -275,7 +276,7 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
                 "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
                 "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
-                **({"footageKey": media["key"]} if fx else {}),
+                **({"footageKey": media["key"], "cues": presenter_fx.cues(fx)} if fx else {}),
                 **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
                 "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
             })

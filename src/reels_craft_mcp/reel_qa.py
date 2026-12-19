@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from reels_craft_mcp import edit_plan, qa_checks, scene_build
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp.craft_client import CraftClient, CraftError
-from reels_craft_mcp import native_scene, presenter_fx
+from reels_craft_mcp import gestures, native_scene, presenter_fx, sfx_library
 from reels_craft_mcp.voice_track import timeline_words
 from reels_craft_mcp.graphic_templates import BELOW_FACE, BRANDS, FULLSCREEN, TEMPLATES, build_elements
 from reels_craft_mcp.graphics import BACKGROUND_ID, human_edited
@@ -76,8 +76,11 @@ def _check_plan_assets(root: Path, manifest: Dict[str, Any], plan: Dict[str, Any
                 elements = build_elements(graphic["template"], params, span, str(manifest.get("brandKit")), footage=plan["mode"] == "raw")
                 if graphic["template"] in ("scene", "presenter") and plan["mode"] == "raw":  # text mode has no word times yet
                     at = float(graphic.get("start", beat["start"]))
-                    module = native_scene if graphic["template"] == "scene" else presenter_fx
-                    module.resolve(params, timeline_words(manifest, []), at, at + span)
+                    hands, spoken = gestures.on_timeline(manifest), timeline_words(manifest, [])
+                    if graphic["template"] == "scene":
+                        native_scene.resolve(gestures.bind(params, spoken, hands, at, at + span), spoken, at, at + span)
+                    else:
+                        presenter_fx.resolve(params, spoken, at, at + span, hands)
                 if graphic["template"] == "presenter":
                     if plan["mode"] != "raw":
                         raise ValueError("presenter solo funciona con un video grabado")
@@ -92,6 +95,15 @@ def _check_plan_assets(root: Path, manifest: Dict[str, Any], plan: Dict[str, Any
                 frame = Path(str(params.get("cutout") or params.get("cutoutFirstFrame") or "")).expanduser()
                 if not (frame if frame.is_absolute() else root / frame).is_file():
                     problems.append(f"{beat['id']}: falta cutout (el video de person_cutout_alpha)")
+        if beat.get("sfx"):
+            problem = sfx_library.check(beat["sfx"])
+            try:
+                if not problem and plan["mode"] == "raw":
+                    sfx_library.planned([beat], timeline_words(manifest, []), gestures.on_timeline(manifest))
+            except ValueError as exc:
+                problem = str(exc)
+            if problem:
+                problems.append(f"{beat['id']}: {problem}")
         broll = beat.get("broll")
         if broll:
             path = Path(broll["path"]).expanduser()

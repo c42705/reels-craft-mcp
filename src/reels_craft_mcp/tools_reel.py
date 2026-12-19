@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from reels_craft_mcp import creative_direction, edit_plan, reel_qa, scene_build
+from reels_craft_mcp import creative_direction, creative_index, edit_plan, gestures, reel_qa, scene_build, sfx_library
 from reels_craft_mcp import project_manager as pm
 from reels_craft_mcp import speech_align as sa
 from reels_craft_mcp.graphic_templates import TEMPLATE_PARAMS, TEMPLATES
@@ -177,6 +177,9 @@ REEL_TOOLS: List[Tuple[str, str, Dict[str, Any], Callable[[Args], Dict[str, Any]
     ("preflight_check", "G1: check plan, media, disk, safe zones, licences and FilmCraft/EffectCraft before asking for approval.", _schema([]), lambda a: reel_qa.preflight_check(_dir(a))),
     ("approve_edit_plan", "G1: record the USER's explicit approval. Never call it without the user having approved this exact plan.", _schema(["approvedBy"], approvedBy=_STR), _approve),
     ("synthesize_plan_voice", "Text mode: one voice clip per beat with word timings. beatIds regenerates only those beats. Voices: edge-tts names or gemini:<voice>.", _schema([], voice={"type": "string", "default": "es-ES-AlvaroNeural"}, beatIds=_IDS), lambda a: synthesize_plan_voice(_dir(a), str(a.get("voice") or "es-ES-AlvaroNeural"), a.get("beatIds"))),
+    ("analyze_gestures", "Raw mode, optional, after auto_cut_raw: find the presenter's strong hand movements locally and the word said with each one. Then a moment of the plan can follow the hand: {word, gesture: true}.", _schema([]), lambda a: gestures.analyze(_dir(a))),
+    ("search_creative_index", "Use it while writing the plan: index of creative techniques, with when the script asks for each and which of our tools makes it. Query with the line said or the idea (English or Spanish), beat by beat; 'avoid' skips techniques already used. Without arguments returns the map by category.", {"type": "object", "properties": {"query": _STR, "category": _STR, "tool": _STR, "limit": {"type": "integer", "default": 8}, "avoid": _IDS, "includeNew": {"type": "boolean", "default": False}}}, lambda a: creative_index.search(str(a.get("query") or ""), str(a.get("category") or ""), str(a.get("tool") or ""), int(a.get("limit") or 8), a.get("avoid") or (), bool(a.get("includeNew")))),
+    ("search_sounds", "CC0 sound library by moment (papel, golpe, aviso...). Graphics of template presenter already bring theirs; add others in a beat with sfx: [{sound, at}].", {"type": "object", "properties": {}}, lambda a: sfx_library.catalog()),
     ("graphic_stills", "G1: storyboard frames of the planned graphics, to show the user together with the plan BEFORE its approval. Does not build or change the project.", _schema([], beatIds=_IDS), lambda a: graphic_stills(_dir(a), a.get("beatIds"))),
     ("build_graphics", "G2: create an editable EffectCraft .ecproj and a ProRes 4444 alpha render for each planned graphic. Keeps hand-edited projects.", _schema([], beatIds=_IDS, overwriteEdited=_BOOL), lambda a: build_graphics(_dir(a), a.get("beatIds"), bool(a.get("overwriteEdited")))),
     ("scene3d_catalog", "Optional 3D: pieces, moves and tracks that a scene (plan.scene3d) can combine, the path of the guide, and what is missing on this machine. Only for beats whose creative resource is 3d.", {"type": "object", "properties": {}}, lambda a: scene_build.catalog()),

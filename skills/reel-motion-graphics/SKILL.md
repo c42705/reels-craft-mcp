@@ -57,6 +57,16 @@ El motor recorta a la persona en ese tramo y arma la composición con capas nati
 {"template": "presenter", "params": {"technique": "freeze", "text": "HUNCH?", "on": {"word": "hunch"}}}
 ```
 
+### Momentos que siguen la mano
+
+Después de `analyze_gestures`, cualquier momento de `presenter` o `scene` puede ser `{"word": "drama", "gesture": true}`: ocurre en el movimiento de mano más fuerte a menos de 0,7 s de esa palabra. Además, la dirección de la mano manda en:
+
+- `overload.clearOn`: los avisos salen volando hacia donde va la mano.
+- `shatter.breakOn`: la palabra se rompe empujada desde el lado de la mano.
+- `backdrop.scenes[].on`: el escenario nuevo entra empujado por la mano.
+
+Si no hay gesto cerca, el plan da error y lo explica; no inventes uno.
+
 ## Escena 3D nativa (`scene`)
 
 `params.objects` es una lista de piezas; cada una será una capa con su `name` (usa nombres que entienda una persona).

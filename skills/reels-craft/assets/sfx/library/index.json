@@ -1,0 +1,1911 @@
+{
+ "source": "https://github.com/soundza/soundkit",
+ "license": "CC0 1.0",
+ "commit": "c9ec55f61fcbc784f1f0d1390c7a6f79b0e68cd4",
+ "sounds": [
+  {
+   "name": "abstract-movement-riser",
+   "title": "Abstract Movement Riser FX",
+   "duration": 2.0,
+   "hit": 1.728,
+   "loop": false
+  },
+  {
+   "name": "accelerating-cinematic-riser",
+   "title": "Accelerating Cinematic Riser",
+   "duration": 2.162,
+   "hit": 0.869,
+   "loop": false
+  },
+  {
+   "name": "achievement-sparkle",
+   "title": "Achievement Sparkle",
+   "duration": 1.759,
+   "hit": 0.148,
+   "loop": false
+  },
+  {
+   "name": "affirmative-decision-chime",
+   "title": "Affirmative Decision Chime",
+   "duration": 0.169,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "aggressive-braam",
+   "title": "Aggressive Braam Hit",
+   "duration": 2.299,
+   "hit": 0.182,
+   "loop": false
+  },
+  {
+   "name": "air-whoosh",
+   "title": "Air Whoosh",
+   "duration": 0.757,
+   "hit": 0.071,
+   "loop": false
+  },
+  {
+   "name": "airy-shimmer-riser",
+   "title": "Airy Shimmer Riser",
+   "duration": 3.06,
+   "hit": 0.248,
+   "loop": false
+  },
+  {
+   "name": "airy-sweep",
+   "title": "Airy Sweep",
+   "duration": 3.156,
+   "hit": 0.298,
+   "loop": false
+  },
+  {
+   "name": "ascending-space-sweep",
+   "title": "Ascending Space Sweep",
+   "duration": 4.576,
+   "hit": 0.645,
+   "loop": false
+  },
+  {
+   "name": "back-1",
+   "title": "Back 1",
+   "duration": 0.061,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bah-dum-tss-sting",
+   "title": "Bah Dum Tss Sting",
+   "duration": 2.87,
+   "hit": 0.102,
+   "loop": false
+  },
+  {
+   "name": "bamboo-swing-transition",
+   "title": "Bamboo Swing Transition Effect",
+   "duration": 0.426,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bamboo-swoosh-3",
+   "title": "Bamboo Swoosh 3",
+   "duration": 0.576,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bell-chime-synth",
+   "title": "Bell Chime Synth",
+   "duration": 0.667,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "big-sparkle-26",
+   "title": "Big Sparkle 26",
+   "duration": 2.786,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "big-whoosh-swipe",
+   "title": "Big Whoosh Swipe",
+   "duration": 2.96,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "book-page-flip",
+   "title": "Book Page Flip 3",
+   "duration": 1.215,
+   "hit": 0.499,
+   "loop": false
+  },
+  {
+   "name": "brass-fanfare-stinger",
+   "title": "Brass Fanfare Stinger",
+   "duration": 5.941,
+   "hit": 0.323,
+   "loop": false
+  },
+  {
+   "name": "breath-whoosh",
+   "title": "Breath Whoosh",
+   "duration": 3.249,
+   "hit": 0.674,
+   "loop": false
+  },
+  {
+   "name": "bright-bell-chime",
+   "title": "Bright Bell Chime",
+   "duration": 2.519,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bright-bell-synth-notification",
+   "title": "Bright Bell Synth Notification",
+   "duration": 0.774,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bright-cloth-swish",
+   "title": "Bright Cloth Swish",
+   "duration": 1.2,
+   "hit": 0.245,
+   "loop": false
+  },
+  {
+   "name": "bright-notification-chime",
+   "title": "Bright Notification Chime",
+   "duration": 0.689,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bright-ui-hover",
+   "title": "Bright UI Hover",
+   "duration": 0.375,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bubble-1",
+   "title": "Bubble 1",
+   "duration": 0.456,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bubble-1-2",
+   "title": "Bubble 1",
+   "duration": 0.696,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "bubble-pop-ui-tap",
+   "title": "Bubble Pop UI Tap",
+   "duration": 0.309,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "buzzer",
+   "title": "Buzzer",
+   "duration": 1.92,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "camera-flash-clicks",
+   "title": "Camera Flash Clicks",
+   "duration": 5.5,
+   "hit": 0.281,
+   "loop": false
+  },
+  {
+   "name": "camera-shutter-click",
+   "title": "Camera Shutter Click",
+   "duration": 6.222,
+   "hit": 0.201,
+   "loop": false
+  },
+  {
+   "name": "camera-shutter-flash",
+   "title": "Camera Shutter and Flash",
+   "duration": 3.046,
+   "hit": 0.834,
+   "loop": false
+  },
+  {
+   "name": "camera-shutter-snap",
+   "title": "Camera Shutter Snap",
+   "duration": 0.54,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cartoon-balloon-pop",
+   "title": "Cartoon Balloon Pop",
+   "duration": 0.065,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cartoon-pop",
+   "title": "Cartoon Pop",
+   "duration": 3.086,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cartoon-pop-up-appearance",
+   "title": "Cartoon Pop-Up Appearance",
+   "duration": 1.485,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cartoon-ui-cancel",
+   "title": "Cartoon UI Cancel",
+   "duration": 0.144,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cartoon-wink-sparkle",
+   "title": "Cartoon Wink Magic Sparkle",
+   "duration": 1.271,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cash-register-closing",
+   "title": "Cash Register Closing",
+   "duration": 1.884,
+   "hit": 0.866,
+   "loop": false
+  },
+  {
+   "name": "champagne-cork-pop",
+   "title": "Champagne Cork Pop",
+   "duration": 0.667,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "chime-notification",
+   "title": "Chime Notification",
+   "duration": 0.319,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cinematic-braam",
+   "title": "Fast Cinematic Braam Hit",
+   "duration": 2.299,
+   "hit": 0.24,
+   "loop": false
+  },
+  {
+   "name": "cinematic-crash-riser",
+   "title": "Cinematic Crash Riser",
+   "duration": 4.291,
+   "hit": 3.826,
+   "loop": false
+  },
+  {
+   "name": "cinematic-dramatic-film-riser",
+   "title": "Cinematic Dramatic Film Riser",
+   "duration": 3.0,
+   "hit": 1.899,
+   "loop": false
+  },
+  {
+   "name": "cinematic-strings-riser",
+   "title": "Cinematic Strings Riser",
+   "duration": 5.625,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cinematic-sub-drop",
+   "title": "Cinematic Sub Drop",
+   "duration": 6.0,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cinematic-tension-riser",
+   "title": "Cinematic Tension Riser",
+   "duration": 3.833,
+   "hit": 0.378,
+   "loop": false
+  },
+  {
+   "name": "classic-bleep-error-sound",
+   "title": "Classic Bleep/Error Sound",
+   "duration": 2.0,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "clean-digital-error",
+   "title": "Clean Digital Error",
+   "duration": 0.47,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "clean-mouth-pop",
+   "title": "Clean Mouth Pop",
+   "duration": 0.627,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "clicky-keyboard-click",
+   "title": "Clicky Keyboard Click",
+   "duration": 0.293,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "close-1",
+   "title": "Close 1",
+   "duration": 0.148,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "close-2",
+   "title": "Close 2",
+   "duration": 0.314,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "compressed-air-whoosh",
+   "title": "Compressed Air Whoosh",
+   "duration": 0.509,
+   "hit": 0.103,
+   "loop": false
+  },
+  {
+   "name": "computer-error-beep",
+   "title": "Computer Error Beep",
+   "duration": 0.31,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "computer-keyboard-click",
+   "title": "Computer Keyboard Click",
+   "duration": 0.229,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "confirm-ui-beep",
+   "title": "Confirm UI Beep",
+   "duration": 0.271,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "confirm-ui-chime",
+   "title": "Confirm UI Chime",
+   "duration": 1.6,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "confirmation-1",
+   "title": "Confirmation 1",
+   "duration": 0.29,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "countdown-beeper",
+   "title": "Countdown Beeper",
+   "duration": 5.386,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cover-paper-tear-1",
+   "title": "Cover Paper Tear 1",
+   "duration": 1.262,
+   "hit": 0.148,
+   "loop": false
+  },
+  {
+   "name": "crisp-block-click",
+   "title": "Crisp Block Click",
+   "duration": 0.758,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "crisp-mouth-pop",
+   "title": "Crisp Mouth Pop",
+   "duration": 0.287,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "crowd-clapping",
+   "title": "Crowd Clapping Crisp",
+   "duration": 5.221,
+   "hit": 0.639,
+   "loop": false
+  },
+  {
+   "name": "crystal-shimmer",
+   "title": "Crystal Shimmer",
+   "duration": 3.982,
+   "hit": 0.015,
+   "loop": false
+  },
+  {
+   "name": "crystalline-shimmer-sting",
+   "title": "Crystalline Shimmer Sting",
+   "duration": 2.168,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cute-pop-up-zip",
+   "title": "Cute Pop-Up Zip",
+   "duration": 1.595,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cute-ui-confirm",
+   "title": "Cute UI Confirm",
+   "duration": 0.499,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "cymbal-reverse-riser",
+   "title": "Cymbal Reverse Riser FX",
+   "duration": 2.902,
+   "hit": 2.739,
+   "loop": false
+  },
+  {
+   "name": "cymbal-scrape",
+   "title": "Cymbal Scrape",
+   "duration": 2.783,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "deep-bass-thump",
+   "title": "Deep Bass Thump",
+   "duration": 1.578,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "deep-sub-drop",
+   "title": "Deep Sub Drop",
+   "duration": 1.0,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "digital-click",
+   "title": "Digital Click",
+   "duration": 0.216,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "digital-glitch-hit",
+   "title": "Digital Glitch Hit",
+   "duration": 0.6,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "digital-glitch-transition",
+   "title": "Glitchy Digital Transition",
+   "duration": 0.344,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "digital-textured-riser",
+   "title": "Digital Textured Riser",
+   "duration": 5.455,
+   "hit": 4.081,
+   "loop": false
+  },
+  {
+   "name": "digital-zap",
+   "title": "Digital Zap",
+   "duration": 1.723,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "distant-bass-boom",
+   "title": "Distant Bass Boom",
+   "duration": 3.32,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "distant-star-sparkle",
+   "title": "Distant Star Sparkle",
+   "duration": 3.04,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "drop-1",
+   "title": "Drop 1",
+   "duration": 0.109,
+   "hit": 0.005,
+   "loop": false
+  },
+  {
+   "name": "drop-2",
+   "title": "Drop 2",
+   "duration": 0.188,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "dslr-camera-shots",
+   "title": "DSLR Camera Shots",
+   "duration": 2.441,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "dubbed-sub-drop",
+   "title": "Dubbed Sub Drop",
+   "duration": 5.421,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "dubstep-drum-roll",
+   "title": "Dubstep Drum Roll",
+   "duration": 1.714,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "echoed-pitch-bend-sweep",
+   "title": "Echoed Pitch Bend Sweep",
+   "duration": 1.44,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "epic-descending-riser",
+   "title": "Epic Descending Riser",
+   "duration": 4.43,
+   "hit": 0.387,
+   "loop": false
+  },
+  {
+   "name": "error-1",
+   "title": "Error 1",
+   "duration": 0.162,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "error-5",
+   "title": "Error 5",
+   "duration": 0.497,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "error-beep",
+   "title": "Error Beep",
+   "duration": 0.42,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "error-notification-tone",
+   "title": "Error Notification Tone",
+   "duration": 0.462,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "error-wrong-action",
+   "title": "Error Wrong Action",
+   "duration": 0.397,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "explosive-impact-whoosh",
+   "title": "Explosive Impact Whoosh",
+   "duration": 2.561,
+   "hit": 0.044,
+   "loop": false
+  },
+  {
+   "name": "fail-party-horn-wah-wah",
+   "title": "Fail Party Horn Wah-Wah",
+   "duration": 2.973,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "fairy-dust-shimmer",
+   "title": "Fairy Dust Shimmer",
+   "duration": 5.5,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "fantasy-ui-chime",
+   "title": "Fantasy UI Chime",
+   "duration": 1.352,
+   "hit": 0.075,
+   "loop": false
+  },
+  {
+   "name": "fast-ascend-riser",
+   "title": "Fast Ascend Riser",
+   "duration": 0.453,
+   "hit": 0.048,
+   "loop": false
+  },
+  {
+   "name": "fast-cloth-swish",
+   "title": "Fast Cloth Swish",
+   "duration": 0.601,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "fast-cloth-whoosh",
+   "title": "Fast Cloth Whoosh",
+   "duration": 0.549,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "fast-metal-whoosh",
+   "title": "Fast Metal Whoosh",
+   "duration": 0.326,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "filtered-sci-fi-riser",
+   "title": "Filtered Sci-Fi Riser",
+   "duration": 3.333,
+   "hit": 1.075,
+   "loop": false
+  },
+  {
+   "name": "filtered-sweep-in-c",
+   "title": "Filtered Sweep in C",
+   "duration": 6.0,
+   "hit": 1.087,
+   "loop": false
+  },
+  {
+   "name": "filtering-build-riser",
+   "title": "Filtering Build Riser",
+   "duration": 6.931,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "finger-snap",
+   "title": "Clean Finger Snap",
+   "duration": 0.318,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "funky-morph-swoosh",
+   "title": "Funky Morph Swoosh",
+   "duration": 2.319,
+   "hit": 0.971,
+   "loop": false
+  },
+  {
+   "name": "game-show-buzzer",
+   "title": "Game Show Buzzer",
+   "duration": 1.53,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "gated-noise-riser",
+   "title": "Gated Noise Riser",
+   "duration": 5.799,
+   "hit": 3.591,
+   "loop": false
+  },
+  {
+   "name": "glass-3",
+   "title": "Glass 3",
+   "duration": 0.121,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glass-ding",
+   "title": "Glass Ding",
+   "duration": 0.55,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glassy-reverse-sweep",
+   "title": "Glassy Reverse Sweep",
+   "duration": 0.751,
+   "hit": 0.32,
+   "loop": false
+  },
+  {
+   "name": "glassy-shimmer",
+   "title": "Glassy Shimmer",
+   "duration": 1.954,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glassy-tension-riser",
+   "title": "Glassy Tension Riser in D",
+   "duration": 2.661,
+   "hit": 1.684,
+   "loop": false
+  },
+  {
+   "name": "glitch-transition-fx",
+   "title": "Glitch Transition FX",
+   "duration": 0.52,
+   "hit": 0.11,
+   "loop": false
+  },
+  {
+   "name": "glitchy-beepy-digital-static",
+   "title": "Glitchy Beepy Digital Static",
+   "duration": 2.952,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glitchy-digital-hit",
+   "title": "Glitchy Digital Hit",
+   "duration": 1.4,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glitchy-impact",
+   "title": "Glitchy Impact",
+   "duration": 0.81,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glitchy-robotic-whoosh",
+   "title": "Glitchy Robotic Whoosh",
+   "duration": 0.928,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glitchy-sci-fi-sweep",
+   "title": "Glitchy Sci-Fi Sweep",
+   "duration": 6.703,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glitchy-synth-hit",
+   "title": "Glitchy Synth Hit",
+   "duration": 0.395,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glockenspiel-chime",
+   "title": "Glockenspiel Chime",
+   "duration": 1.463,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "glockenspiel-success-chime",
+   "title": "Glockenspiel Success Chime",
+   "duration": 2.534,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "grimy-radio-static-texture",
+   "title": "Grimy Radio Static Texture",
+   "duration": 1.753,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "high-cello-bow-swoosh",
+   "title": "High Cello Bow Swoosh",
+   "duration": 0.5,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "high-chime-notification",
+   "title": "High Chime Notification",
+   "duration": 0.324,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "high-whoosh-transition",
+   "title": "High Whoosh Transition",
+   "duration": 2.344,
+   "hit": 0.016,
+   "loop": false
+  },
+  {
+   "name": "hit-4",
+   "title": "Hit 4",
+   "duration": 0.497,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "horn-fail-wah-wah-low",
+   "title": "Horn Fail Wah-Wah Low",
+   "duration": 4.278,
+   "hit": 1.144,
+   "loop": false
+  },
+  {
+   "name": "incorrect-buzzer",
+   "title": "Incorrect Buzzer",
+   "duration": 0.601,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "level-complete-stinger",
+   "title": "Level Complete Victory Stinger",
+   "duration": 3.484,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "level-up-success-fanfare",
+   "title": "Level Up Success Fanfare",
+   "duration": 3.431,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "light-rope-whoosh",
+   "title": "Light Rope Whoosh",
+   "duration": 0.429,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "light-switch-click",
+   "title": "Light Switch Click",
+   "duration": 0.52,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "light-switch-click-off",
+   "title": "Light Switch Click Off",
+   "duration": 0.361,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "lip-pop",
+   "title": "Lip Pop",
+   "duration": 6.653,
+   "hit": 0.02,
+   "loop": false
+  },
+  {
+   "name": "lofi-reverse-riser",
+   "title": "Lo-Fi Reverse Riser",
+   "duration": 2.317,
+   "hit": 2.104,
+   "loop": false
+  },
+  {
+   "name": "long-crash-cymbal",
+   "title": "Long Crash Cymbal",
+   "duration": 4.074,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "low-bubble-pop",
+   "title": "Low Bubble Pop",
+   "duration": 0.174,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "low-reversed-crash",
+   "title": "Low Reversed Crash Cymbal",
+   "duration": 2.687,
+   "hit": 2.394,
+   "loop": false
+  },
+  {
+   "name": "magic-potion-cork-pop",
+   "title": "Magic Potion Cork Pop",
+   "duration": 0.642,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "magic-shimmer-burst",
+   "title": "Magic Shimmer Burst",
+   "duration": 1.609,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "magical-appearance-poof",
+   "title": "Magical Appearance Poof",
+   "duration": 5.839,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "magical-sparkle-shimmer",
+   "title": "Magical Sparkle Shimmer",
+   "duration": 6.462,
+   "hit": 0.667,
+   "loop": false
+  },
+  {
+   "name": "maximize-1",
+   "title": "Maximize 1",
+   "duration": 0.258,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mechanical-glitch-stutter",
+   "title": "Mechanical Glitch Stutter",
+   "duration": 3.038,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mechanical-keyboard-click",
+   "title": "Mechanical Keyboard Click",
+   "duration": 1.28,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mechanical-keyboard-keystroke",
+   "title": "Mechanical Keyboard Keystroke",
+   "duration": 0.4,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "melodic-shimmer-sting",
+   "title": "Melodic Shimmer Sting",
+   "duration": 4.284,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "menu-selection-click",
+   "title": "Menu Selection Click",
+   "duration": 0.228,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "metal-hammer-hit-1",
+   "title": "Metal Hammer Hit 1",
+   "duration": 2.035,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "metal-skimmer-whoosh",
+   "title": "Metal Skimmer Whoosh",
+   "duration": 1.203,
+   "hit": 0.237,
+   "loop": false
+  },
+  {
+   "name": "metallic-grate-hit",
+   "title": "Metallic Grate Hit",
+   "duration": 3.246,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "metallic-riser-hit",
+   "title": "Metallic Riser Hit",
+   "duration": 1.925,
+   "hit": 0.666,
+   "loop": false
+  },
+  {
+   "name": "microwave-ding",
+   "title": "Microwave Ding",
+   "duration": 2.929,
+   "hit": 1.381,
+   "loop": false
+  },
+  {
+   "name": "minimalist-sci-fi-ui-error",
+   "title": "Minimalist Sci-Fi UI Error",
+   "duration": 0.144,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "minimize-1",
+   "title": "Minimize 1",
+   "duration": 0.258,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "modern-ui-hover",
+   "title": "Modern UI Hover",
+   "duration": 0.127,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "money-bag-jingle",
+   "title": "Money Bag Jingle",
+   "duration": 1.719,
+   "hit": 0.098,
+   "loop": false
+  },
+  {
+   "name": "mouse-button-click",
+   "title": "Mouse Button Click",
+   "duration": 0.311,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mouse-click",
+   "title": "Mouse Click",
+   "duration": 0.059,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mouse-click-crisp",
+   "title": "Mouse Click Crisp",
+   "duration": 0.304,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mouse-release",
+   "title": "Mouse Release",
+   "duration": 0.069,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mouth-bubble-pop-2",
+   "title": "Mouth Bubble Pop 2",
+   "duration": 0.127,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "mouth-swoosh-sweep",
+   "title": "Mouth Swoosh Sweep",
+   "duration": 2.684,
+   "hit": 0.895,
+   "loop": false
+  },
+  {
+   "name": "muffled-sub-drop",
+   "title": "Muffled Sub Drop",
+   "duration": 3.239,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "noise-fade-riser",
+   "title": "Noise Fade Riser",
+   "duration": 3.998,
+   "hit": 3.288,
+   "loop": false
+  },
+  {
+   "name": "noise-riser-sound-fx",
+   "title": "Noise Riser Sound Fx",
+   "duration": 3.047,
+   "hit": 2.337,
+   "loop": false
+  },
+  {
+   "name": "olympus-camera-shutter-click",
+   "title": "Olympus Camera Shutter Click",
+   "duration": 1.562,
+   "hit": 0.503,
+   "loop": false
+  },
+  {
+   "name": "open-1",
+   "title": "Open 1",
+   "duration": 0.148,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "open-2",
+   "title": "Open 2",
+   "duration": 0.314,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "orchestral-tension-riser",
+   "title": "Orchestral Tension Riser",
+   "duration": 2.752,
+   "hit": 1.82,
+   "loop": false
+  },
+  {
+   "name": "organic-noise-riser",
+   "title": "Organic Noise Riser",
+   "duration": 3.75,
+   "hit": 3.11,
+   "loop": false
+  },
+  {
+   "name": "paper-3",
+   "title": "Paper 3",
+   "duration": 0.55,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "paper-crumple",
+   "title": "Paper Crumple",
+   "duration": 1.389,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "paper-rip",
+   "title": "Paper Rip",
+   "duration": 0.43,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "paper-tear-8",
+   "title": "Paper Tear 8",
+   "duration": 0.511,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "party-popper-pop-with-air-rush",
+   "title": "Party Popper Pop With Air Rush",
+   "duration": 0.61,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "phone-notification-chime",
+   "title": "Phone Notification Chime",
+   "duration": 1.907,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "pizzicato-jingle-6",
+   "title": "Pizzicato Jingle 6",
+   "duration": 0.536,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "plastic-ruler-swoosh",
+   "title": "Plastic Ruler Swoosh",
+   "duration": 1.959,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "plastic-swipe-whoosh",
+   "title": "Plastic Swipe Whoosh",
+   "duration": 0.511,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "plop-2",
+   "title": "Plop 2",
+   "duration": 0.359,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "pop-lip-cork",
+   "title": "Pop Lip Cork",
+   "duration": 0.65,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "pop-up-notification-chime",
+   "title": "Pop-Up Notification Chime",
+   "duration": 0.423,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "popping-squeak",
+   "title": "Popping Squeak",
+   "duration": 1.832,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "power-down-sweep",
+   "title": "Descending Power Down Sweep",
+   "duration": 1.728,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "power-up-apply-chime",
+   "title": "Power-Up Apply Chime",
+   "duration": 1.108,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "punch-swish",
+   "title": "Crisp Punch Swish",
+   "duration": 0.268,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "question-1",
+   "title": "Question 1",
+   "duration": 0.491,
+   "hit": 0.033,
+   "loop": false
+  },
+  {
+   "name": "quick-air-whoosh",
+   "title": "Quick Air Whoosh",
+   "duration": 2.064,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "quick-finger-snap",
+   "title": "Quick Finger Snap",
+   "duration": 0.108,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "quick-wrong-buzzer",
+   "title": "Quick Wrong Buzzer",
+   "duration": 0.494,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "radio-static-transition",
+   "title": "Radio Static Transition",
+   "duration": 4.807,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "record-rewind-whoosh",
+   "title": "Record Rewind Whoosh",
+   "duration": 2.116,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "retro-menu-click",
+   "title": "Retro Menu Click",
+   "duration": 0.403,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "reverberant-synth-bell",
+   "title": "Reverberant Synth Bell",
+   "duration": 6.862,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "reverse-bell-sweep",
+   "title": "Bright Reverse Bell Sweep",
+   "duration": 0.846,
+   "hit": 0.577,
+   "loop": false
+  },
+  {
+   "name": "reverse-cymbal-crash",
+   "title": "Reverse Cymbal Crash",
+   "duration": 3.067,
+   "hit": 2.813,
+   "loop": false
+  },
+  {
+   "name": "reverse-impact-riser",
+   "title": "High Reverse Impact Riser",
+   "duration": 1.987,
+   "hit": 1.781,
+   "loop": false
+  },
+  {
+   "name": "reverse-mallet-riser",
+   "title": "Reverse Mallet Riser C3",
+   "duration": 2.972,
+   "hit": 2.779,
+   "loop": false
+  },
+  {
+   "name": "reverse-reverbed-breath-whoosh",
+   "title": "Reverse Reverbed Breath Whoosh",
+   "duration": 2.367,
+   "hit": 1.29,
+   "loop": false
+  },
+  {
+   "name": "reverse-whoosh",
+   "title": "Reverse Whoosh",
+   "duration": 2.0,
+   "hit": 0.358,
+   "loop": false
+  },
+  {
+   "name": "reversed-clap-sweep",
+   "title": "Reversed Clap Sweep",
+   "duration": 1.967,
+   "hit": 0.453,
+   "loop": false
+  },
+  {
+   "name": "reversed-cymbal-crash",
+   "title": "Reversed Cymbal Crash",
+   "duration": 4.672,
+   "hit": 4.536,
+   "loop": false
+  },
+  {
+   "name": "reversing-noise-sweep",
+   "title": "Reversing Noise Sweep",
+   "duration": 2.0,
+   "hit": 0.283,
+   "loop": false
+  },
+  {
+   "name": "rollover-2",
+   "title": "Rollover 2",
+   "duration": 0.057,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "roomy-finger-snap",
+   "title": "Roomy Finger Snap",
+   "duration": 1.207,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sci-fi-glitch-blip",
+   "title": "Sci-Fi Glitch Blip",
+   "duration": 0.531,
+   "hit": 0.07,
+   "loop": false
+  },
+  {
+   "name": "sci-fi-success-chime",
+   "title": "Sci-Fi Success Chime",
+   "duration": 2.273,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "select-1",
+   "title": "Select 1",
+   "duration": 0.04,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sharp-mouse-click",
+   "title": "Sharp Mouse Click",
+   "duration": 0.264,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "shimmering-harp-arpeggio",
+   "title": "Shimmering Harp Arpeggio",
+   "duration": 3.84,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "short-crash-cymbal",
+   "title": "Short Crash Cymbal",
+   "duration": 1.45,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "short-pop",
+   "title": "Pop 1",
+   "duration": 0.303,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "short-ui-click",
+   "title": "Short UI Click",
+   "duration": 0.161,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sliding-trailer-whoosh",
+   "title": "Sliding Trailer Whoosh",
+   "duration": 1.627,
+   "hit": 0.406,
+   "loop": false
+  },
+  {
+   "name": "small-padlock-opening",
+   "title": "Small Padlock Opening",
+   "duration": 0.251,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "snare-drumroll",
+   "title": "Snare Drumroll",
+   "duration": 6.242,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "soft-keyboard-click",
+   "title": "Soft Keyboard Click",
+   "duration": 0.385,
+   "hit": 0.011,
+   "loop": false
+  },
+  {
+   "name": "soft-light-switch-click",
+   "title": "Soft Light Switch Click",
+   "duration": 0.467,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "soft-mouse-click",
+   "title": "Soft Mouse Click",
+   "duration": 2.329,
+   "hit": 0.92,
+   "loop": false
+  },
+  {
+   "name": "soft-ui-button-click",
+   "title": "Soft UI Button Click",
+   "duration": 0.697,
+   "hit": 0.07,
+   "loop": false
+  },
+  {
+   "name": "soft-ui-tap",
+   "title": "Soft UI Tap",
+   "duration": 0.415,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "space-bar-keystroke",
+   "title": "Space Bar Keystroke",
+   "duration": 0.271,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "space-swoosh",
+   "title": "Space Swoosh",
+   "duration": 1.013,
+   "hit": 0.169,
+   "loop": false
+  },
+  {
+   "name": "spacebar-keystroke",
+   "title": "Spacebar Keystroke",
+   "duration": 0.237,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sparkle-1",
+   "title": "Sparkle 1",
+   "duration": 1.304,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sparkle-shimmer",
+   "title": "Sparkle Shimmer",
+   "duration": 2.769,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sparkling-star-shimmer",
+   "title": "Sparkling Star Shimmer 2",
+   "duration": 3.54,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "sports-buzzer",
+   "title": "Sports Buzzer",
+   "duration": 3.347,
+   "hit": 0.632,
+   "loop": false
+  },
+  {
+   "name": "stadium-crowd-applause",
+   "title": "Stadium Crowd Applause",
+   "duration": 5.828,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "standard-mouse-click",
+   "title": "Standard Mouse Click",
+   "duration": 1.254,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "steel-drum-jingle-12",
+   "title": "Steel Drum Jingle 12",
+   "duration": 0.825,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "strong-cymbal-riser",
+   "title": "Strong Cymbal Riser",
+   "duration": 3.158,
+   "hit": 2.371,
+   "loop": false
+  },
+  {
+   "name": "stuttering-digital-glitch",
+   "title": "Stuttering Digital Glitch",
+   "duration": 0.661,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "stuttering-glitch",
+   "title": "Stuttering Glitch Noise",
+   "duration": 1.755,
+   "hit": 0.01,
+   "loop": false
+  },
+  {
+   "name": "success-beep",
+   "title": "Success Beep",
+   "duration": 0.657,
+   "hit": 0.059,
+   "loop": false
+  },
+  {
+   "name": "success-fanfare",
+   "title": "Success Fanfare",
+   "duration": 4.467,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "super-slow-whoosh",
+   "title": "Super Slow Whoosh",
+   "duration": 0.934,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "swipe-ui-transition",
+   "title": "Swipe UI Transition",
+   "duration": 0.88,
+   "hit": 0.008,
+   "loop": false
+  },
+  {
+   "name": "switch-1",
+   "title": "Switch 1",
+   "duration": 0.315,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "switch-14",
+   "title": "Switch 14",
+   "duration": 0.033,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "switch-30",
+   "title": "Switch 30",
+   "duration": 0.359,
+   "hit": 0.041,
+   "loop": false
+  },
+  {
+   "name": "synthetic-bell-tone",
+   "title": "Synthetic Bell Tone",
+   "duration": 0.93,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "teleport-shimmer",
+   "title": "Teleport Shimmer",
+   "duration": 0.752,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "tick-1",
+   "title": "Tick 1",
+   "duration": 0.022,
+   "hit": 0.005,
+   "loop": false
+  },
+  {
+   "name": "tight-snare-drumroll",
+   "title": "Tight Snare Drumroll",
+   "duration": 0.302,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "toggle-1",
+   "title": "Toggle 1",
+   "duration": 0.136,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "toggle-2",
+   "title": "Toggle 2",
+   "duration": 0.136,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "toggle-3",
+   "title": "Toggle 3",
+   "duration": 0.139,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "toggle-switch",
+   "title": "Switch 38",
+   "duration": 0.424,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "two-tone-hint-chime",
+   "title": "Two-Tone Hint Chime",
+   "duration": 0.265,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "typewriter-ding",
+   "title": "Typewriter Ding",
+   "duration": 1.056,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-chime",
+   "title": "UI Sound 10",
+   "duration": 1.865,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-click",
+   "title": "UI Click",
+   "duration": 0.048,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-hover-beep",
+   "title": "UI Hover Beep",
+   "duration": 0.125,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-submit-click",
+   "title": "UI Submit Click",
+   "duration": 0.276,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-toggle-click",
+   "title": "UI Toggle Click",
+   "duration": 0.284,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-toggle-switch-off",
+   "title": "UI Toggle Switch Off",
+   "duration": 0.205,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "ui-toggle-switch-on",
+   "title": "UI Toggle Switch On",
+   "duration": 0.212,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "uplifting-success-stinger",
+   "title": "Uplifting Success Stinger",
+   "duration": 3.297,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "vhs-glitch",
+   "title": "Analog Glitch from VHS",
+   "duration": 1.206,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "vibraphone-sting",
+   "title": "Vibraphone Sting",
+   "duration": 5.721,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "victory-fanfare-sting",
+   "title": "Victory Fanfare Sting",
+   "duration": 4.88,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "vinyl-rewind",
+   "title": "Dark Vinyl Rewind",
+   "duration": 0.515,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "vinyl-scratch",
+   "title": "Vinyl Scratch",
+   "duration": 0.804,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "vocal-bubble-pop",
+   "title": "Vocal Bubble Pop",
+   "duration": 4.207,
+   "hit": 1.509,
+   "loop": false
+  },
+  {
+   "name": "warm-crash-cymbal",
+   "title": "Warm Crash Cymbal",
+   "duration": 2.838,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "warm-piano-bell",
+   "title": "Warm Piano Bell",
+   "duration": 3.901,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "waterdrop-ui-click",
+   "title": "Waterdrop UI Click",
+   "duration": 0.581,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "white-noise-riser-1",
+   "title": "White Noise Riser 1",
+   "duration": 6.897,
+   "hit": 4.92,
+   "loop": false
+  },
+  {
+   "name": "white-noise-sweep",
+   "title": "White Noise Sweep",
+   "duration": 0.27,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "whoosh-for-whip-zoom",
+   "title": "Whoosh For Whip Zoom",
+   "duration": 2.131,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "wrong-answer-buzzer",
+   "title": "Wrong Answer Buzzer Short",
+   "duration": 0.279,
+   "hit": 0.0,
+   "loop": false
+  },
+  {
+   "name": "wrong-answer-buzzer-long",
+   "title": "Wrong Answer Buzzer Long",
+   "duration": 1.097,
+   "hit": 0.0,
+   "loop": false
+  }
+ ]
+}

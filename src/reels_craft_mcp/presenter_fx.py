@@ -6,7 +6,6 @@ so a graphic can sit between the person and the room, and every piece stays an e
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import math
@@ -54,7 +53,7 @@ def validate(p: Dict[str, Any]) -> List[str]:
         return [f"technique debe ser una de {', '.join(TECHNIQUES)}"]
     required, optional, _ = TECHNIQUES[name]
     errors = [f"{name}: falta {k}" for k in required if p.get(k) in (None, "", [])]
-    errors += [f"{name}: no existe el campo «{k}»" for k in p if k not in {"technique", *required, *optional}]
+    errors += [f"{name}: no existe el campo «{k}»" for k in p if k not in {"technique", *required, *optional} and not k.endswith("Way")]
     if name in ITEMS:
         field, low, high, needs = ITEMS[name]
         rows = p.get(field)
@@ -89,12 +88,13 @@ def images(p: Dict[str, Any]) -> List[str]:
     return [str(r["image"]) for r in [*(p.get("items") or []), *(p.get("scenes") or [])] if isinstance(r, dict) and r.get("image")]
 
 
-def resolve(p: Dict[str, Any], words: Sequence[Dict[str, Any]], start: float, end: float) -> Dict[str, Any]:
+def resolve(p: Dict[str, Any], words: Sequence[Dict[str, Any]], start: float, end: float, hands: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
     """Copy of the params with every moment in seconds from the start of the graphic."""
+    from reels_craft_mcp import gestures
     from reels_craft_mcp.scene3d import resolve_time
 
     local = [{**w, "start": w["start"] - start, "end": w["end"] - start} for w in words if start - 0.05 <= w["start"] < end]
-    out = copy.deepcopy(p)
+    out = gestures.bind(p, words, hands, start, end)
 
     def walk(node: Any, where: str) -> None:
         if isinstance(node, list):
@@ -140,6 +140,27 @@ def moments(p: Dict[str, Any]) -> List[float]:
 
     walk(p)
     return sorted(found)
+
+
+def cues(p: Dict[str, Any]) -> List[Tuple[float, str]]:
+    """``(second, moment of the sound library)`` for resolved params."""
+    name, rows = p["technique"], [r["on"] for r in (p.get("items") or p.get("scenes") or []) if isinstance(r, dict)]
+    if name in ("orbit", "panel", "shape_match"):
+        return [(t, "tarjeta") for t in rows]
+    if name == "backdrop":
+        return [(t, "entrada") for t in rows]
+    if name == "shoulder":
+        return [(p["left"]["on"], "entrada"), (p["right"]["on"], "entrada")]
+    if name == "marker":
+        return [(p["on"], "papel"), (p["markOn"], "error" if p["mark"] == "strike" else "acierto")]
+    if name == "overload":
+        count = min(4, len(p["items"]))
+        return [(p["on"] + (p["until"] - p["on"]) * i / count, "aviso") for i in range(count)] + ([(p["clearOn"], "barrido")] if p.get("clearOn") is not None else [])
+    if name == "shatter":
+        return [(p["on"], "golpe"), (p["breakOn"], "romper")]
+    if name == "paper":
+        return [(p["on"] + i * 0.3, "papel") for i in range(2)]
+    return [(p["on"], {"word_behind": "apagar", "freeze": "foto"}[name])]
 
 
 def orbit_speed(at: Sequence[float]) -> float:
@@ -450,6 +471,9 @@ def backdrop(k: Kit, p: Dict[str, Any]) -> None:
         else:
             layer, scale = k.solid(f"BG · Escenario {n + 1}", s["color"]), 100.0
         k.show(layer, on)
+        if s.get("onWay"):  # pushed in by the hand
+            dx, dy = s["onWay"]
+            k.keys(layer, "transform/position", [(on, [W / 2 - dx * W * 0.9, H / 2 - dy * H * 0.9]), (on + 0.2, [W / 2, H / 2])])
         k.keys(layer, "transform/scale", [(on, [scale * 1.22] * 2), (on + 0.25, [scale * 1.06] * 2), (scenes[n + 1]["on"] if n + 1 < len(scenes) else k.d, [scale * 1.0] * 2)])
         if s.get("text"):
             color = s.get("textColor") or ("#FFFFFF" if s.get("image") or _dark(s["color"]) else INK)
@@ -547,11 +571,16 @@ def overload(k: Kit, p: Dict[str, Any]) -> None:
         label = k.text(f"TXT · Aviso {i + 1}", p["items"][i], (250, 100), 40, INK, (x + 22, y), lines=2)
         k.carry(box, dot, label)
         tilt = (-5, 4, -2, 6, -4)[i % 5]
-        k.set(box, "transform/rotation", tilt)
+        if clear is None:
+            k.set(box, "transform/rotation", tilt)
         move = [(at, [x + (-500 if left else 500), y]), (at + 0.2, [x, y])]
         if clear is not None:
-            move += [(clear, [x, y]), (clear + 0.2, [x + (-900 if left else 900), y - 120])]
-        k.keys(box, "transform/position", move)
+            # With a gesture they all leave the way the hand goes, the ones it meets first before the rest.
+            dx, dy = p.get("clearOnWay") or (-1.0 if left else 1.0, -0.13)
+            wait = 0.3 * min(1.0, max(0.0, 0.5 + (x / W - 0.5) * dx + (y / H - 0.35) * dy)) if p.get("clearOnWay") else 0.0
+            move += [(clear + wait, [x, y]), (clear + wait + 0.45, [x + dx * 1700, y + dy * 1700])]
+            k.keys(box, "transform/rotation", [(clear + wait, tilt), (clear + wait + 0.45, tilt + (70 if dx > 0 else -70))], ease=40)
+        k.keys(box, "transform/position", move, ease=45)
         for layer in (box, dot, label):
             k.show(layer, at)
 
@@ -565,7 +594,8 @@ def shatter(k: Kit, p: Dict[str, Any]) -> None:
     word = k.text("TXT · Palabra que se rompe", p["text"], (1000, 260), 300, k.b["accent"], (W / 2, _behind_y(k)))
     _slam(k, word, p["on"])
     y = _behind_y(k)
-    k.effect(word, "Shatter", 1, shape__repetitions=26, shape__extrusionDepth=0.0, force1__force1Position=[W / 2, y], force1__force1Depth=0.15, force1__force1Strength=4.0,
+    dx, dy = p.get("breakOnWay") or (0.0, 0.0)  # the hand hits from where it comes
+    k.effect(word, "Shatter", 1, shape__repetitions=26, shape__extrusionDepth=0.0, force1__force1Position=[W / 2 - dx * 320, y - dy * 160], force1__force1Depth=0.15, force1__force1Strength=4.0,
              force1__force1Radius=0.0, physics__rotationSpeed=0.6, physics__randomness=0.5, physics__gravity=4.0)
     k.set(word, "effects/#1/view", 0)
     k.keys(word, "effects/#1/force1/force1Radius", [(p["breakOn"] - 1 / FPS, 0.0), (p["breakOn"] + 0.15, 0.9)], ease=0)

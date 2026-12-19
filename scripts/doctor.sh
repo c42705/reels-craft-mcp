@@ -15,6 +15,7 @@ if "$ROOT_DIR/tools/vision/.venv/bin/python" -c 'import cv2' >/dev/null 2>&1; th
 else
   echo "  [MISS] entorno de visión: ejecuta ./scripts/install.sh"
 fi
+[[ -x "$ROOT_DIR/tools/vision/.venv-hands/bin/python" ]] && echo "  [OK] detector de manos" || echo "  [INFO] sin detector de manos (opcional): ./scripts/install.sh --hands"
 if [[ -f "$ROOT_DIR/models/face_detection_yunet.onnx" ]]; then
   echo "  [OK] modelo de caras YuNet"
 else

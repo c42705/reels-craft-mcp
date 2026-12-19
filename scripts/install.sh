@@ -41,6 +41,13 @@ fi
 if [[ $DRY -eq 1 ]]; then echo "  [DRY]  python3 scripts/fetch_models.py"
 else python3 "$ROOT_DIR/scripts/fetch_models.py" || FAIL=1; fi
 
+HANDS="$ROOT_DIR/tools/vision/.venv-hands"
+if [[ -x "$HANDS/bin/python" ]]; then ok "detector de manos listo"
+elif [[ " $* " == *" --hands "* ]]; then
+  do_ "python3 -m venv '$HANDS'"
+  do_ "'$HANDS/bin/python' -m pip install -q --no-deps -r '$ROOT_DIR/tools/vision/requirements-hands.txt'"
+else echo "  [INFO] detector de manos opcional (300 MB): ./scripts/install.sh --hands"; fi
+
 echo "=== 4. Remotion y escenas 3D (opcionales, necesitan Node 18+) ==="
 if command -v npm >/dev/null && node -e 'process.exit(parseInt(process.versions.node) >= 18 ? 0 : 1)' 2>/dev/null; then
   if [[ -d "$ROOT_DIR/tools/motion/node_modules/remotion" ]]; then ok "Remotion instalado"

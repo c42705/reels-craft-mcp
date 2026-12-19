@@ -1,0 +1,4526 @@
+{
+ "note": "Descripciones propias. Las fuentes indican de dónde salió la idea; no se copió código ni texto.",
+ "techniques": [
+  {
+   "tecnica": "Bloques isométricos apilados y seccionados",
+   "cat": "3d",
+   "que": "Bloques 2.5D en vista isométrica que se separan por capas, se voltean o apilan con cámara suave.",
+   "cuando": [
+    "Representa pilas tecnológicas, infraestructura o niveles de un modelo de negocio.",
+    "Ilustra acumulación de recursos o división modular."
+   ],
+   "senales": [
+    "tech stack",
+    "por capas",
+    "three levels of",
+    "el modelo se divide en",
+    "built on top of"
+   ],
+   "con": "scene",
+   "como": "Apilar cubos y planos en perspectiva isométrica animando separación vertical, volteo y deriva suave de cámara.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/explainer-video-skills",
+     "skill": "isometric-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-3d-diorama",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Globo terráqueo y mapas 3D con rutas",
+   "cat": "3d",
+   "que": "Globo o mapa 3D con vuelos de cámara, fronteras iluminadas, arcos entre ciudades, pines, bloques y contadores.",
+   "cuando": [
+    "Explica expansión internacional, logística, mercados globales o rutas comerciales.",
+    "Compara regiones económicas o sedes entre países."
+   ],
+   "senales": [
+    "around the world",
+    "expansión global",
+    "from A to B",
+    "en todo el mundo",
+    "supply chain"
+   ],
+   "con": "nuevo",
+   "como": "Construir motor cartográfico 3D con texturas satelitales, fronteras vectoriales, arcos geodésicos y vuelo de cámara.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "map-route",
+     "license": "MIT"
+    },
+    {
+     "repo": "SpaceZephyr/map-motion",
+     "skill": "map-motion",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-globe",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-map-documentary",
+     "license": "MIT"
+    },
+    {
+     "repo": "ozguryrr-design/map-shorts",
+     "skill": "map-shorts",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Maqueta de dispositivo 3D con interfaz flotante",
+   "cat": "3d",
+   "que": "Teléfono o portátil 3D flotando en estudio oscuro mientras la cámara recorre su pantalla y capas despegadas.",
+   "cuando": [
+    "Muestra una app móvil, web o chat de IA con acabado comercial.",
+    "Da volumen espacial a una demostración de producto digital."
+   ],
+   "senales": [
+    "look at this app",
+    "mira cómo funciona la app",
+    "let me show you the prompt",
+    "en esta pantalla",
+    "check out this tool"
+   ],
+   "con": "scene",
+   "como": "Planos y tarjetas 3D formando pantalla y capas UI flotantes con luces de estudio y cámara orbital.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "digitalsamba/agent-video-toolkit",
+     "skill": "blender",
+     "license": "MIT"
+    },
+    {
+     "repo": "sub-level/marketing-videos",
+     "skill": "device-3d-stage",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-phone-chat-3d",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cubo 3D giratorio con texto por cara",
+   "cat": "3d",
+   "que": "Cubo 3D rota cara por cara mostrando una frase o idea distinta en cada lado.",
+   "cuando": [
+    "Contrasta perspectivas, mitos frente a realidades o pasos breves.",
+    "Encadena cuatro puntos cortos sobre un mismo concepto."
+   ],
+   "senales": [
+    "four perspectives",
+    "mito vs realidad",
+    "on the other hand",
+    "por otro lado",
+    "different angles"
+   ],
+   "con": "scene",
+   "como": "Crear cubo 3D con textos o tarjetas en cada cara y animar giros de 90 grados al pulso.",
+   "valor": 2,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "cube-spin",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Despiece 3D, rayos X y vista técnica",
+   "cat": "3d",
+   "que": "Objeto 3D se abre en corte transversal, se despieza por capas o muta por cortinilla en plano técnico.",
+   "cuando": [
+    "Explica arquitectura interna, código o componentes de un producto físico o digital.",
+    "Conecta el aspecto exterior con circuitos o ingeniería oculta."
+   ],
+   "senales": [
+    "under the hood",
+    "por dentro funciona así",
+    "behind the scenes",
+    "capas internas",
+    "how it's built inside"
+   ],
+   "con": "nuevo",
+   "como": "Construir visor 3D con explosión por capas, plano de corte rayos X y split-wipe a plano técnico.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "breakdown",
+     "license": "MIT"
+    },
+    {
+     "repo": "codepawl/creator-generalist",
+     "skill": "render-3d-as-anything",
+     "license": "MIT"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-cutaway-xray",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Enjambre de partículas formando logos o cifras",
+   "cat": "3d",
+   "que": "Miles de puntos o partículas luminosas convergen formando una palabra, logotipo o gran cifra y luego se disuelven.",
+   "cuando": [
+    "Visualiza conceptos de IA, redes neuronales o datos abstractos.",
+    "Celebra un hito numérico o revela una marca con impacto."
+   ],
+   "senales": [
+    "millions of data points",
+    "cientos de miles de",
+    "the future of AI",
+    "así nace",
+    "we reached"
+   ],
+   "con": "nuevo",
+   "como": "Construir sistema de partículas 3D con interpolación hacia siluetas de texto, logotipos o números.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "milestone-reveal",
+     "license": "MIT"
+    },
+    {
+     "repo": "kelvinkn17/skills",
+     "skill": "cool-particles",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-particles",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Objeto o tipografía 3D girando u orbitando",
+   "cat": "3d",
+   "que": "Tarjeta, logotipo o tipografía 3D extruida gira u orbita sobre esfera de puntos o suelo sin fin.",
+   "cuando": [
+    "Destaca una característica clave, marca o término central con volumen espacial.",
+    "Abre o cierra un bloque temático con presencia tridimensional."
+   ],
+   "senales": [
+    "the core feature",
+    "el pilar principal",
+    "this brand",
+    "la palabra clave",
+    "everything revolves around"
+   ],
+   "con": "scene",
+   "como": "Colocar texto o tarjeta 3D orbitando esfera o plano infinito con luz suave y cámara lenta.",
+   "valor": 2,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "orbit-card",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-3d",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Producto 3D girando en estudio oscuro",
+   "cat": "3d",
+   "que": "Objeto protagonista gira sobre fondo oscuro uniforme bajo luz suave con ligero reflejo en el suelo.",
+   "cuando": [
+    "Presenta un producto físico o hardware con estética comercial sobria.",
+    "Destaca un dispositivo o pieza única sin distracciones."
+   ],
+   "senales": [
+    "introducing",
+    "este nuevo dispositivo",
+    "hardware",
+    "check out the design",
+    "diseño minimalista"
+   ],
+   "con": "scene",
+   "como": "Rotar objeto 3D sobre plano oscuro con iluminación principal suave y luz de recorte.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-product-spin",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "B-roll con línea de texto de remate",
+   "cat": "broll",
+   "que": "Clips de B-roll con una línea de texto clara o tarjetas breves superpuestas ilustrando el remate.",
+   "cuando": [
+    "Inserta una observación rápida, ironía o premisa antes de explicar.",
+    "Ilustra logística o conceptos urbanos sobre metraje en blanco y negro."
+   ],
+   "senales": [
+    "the truth is",
+    "la realidad es que",
+    "spoiler alert",
+    "plot twist",
+    "en otras palabras"
+   ],
+   "con": "broll",
+   "como": "Combinar clip de banco relevante, opcionalmente desaturado, con una línea corta legible superpuesta.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "alisadiq-ai/favstash-ai-video-editing-skills",
+     "skill": "text-over-footage",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "mono-map",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Metraje auténtico e insertos exactos de entidades",
+   "cat": "broll",
+   "que": "Inserta fotos reales, archivos históricos o clips de las personas, empresas y productos justo al nombrarlos.",
+   "cuando": [
+    "Nombra empresas, fundadores, noticias o herramientas específicas en el discurso.",
+    "Evita clips genéricos de banco en historias reales de negocio."
+   ],
+   "senales": [
+    "back in 2015",
+    "como hizo Apple",
+    "this founder",
+    "esta herramienta",
+    "when they launched"
+   ],
+   "con": "broll",
+   "como": "Buscar e insertar foto o metraje oficial de la entidad mencionada alineado exactamente a la palabra.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "edotheDev/claude-video-kit",
+     "skill": "footage-sourcing",
+     "license": "MIT"
+    },
+    {
+     "repo": "Dancan254/shenghua",
+     "skill": "shenghua",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Reencuadre vertical 9:16 con relleno de fondo",
+   "cat": "broll",
+   "que": "Adapta tomas horizontales 16:9 a vertical 9:16 centrando rostros con fondo desenfocado o espejo y rampas.",
+   "cuando": [
+    "Reutiliza entrevistas, demos o clips horizontales en formato vertical.",
+    "Evita bordes negros y mantiene la cara siempre dentro de zona segura."
+   ],
+   "senales": [
+    "in this interview",
+    "en este clip",
+    "listen to what he said",
+    "mira este video",
+    "podcast clip"
+   ],
+   "con": "corte",
+   "como": "Recortar sujeto al centro en 9:16 y duplicar el clip desenfocado o en espejo como fondo.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "iamaanahmad/agents-video-editing-skills",
+     "skill": "vertical-shorts",
+     "license": "MIT"
+    },
+    {
+     "repo": "shasshhaank/ClipIt",
+     "skill": "clipit",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Mapas históricos y satelitales con marcador rojo",
+   "cat": "broll",
+   "que": "Mapas antiguos o satelitales con trazo de marcador rojo dibujado encima, etiquetas pegadas, calendarios y sellos.",
+   "cuando": [
+    "Ubica acontecimientos en el mapa marcando rutas, fechas o precios.",
+    "Cuenta historias económicas o geopolíticas con estética tangible."
+   ],
+   "senales": [
+    "right on this map",
+    "en este punto del mapa",
+    "from here to here",
+    "en esa fecha",
+    "the route"
+   ],
+   "con": "nuevo",
+   "como": "Falta una plantilla de mapa con ruta que se dibuja, marcadores y sellos.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-marker-map",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Mosaico, tiras y carrusel de fotos o clips",
+   "cat": "broll",
+   "que": "Grupo de fotos o clips en pila, carrusel, tiras verticales o muro amplio en paralaje con cámara o lupa.",
+   "cuando": [
+    "Muestra amplitud de ejemplos, catálogo, casos o evidencias simultáneas.",
+    "Introduce varias referencias antes de enfocar una o cerrar con CTA."
+   ],
+   "senales": [
+    "hundreds of examples",
+    "mira todos estos casos",
+    "for example",
+    "all of these cases",
+    "here is the proof"
+   ],
+   "con": "scene",
+   "como": "Distribuir tarjetas de imagen o video en mosaico o tiras 3D animando paralaje y retroceso de cámara.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "picture-stack",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-photo",
+     "license": "MIT"
+    },
+    {
+     "repo": "designeraashish/skills",
+     "skill": "promo-teaser",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-launchmotion-cta-camera-pulls-back",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Alternancia rápida de planos del hablante",
+   "cat": "camara",
+   "que": "Alterna dos encuadres de la persona o combina plano general, medio, cierre y B-roll cada pocos segundos.",
+   "cuando": [
+    "Mantiene dinamismo visual durante explicaciones largas de un experto.",
+    "Evita la monotonía de un solo plano fijo en cámara."
+   ],
+   "senales": [
+    "let me explain",
+    "te lo explico rápido",
+    "there's a reason",
+    "la razón es",
+    "when you look at"
+   ],
+   "con": "corte",
+   "como": "Alternar encuadre abierto y cerrado del hablante cada oración e intercalar B-roll cada 2-3 segundos.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "vincentventalon/claude-code-video-editing-skill",
+     "skill": "edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-big-think",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Lienzo espacial continuo con paneos de cámara",
+   "cat": "camara",
+   "que": "Cámara planea sin cortes por un mundo persistente lleno de fotos, documentos, mapas, tarjetas y cifras.",
+   "cuando": [
+    "Narra casos de estudio, historias empresariales o ecosistemas conectados.",
+    "Recorre múltiples pruebas documentales dispuestas sobre un escritorio."
+   ],
+   "senales": [
+    "the full picture",
+    "todo está conectado",
+    "let's connect the dots",
+    "en este caso",
+    "from start to finish"
+   ],
+   "con": "scene",
+   "como": "Colocar tarjetas, mapas y textos en un gran plano 3D y mover la cámara entre puntos con motion blur.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Moh4696/cinematic-skill",
+     "skill": "cinematic-film",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-dossier-editorial",
+     "license": "MIT"
+    },
+    {
+     "repo": "inematds/hyperframes-student-kit",
+     "skill": "video-storytelling",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Punch-in rítmico y reencuadre dinámico",
+   "cat": "camara",
+   "que": "Acercamientos súbitos de escala, Ken Burns sobre imágenes fijas y reencuadre continuo centrado en el rostro.",
+   "cuando": [
+    "Enfatiza frases clave en planos largos a cámara sin cambiar de escena.",
+    "Oculta cortes de edición alternando un ligero zoom del 12%."
+   ],
+   "senales": [
+    "pay attention to this",
+    "escucha esto",
+    "the crazy part",
+    "lo importante aquí",
+    "here's the thing"
+   ],
+   "con": "corte",
+   "como": "Aplicar cambios de escala de 10-15% en cortes o palabras clave y paneo suave en fotos.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "hyperframes-keyframes",
+     "license": "MIT"
+    },
+    {
+     "repo": "jdjf39/video-creator-skills",
+     "skill": "reel-editor",
+     "license": "MIT"
+    },
+    {
+     "repo": "ekanshvcpkg/VBASE",
+     "skill": "vbase",
+     "license": "MIT"
+    },
+    {
+     "repo": "aiwalakapil/awk-studio",
+     "skill": "awk-auto-zoom",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Zonas seguras verticales y detección del hablante",
+   "cat": "camara",
+   "que": "Rejilla 9:16 con zonas seguras que detecta rostro y manos del hablante para no taparlos con gráficos.",
+   "cuando": [
+    "Ubica textos y tarjetas junto al hablante evitando botones de la interfaz.",
+    "Protege gestos expresivos de las manos al superponer elementos."
+   ],
+   "senales": [
+    "talking head",
+    "gestos clave",
+    "clean layout",
+    "sin tapar",
+    "on screen"
+   ],
+   "con": "corte",
+   "como": "El motor ya detecta la cara y coloca textos y subtítulos en zonas seguras; preflight_check y qa_report lo comprueban.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-design-skills",
+     "skill": "shot-composition",
+     "license": "MIT"
+    },
+    {
+     "repo": "mrsanguo/animated-video-workflow",
+     "skill": "animated-video-workflow",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Barras de datos en un panel con la cabeza por fuera",
+   "cat": "datos",
+   "que": "Panel con barras que crecen mientras la cabeza de la persona sobresale del marco.",
+   "cuando": [
+    "cuando compara de dos a cinco cifras que ella misma dice"
+   ],
+   "senales": [
+    "grew from",
+    "percent",
+    "compared to",
+    "twice as",
+    "creció de",
+    "por ciento"
+   ],
+   "con": "presenter:panel",
+   "como": "presenter:panel con los valores dichos y display para el texto exacto.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "presenter:panel",
+     "license": "propia"
+    }
+   ]
+  },
+  {
+   "tecnica": "Carrera de barras y rankings animados",
+   "cat": "datos",
+   "que": "Barras que se adelantan, tablas que se reordenan en vivo y ejes dinámicos mostrando evolución temporal.",
+   "cuando": [
+    "Compara competidores, cuotas de mercado o rankings a lo largo del tiempo.",
+    "Destaca un punto de inflexión o adelantamiento entre empresas."
+   ],
+   "senales": [
+    "overtook",
+    "superó a",
+    "market share",
+    "ranking",
+    "top companies"
+   ],
+   "con": "nuevo",
+   "como": "Construir componente de gráfico animado con interpolación de posiciones, barras crecientes y reescalado de ejes.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "chart-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "bar-chart",
+     "license": "MIT"
+    },
+    {
+     "repo": "oxygenframe/oxframe-sdk",
+     "skill": "chart-video",
+     "license": "Apache-2.0"
+    }
+   ]
+  },
+  {
+   "tecnica": "Comparativa dividida y matriz de criterios",
+   "cat": "datos",
+   "que": "Pantalla dividida en dos opciones o matriz fija evaluando criterios y ejemplos contrastados uno por uno.",
+   "cuando": [
+    "Compara dos herramientas, planes, estrategias o conceptos parecidos.",
+    "Aclara diferencias entre «esto es X, esto es Y» criterio por criterio."
+   ],
+   "senales": [
+    "this vs that",
+    "esto es X y esto es Y",
+    "which one is better",
+    "cuál elegir",
+    "side by side"
+   ],
+   "con": "comparison",
+   "como": "Usar plantilla comparison en dos columnas o filas con contraste de color y revelación por criterio.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-versus",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-comparison-feature-matrix",
+     "license": "MIT"
+    },
+    {
+     "repo": "SalimLouDev/whats-the-difference-shorts-skill",
+     "skill": "whats-the-difference-short",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Contadores de métricas, resúmenes y logos",
+   "cat": "datos",
+   "que": "Cifras mencionadas brotan como contadores animados, resúmenes anuales, métricas sobre interfaz o muros de logotipos.",
+   "cuando": [
+    "Resume logros anuales, casos de éxito o resultados continuos al hablar.",
+    "Parte de una métrica protagonista antes de despejar la prueba en pantalla."
+   ],
+   "senales": [
+    "this year we",
+    "resultados reales",
+    "millions in revenue",
+    "facturó",
+    "case study"
+   ],
+   "con": "counter",
+   "como": "Disparar plantilla counter con aparición secuencial de cifras grandes, etiquetas y parrilla de logotipos.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "animated-infographic",
+     "license": "MIT"
+    },
+    {
+     "repo": "iart-ai/explainer-video-skills",
+     "skill": "wrapped-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "data-story",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "testimonial-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-spotlight-metric-to-detail",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gráficos animados de línea, barras y dona",
+   "cat": "datos",
+   "que": "Curvas de línea con cifra en el cabezal, barras crecientes, gráficos de dona y pines anotados con fuente.",
+   "cuando": [
+    "Narra crecimiento, tendencias o proporciones marcando hitos clave y proyección.",
+    "Respalda argumentos de negocio citando la fuente del dato."
+   ],
+   "senales": [
+    "grew from zero to",
+    "creció hasta",
+    "according to data",
+    "punto de inflexión",
+    "market data"
+   ],
+   "con": "nuevo",
+   "como": "Construir graficador de líneas, barras y dona con etiqueta seguidora, pines de hito y pie de fuente.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "graph",
+     "license": "MIT"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-line-graph",
+     "license": "MIT"
+    },
+    {
+     "repo": "PHANTOMTONYT/motion-design-skills",
+     "skill": "data-story-charts",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-charts",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-comparison-line-trend",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Lista top-X en cuenta regresiva estampada",
+   "cat": "datos",
+   "que": "Lista numerada en cuenta regresiva o golpes rápidos donde el número se estampa junto a su pancarta.",
+   "cuando": [
+    "Presenta un top de herramientas, errores comunes o claves rápidas.",
+    "Estructura recomendaciones ordenadas manteniendo expectativa hasta el puesto uno."
+   ],
+   "senales": [
+    "top five tools",
+    "tres errores",
+    "number one",
+    "en primer lugar",
+    "five reasons why"
+   ],
+   "con": "list",
+   "como": "Usar plantilla list con números grandes de posición apareciendo en cuenta regresiva al ritmo.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "countdown-list",
+     "license": "MIT"
+    },
+    {
+     "repo": "mrieck/demoday-claude-plugin",
+     "skill": "demo-shorts",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Odómetro mecánico y cuenta regresiva",
+   "cat": "datos",
+   "que": "Tambores numéricos o relojes de cuenta regresiva (3·2·1 o al fotograma) girando dígito a dígito.",
+   "cuando": [
+    "Revela ingresos, precios, usuarios o métricas de crecimiento exactas.",
+    "Genera expectación antes de revelar una frase o marca plazos límite."
+   ],
+   "senales": [
+    "in just 30 seconds",
+    "in three, two, one",
+    "exact revenue",
+    "la cifra exacta",
+    "countdown"
+   ],
+   "con": "counter",
+   "como": "Usar plantilla counter configurada con giro mecánico dígito a dígito o anillo regresivo rápido.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "iart-ai/tiktok-video-skills",
+     "skill": "countdown-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "countdown",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "odometer",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tabla de niveles (Tier list) y clasificación",
+   "cat": "datos",
+   "que": "Tabla de rangos S a F o widgets tipo vidrio donde cada elemento cae a su nivel al nombrarlo.",
+   "cuando": [
+    "Clasifica herramientas, modelos de IA, estrategias o empresas por calidad.",
+    "Evalúa opciones verificando requisitos frente a la cámara."
+   ],
+   "senales": [
+    "tier list",
+    "ranking de herramientas",
+    "S tier",
+    "cuál es mejor",
+    "let's rank"
+   ],
+   "con": "nuevo",
+   "como": "Construir plantilla tier-list S-F con insignias que caen y se acomodan en filas al ser nombradas.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "ranking-list",
+     "license": "MIT"
+    },
+    {
+     "repo": "Dryxio/effects-skill",
+     "skill": "effects",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Widgets financieros, calculadora y flujo de capital",
+   "cat": "datos",
+   "que": "Calculadora translúcida, ticker bursátil, notificación bancaria, fórmulas y diagramas accionariales sobre capturas.",
+   "cuando": [
+    "Desglosa finanzas, rentabilidad, inversiones, tarifas o estructura societaria.",
+    "Convierte cálculos de negocio en apoyos visuales tangibles."
+   ],
+   "senales": [
+    "let's do the math",
+    "hagamos cuentas",
+    "profit margin",
+    "retorno de inversión",
+    "how much you save"
+   ],
+   "con": "nuevo",
+   "como": "Crear paquete de widgets financieros animados: calculadora interactiva, ticker bursátil y barras de capital.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "howoneai/xiaolin-explainer-packaging",
+     "skill": "xiaolin-explainer-packaging",
+     "license": "MIT"
+    },
+    {
+     "repo": "aiwalakapil/awk-studio",
+     "skill": "awk-finance-edit",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Barras y pilas 3D comparativas",
+   "cat": "datos",
+   "que": "Columnas 3D extruidas o pilas crecientes de monedas doradas comparando magnitudes opuestas en estudio oscuro.",
+   "cuando": [
+    "Contrasta pocas cifras grandes buscando impacto visual táctil.",
+    "Compara retorno financiero entre dos estrategias o modelos económicos."
+   ],
+   "senales": [
+    "ten times more",
+    "diez veces más",
+    "compare the return",
+    "mira la diferencia",
+    "versus"
+   ],
+   "con": "scene",
+   "como": "Animar altura de cubos o pilas de cilindros dorados 3D sobre suelo oscuro con cámara lenta.",
+   "valor": 2,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-data-3d",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-gold-studio",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gráficos 2.5D y morfosis de métricas",
+   "cat": "datos",
+   "que": "Cadenas causales en 2.5D y gráficos que mutan de un tipo a otro enfocando un indicador concreto.",
+   "cuando": [
+    "Explica flujos de capital, causas y consecuencias entre varios actores.",
+    "Cambia de perspectiva sobre un mismo conjunto de datos."
+   ],
+   "senales": [
+    "follow the money",
+    "sigue el dinero",
+    "cause and effect",
+    "lo que realmente significa",
+    "zooming in on"
+   ],
+   "con": "nuevo",
+   "como": "Construir sistema de visualización de datos 2.5D con transición morfing entre tipos de gráfico.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "HeyChengC/wallstreet-explainer",
+     "skill": "wallstreet-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "motion-effects",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gráficos y fichas anclados al objeto real",
+   "cat": "datos",
+   "que": "Gráficos, estadísticas o fichas técnicas ancladas por seguimiento directamente sobre la geometría de fotos o video.",
+   "cuando": [
+    "Conecta datos cuantitativos o especificaciones con el objeto real en pantalla.",
+    "Alterna metraje rápido guiado por voz con rótulos seguidores."
+   ],
+   "senales": [
+    "this exact building",
+    "fíjate en las especificaciones",
+    "here are the specs",
+    "este objeto cuesta",
+    "look at the numbers"
+   ],
+   "con": "nuevo",
+   "como": "Agregar rastreo de movimiento 2D/3D (motion tracking) para fijar tarjetas y gráficos al metraje.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "motion-graphics",
+     "license": "MIT"
+    },
+    {
+     "repo": "edotheDev/claude-video-kit",
+     "skill": "brand-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Pictogramas ISOTYPE para escalar cifras",
+   "cat": "datos",
+   "que": "Cifra gigante respaldada por cadenas o multitudes de iconos repetidos que crecen cláusula por cláusula.",
+   "cuando": [
+    "Hace físicamente comprensible una estadística aislada de población o mercado.",
+    "Explica dinámicas económicas con proporciones visuales simples."
+   ],
+   "senales": [
+    "out of ten people",
+    "de cada diez",
+    "imagine a thousand",
+    "imagina que cada icono",
+    "la población"
+   ],
+   "con": "nuevo",
+   "como": "Crear componente generador de rejillas y filas de iconos proporcionales al valor numérico.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-stat-reveal",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-isotype-narrative",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Simulación estadística y curva de distribución",
+   "cat": "datos",
+   "que": "Miles de trayectorias simuladas se abren en abanico y se apilan formando una curva de distribución.",
+   "cuando": [
+    "Explica riesgo, azar, probabilidades de negocio o simulaciones Monte Carlo.",
+    "Visualiza dispersión de resultados posibles frente a un promedio."
+   ],
+   "senales": [
+    "probability",
+    "probabilidad",
+    "most startups fail",
+    "en el 90% de los casos",
+    "risk vs reward"
+   ],
+   "con": "nuevo",
+   "como": "Desarrollar simulador de miles de curvas aleatorias acumuladas en histograma o campana animada.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-probability-physics",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Collage stop-motion de papel y cartulina",
+   "cat": "estilo",
+   "que": "Piezas de cartulina y papel kraft rasgado a 12 fps con sonido foley o hablante en tarjeta sobre papel cálido.",
+   "cuando": [
+    "Construye explicaciones cálidas o ensayos conceptuales con textura artesanal.",
+    "Intercala pausas visuales de collage en análisis económicos."
+   ],
+   "senales": [
+    "let's picture it",
+    "imagínalo así",
+    "why this happened",
+    "el origen de",
+    "economic shift"
+   ],
+   "con": "presenter:paper",
+   "como": "Usar presenter:paper con texturas kraft o beige, bordes rasgados y animación escalonada a 12 fps.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "paper-cutout",
+     "license": "MIT"
+    },
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "vox-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "editorial-cards",
+     "license": "MIT"
+    },
+    {
+     "repo": "pyang5166/gbro-collage-info",
+     "skill": "gbro-collage-info",
+     "license": "MIT"
+    },
+    {
+     "repo": "rafiimanggala/paper-collage-skill",
+     "skill": "paper-collage",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Fondo texturizado, halo o marquesina tras hablante",
+   "cat": "estilo",
+   "que": "Fondo animado, cuadrícula oscura, copia desenfocada con halo, marquesinas de código o franjas detrás del hablante.",
+   "cuando": [
+    "Presenta análisis financieros, código o reflexiones con presencia de estudio.",
+    "Separa al ponente de un fondo real desordenado sin cambiar de toma."
+   ],
+   "senales": [
+    "let's talk business",
+    "análisis de mercado",
+    "code architecture",
+    "mi opinión",
+    "macro trend"
+   ],
+   "con": "presenter:backdrop",
+   "como": "Usar presenter:backdrop con cuadrícula oscura, degradados en bucle, marquesina o su propio plano desenfocado.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "HeyChengC/wallstreet-explainer",
+     "skill": "wallstreet-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "iart-ai/motion-design-skills",
+     "skill": "motion-background",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "glow-cutout",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "grid-stage",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-crashcourse",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "editor-light",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Maquetación de revista editorial y citas",
+   "cat": "estilo",
+   "que": "Diseño editorial crema o glassmorfismo con cabecera de revista, contador, citas de fuente y panel del hablante.",
+   "cuando": [
+    "Graba liderazgo de pensamiento, investigaciones con fuentes o análisis de negocio.",
+    "Introduce cambios de sección con estética de publicación seria."
+   ],
+   "senales": [
+    "in today's analysis",
+    "according to this report",
+    "según este informe",
+    "part one",
+    "business breakdown"
+   ],
+   "con": "nuevo",
+   "como": "Falta una plantilla de página editorial con cabecera, cita y fuente; presenter:panel solo hace barras.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "frame-studio",
+     "license": "MIT"
+    },
+    {
+     "repo": "adriiita/vertical-video-editing-skill",
+     "skill": "video-editing",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "editorial",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-data-cards",
+     "license": "MIT"
+    },
+    {
+     "repo": "inematds/hyperframes-student-kit",
+     "skill": "hyperframes-video-beats",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "card-catalog",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Recortes tipo pegatina sobre lienzo editorial",
+   "cat": "estilo",
+   "que": "Objetos y personas recortadas con borde blanco o rojo sobre periódicos, flechas, mapas y resaltador.",
+   "cuando": [
+    "Recopila herramientas, recursos o analiza noticias con estética de minidocumental.",
+    "Da dinamismo gráfico a historias empresariales o históricas."
+   ],
+   "senales": [
+    "these tools",
+    "estas herramientas",
+    "the story behind",
+    "la historia detrás",
+    "news headline"
+   ],
+   "con": "presenter:paper",
+   "como": "Usar presenter:paper combinando recortes con contorno grueso tipo pegatina, papel periódico y flechas.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "codepawl/creator-generalist",
+     "skill": "2d-generalist",
+     "license": "MIT"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-sticker-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "prakhar2603/collage-skill",
+     "skill": "collage",
+     "license": "MIT"
+    },
+    {
+     "repo": "jaredcassoutt/vox-editorial",
+     "skill": "vox-skill",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Animación y despiece vectorial de logotipo",
+   "cat": "estilo",
+   "que": "Logotipo se traza progresivamente, se descompone en piezas móviles o aterriza con onda y destello.",
+   "cuando": [
+    "Cierra el reel reforzando la identidad de marca o presenta una empresa.",
+    "Abre un video de lanzamiento de producto digital."
+   ],
+   "senales": [
+    "follow for more",
+    "introducing",
+    "our brand",
+    "esta compañía",
+    "powered by"
+   ],
+   "con": "nuevo",
+   "como": "Construir animador vectorial SVG capaz de trazar contornos y descomponer capas de un logotipo.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-design-skills",
+     "skill": "logo-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "jammaru/launch-video-craft",
+     "skill": "launch-video-craft",
+     "license": "MIT"
+    },
+    {
+     "repo": "CJ10110425/logo-intro",
+     "skill": "logo-intro",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Escena B/N con color selectivo e inundación final",
+   "cat": "estilo",
+   "que": "Escena en blanco y negro donde solo el producto tiene color hasta que el color inunda todo en el giro.",
+   "cuando": [
+    "Contrasta el problema antiguo en gris frente a la solución o punto de inflexión.",
+    "Subraya visualmente el momento en que aparece el producto."
+   ],
+   "senales": [
+    "until we discovered",
+    "hasta que cambió todo",
+    "the old way",
+    "el problema era",
+    "everything changed"
+   ],
+   "con": "nuevo",
+   "como": "Añadir máscara de desaturación selectiva con transición animada hacia saturación completa en el giro.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-collage-brand",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Estética tech de cristal y microtextos HUD",
+   "cat": "estilo",
+   "que": "Tarjetas de vidrio en 3D, cinta violeta alrededor del hablante, microtextos HUD y tipografía audaz de alto contraste.",
+   "cuando": [
+    "Habla de IA avanzada, software o lanzamientos con estética tecnológica sofisticada.",
+    "Busca alto contraste moderno para explicar producto SaaS."
+   ],
+   "senales": [
+    "next-gen AI",
+    "arquitectura moderna",
+    "new software",
+    "nueva interfaz",
+    "built for scale"
+   ],
+   "con": "nuevo",
+   "como": "Desarrollar shaders de glassmorfismo, decodificador de glifos HUD y cinta 3D entrelazada con el hablante.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "tuzhechen2005/opus-video-skills",
+     "skill": "kinetic-reel",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "glass-ribbon",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-launch-promo",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Papelería oficial, sellos de goma y fichas",
+   "cat": "estilo",
+   "que": "Papel crema, fichas rayadas, marcos 35mm, formularios mecanografiados y sellos rojos reservados para veredictos.",
+   "cuando": [
+    "Emite conclusiones firmes sobre casos de negocio, regulación o trámites.",
+    "Presenta estudios, libros o cumplimiento normativo con tono documental."
+   ],
+   "senales": [
+    "approved or rejected",
+    "el veredicto",
+    "compliance",
+    "requisitos legales",
+    "in conclusion"
+   ],
+   "con": "nuevo",
+   "como": "Falta una plantilla de ficha con sello que cae.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-big-think",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-dossier-editorial",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "cream-passport",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Pegatinas isométricas vectoriales extruidas",
+   "cat": "estilo",
+   "que": "Ilustraciones isométricas planas con contorno negro grueso y grosor extruido que entran con fotogramas clave.",
+   "cuando": [
+    "Ilustra conceptos técnicos o piezas de software de forma gráfica limpia.",
+    "Acompaña listas o tarjetas sin recurrir a fotos reales."
+   ],
+   "senales": [
+    "imagine a server",
+    "funciona como",
+    "each component",
+    "cada módulo",
+    "think of it like"
+   ],
+   "con": "nuevo",
+   "como": "Crear biblioteca de iconos isométricos vectoriales con extrusión y contorno negro animables.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "kelvinkn17/skills",
+     "skill": "fun-isometric",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tablero de evidencias con hilo rojo",
+   "cat": "estilo",
+   "que": "Recortes B/N semitono con borde blanco conectados mediante hilo rojo y etiquetas bajo luz tenue dramática.",
+   "cuando": [
+    "Investiga fraudes, caídas de empresas, misterios tecnológicos o casos complejos.",
+    "Conecta pistas y actores ocultos en una narrativa de investigación."
+   ],
+   "senales": [
+    "nobody noticed",
+    "así estaban conectados",
+    "the hidden truth",
+    "el fraude",
+    "follow the clues"
+   ],
+   "con": "nuevo",
+   "como": "Falta un tablero de recortes unidos por un hilo que avanza; presenter:paper solo compone una palabra.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "vox",
+     "license": "MIT"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-case-file-moody",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Lluvia digital Matrix y líneas CRT",
+   "cat": "estilo",
+   "que": "Fondo de lluvia de caracteres brillantes, sujeto formado por código ASCII, resplandor fosforescente y barrido CRT.",
+   "cuando": [
+    "Trata temas de ciberseguridad, código oculto o funcionamiento interno de sistemas.",
+    "Da identidad hacker inmediata en los primeros segundos."
+   ],
+   "senales": [
+    "cybersecurity",
+    "ciberseguridad",
+    "hacked",
+    "código oculto",
+    "system breach"
+   ],
+   "con": "nuevo",
+   "como": "Implementar filtro shader de lluvia de caracteres, silueta ASCII y líneas de barrido CRT.",
+   "valor": 1,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-crt-matrix",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Anotaciones a mano sobre capturas de pantalla",
+   "cat": "explicar",
+   "que": "Círculos, flechas y notas en tinta o rotulador marcan fallos y botones sobre capturas antes de mostrar la solución.",
+   "cuando": [
+    "Señala errores, botones o áreas concretas dentro de una interfaz o esquema.",
+    "Critica un diseño actual y muestra cómo mejorarlo paso a paso."
+   ],
+   "senales": [
+    "look right here",
+    "fíjate en este error",
+    "this button",
+    "el problema aquí",
+    "here is the fix"
+   ],
+   "con": "nuevo",
+   "como": "Falta anotar sobre capturas; presenter:marker marca solo texto propio.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "haiderfarooq3/khan-explainer",
+     "skill": "khan-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "rjmahesh/ui-redline-walkthrough",
+     "skill": "ui-redline-walkthrough",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Diagrama de flujo y estados con trazo vivo",
+   "cat": "explicar",
+   "que": "Diagramas de arquitectura, carriles o estados dibujados a mano por color de actor con pulsos circulando por flechas.",
+   "cuando": [
+    "Explica cómo se comunican sistemas, APIs, equipos o trabajo humano frente a IA.",
+    "Detalla cambios de estado en un proceso lógico o de negocio."
+   ],
+   "senales": [
+    "human vs AI",
+    "cómo se comunican",
+    "this triggers",
+    "esto dispara",
+    "workflow diagram"
+   ],
+   "con": "nuevo",
+   "como": "Desarrollar motor de diagramas animados de trazo manual con carriles, nodos y pulsos luminosos.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "cclank/lanshu-animated-architecture-diagram",
+     "skill": "lanshu-animated-architecture-diagram",
+     "license": "MIT"
+    },
+    {
+     "repo": "lazypay/Archscribe",
+     "skill": "archscribe",
+     "license": "MIT"
+    },
+    {
+     "repo": "threerocks/sweety-statechart-video",
+     "skill": "sweety-statechart-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-line-essay",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Diagramas de nodos, sistemas y paquetes de datos",
+   "cat": "explicar",
+   "que": "Nodos, hilos, colas, baldes de tokens, sobres HTTP/JSON y cajas blueprint con paquetes luminosos y alertas.",
+   "cuando": [
+    "Explica arquitectura de sistemas, APIs, concurrencia, rate limiting o tokens LLM.",
+    "Detalla intercambio de datos entre cliente y servidor o fallos."
+   ],
+   "senales": [
+    "API request",
+    "system design",
+    "rate limiting",
+    "tokens",
+    "arquitectura de software"
+   ],
+   "con": "nuevo",
+   "como": "Construir graficador técnico de nodos, hilos, token buckets, sobres de datos y visores JSON.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/explainer-video-skills",
+     "skill": "diagram-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "PHANTOMTONYT/motion-design-skills",
+     "skill": "system-diagram-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "dotgrid-dark",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "ember-ops",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "night-blueprint",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "orange-board",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "packet-lab",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Foco luminoso y zoom sobre documento",
+   "cat": "explicar",
+   "que": "Captura web, documento o foto de prensa oscurecida salvo el foco de luz que acerca una cláusula con nota al margen.",
+   "cuando": [
+    "Analiza contratos, noticias filtradas, reportes o código señalando un fragmento exacto.",
+    "Destaca el dato clave dentro de una página densa."
+   ],
+   "senales": [
+    "read the fine print",
+    "mira la letra pequeña",
+    "hidden in the contract",
+    "en este párrafo",
+    "look at this line"
+   ],
+   "con": "nuevo",
+   "como": "Crear efecto de foco luminoso (spotlight) con zoom progresivo sobre documento y nota lateral conectada.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "howoneai/xiaolin-explainer-packaging",
+     "skill": "xiaolin-explainer-packaging",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-news-noir",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-spotlight-region-callout",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Guía de pasos numerados con separadores y progreso",
+   "cat": "explicar",
+   "que": "Pasos numerados con barra 1..N, separadores a color, anillo temporal y resumen final antes de documentos enfocados.",
+   "cuando": [
+    "Explica tutoriales, trámites legales o listas cronometradas paso a paso.",
+    "Da estructura clara a «N conceptos en X segundos»."
+   ],
+   "senales": [
+    "step one",
+    "paso uno",
+    "in 60 seconds",
+    "tutorial",
+    "legal process"
+   ],
+   "con": "steps",
+   "como": "Usar plantilla steps con indicador numérico 1..N, separadores a color y tarjeta de resumen.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "tutorial-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-paper-trail",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "void-index",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Lista de verificación y filtrado animado",
+   "cat": "explicar",
+   "que": "Filas de checklist que se marcan, resaltan en color o se contraen junto a línea de escaneo.",
+   "cuando": [
+    "Filtra opciones, descarta elementos o verifica requisitos paso a paso.",
+    "Resalta un punto ganador dentro de varias alternativas."
+   ],
+   "senales": [
+    "checklist",
+    "requisitos",
+    "cross this out",
+    "descarta esto",
+    "make sure you have"
+   ],
+   "con": "list",
+   "como": "Usar plantilla list con estados de marcado, tachado o contracción de filas al filtrar.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "nomicsadmin/editor-video-ia",
+     "skill": "editor-de-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "zhenwusw/orca-motion-skill",
+     "skill": "orca-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Línea de tiempo secuencial de hitos",
+   "cat": "explicar",
+   "que": "Riel vertical u horizontal donde cada hito temporal se ilumina en orden mientras los demás quedan atenuados.",
+   "cuando": [
+    "Resume la cronología o hoja de ruta de una empresa o proyecto.",
+    "Enumera etapas secuenciales manteniendo noción de avance."
+   ],
+   "senales": [
+    "timeline",
+    "línea de tiempo",
+    "roadmap",
+    "primero pasó",
+    "over the years"
+   ],
+   "con": "steps",
+   "como": "Usar plantilla steps dispuesta en eje horizontal o vertical iluminando el hito activo.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-timeline-rail",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-diagram-timeline-nodes",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Pizarra y cuaderno con trazos dibujados a mano",
+   "cat": "explicar",
+   "que": "Trazos de rotulador, flechas, notas adhesivas y dibujos en pizarra o cuaderno rayado se dibujan solos entre páginas.",
+   "cuando": [
+    "Desglosa un esquema, flujo o idea abstracta de forma didáctica paso a paso.",
+    "Simula explicar el concepto anotándolo en una libreta o pizarra."
+   ],
+   "senales": [
+    "let me draw this",
+    "dibujémoslo",
+    "think of it",
+    "imagina este esquema",
+    "how it connects"
+   ],
+   "con": "nuevo",
+   "como": "Construir lienzo de pizarra/libreta con trazos SVG dibujándose progresivamente y desplazamiento de cámara.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "whiteboard",
+     "license": "MIT"
+    },
+    {
+     "repo": "malachi-user/whiteboard-video",
+     "skill": "whiteboard-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "sketchbook",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Producto aislado con líneas de llamada y etiquetas",
+   "cat": "explicar",
+   "que": "Objeto o imagen aislada sobre fondo limpio con líneas guía ultrafinas señalando precios, partes o especificaciones.",
+   "cuando": [
+    "Desglosa partes, costos o características técnicas de un producto físico o captura.",
+    "Mantiene tono sobrio y documental al analizar un elemento."
+   ],
+   "senales": [
+    "costs this much",
+    "cada componente",
+    "breakdown of",
+    "desglose",
+    "specifications"
+   ],
+   "con": "callout",
+   "como": "Usar plantilla callout con líneas de llamada finas y etiquetas ancladas a zonas de la imagen.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-hero-object-doc",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-photo",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Recorrido de trayectoria o flujo en espacio 3D",
+   "cat": "explicar",
+   "que": "Un punto o elemento guía recorre estaciones o trayectorias punteadas con clones fantasma y cámara en seguimiento.",
+   "cuando": [
+    "Explica un flujo de trabajo completo mostrando al final el mapa entero.",
+    "Reconstruye paso a paso cómo ocurrió un fallo o maniobra."
+   ],
+   "senales": [
+    "from start to finish",
+    "de principio a fin",
+    "step by step",
+    "así ocurrió el fallo",
+    "follow this path"
+   ],
+   "con": "scene",
+   "como": "Mover objeto guía o clones semitransparentes entre estaciones sobre plano 3D con cámara en seguimiento.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Barty-Bart/motion-graphics",
+     "skill": "explainer-engaging",
+     "license": "ISC"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-landing-replay",
+     "license": "MIT"
+    },
+    {
+     "repo": "mostafaibrahem847-sudo/motion-skill",
+     "skill": "calm-motion-world",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tarjetas y objetos emergentes sincronizados al habla",
+   "cat": "explicar",
+   "que": "Tarjetas, logos, cifras o barajas brotan sobre el hablante o alrededor suyo al pronunciar cada concepto.",
+   "cuando": [
+    "Mantiene la toma continua del hablante apoyando cada oración con un estímulo visual.",
+    "Menciona herramientas, marcas o conceptos rápidos sin pausas."
+   ],
+   "senales": [
+    "first, second, third",
+    "por ejemplo",
+    "tools like",
+    "herramientas como",
+    "every single concept"
+   ],
+   "con": "presenter:orbit",
+   "como": "presenter:orbit para varias ideas cortas alrededor de la persona; callout para una sola bajo la cara.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "talking-head-recut",
+     "license": "MIT"
+    },
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "house-edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "daiyixiang666/hat9-motion",
+     "skill": "hat9-motion",
+     "license": "MIT"
+    },
+    {
+     "repo": "XuHo-IT/Content-Agent-Kit",
+     "skill": "talking-head-edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "yellow-ticker",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Ecuaciones, vectores y curvas matemáticas",
+   "cat": "explicar",
+   "que": "Fórmulas manuscritas, ecuaciones, curvas matemáticas y flechas de fuerza proporcionales dibujadas progresivamente.",
+   "cuando": [
+    "Explica la fórmula o lógica matemática detrás de una métrica o algoritmo.",
+    "Cuantifica escalas físicas o equivalencias numéricas de impacto."
+   ],
+   "senales": [
+    "the formula is",
+    "la fórmula",
+    "mathematically",
+    "en proporción",
+    "how the algorithm"
+   ],
+   "con": "nuevo",
+   "como": "Integrar renderizador matemático animado (estilo Manim) para ecuaciones, curvas y vectores proporcionales.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-math-manim",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-mark-rober",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gráficos de duración y acumulación de proceso",
+   "cat": "explicar",
+   "que": "Reloj en marcha, anillo de tiempo, objetos apilados por caída y muro de fotos mostrando evolución.",
+   "cuando": [
+    "Explica duración de tareas, ahorro de tiempo o acumulación de resultados.",
+    "Ilustra cómo pequeños esfuerzos se apilan en un gran volumen."
+   ],
+   "senales": [
+    "saves you hours",
+    "ahorra horas",
+    "over time",
+    "se va acumulando",
+    "takes minutes"
+   ],
+   "con": "nuevo",
+   "como": "Crear componentes animados de reloj/anillo temporal y física 2D de apilado por caída.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "daiyixiang666/hat9-motion",
+     "skill": "hat9-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Ticket de impresora térmica línea a línea",
+   "cat": "explicar",
+   "que": "Impresora térmica imprime un ticket largo línea por línea con datos o giro narrativo y luego lo arranca.",
+   "cuando": [
+    "Desglosa costos, facturas, gastos ocultos o lista breve de cargos.",
+    "Responde a una pregunta de suspenso revelando la causa oculta."
+   ],
+   "senales": [
+    "hidden fees",
+    "gastos ocultos",
+    "look at the bill",
+    "lo extraño es",
+    "the real cost"
+   ],
+   "con": "nuevo",
+   "como": "Construir componente gráfico de impresora térmica que extruye líneas de texto en papel y corta.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "receipt",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-money-news-3d",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Árbol binario y escalones minimalistas sobre negro",
+   "cat": "explicar",
+   "que": "Líneas finas blancas sobre fondo negro donde un punto ramifica en árbol o salta escalones generando una órbita.",
+   "cuando": [
+    "Explica decisiones binarias, efecto compuesto, hábitos o progreso por etapas.",
+    "Visualiza superación de hitos de forma limpia y abstracta."
+   ],
+   "senales": [
+    "compound effect",
+    "efecto compuesto",
+    "step by step",
+    "dos caminos",
+    "level up"
+   ],
+   "con": "nuevo",
+   "como": "Crear graficador vectorial minimalista sobre negro de árboles ramificados y trayectorias con puntos brillantes.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "dan-koe",
+     "license": "MIT"
+    },
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "minimalistic-graphics",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Panel de control industrial con interruptores y alertas",
+   "cat": "explicar",
+   "que": "Tablero industrial con interruptores físicos, contadores de 7 segmentos y destellos rojos de fallo.",
+   "cuando": [
+    "Explica fallos de infraestructura, límites de sistema, alertas o apagones.",
+    "Simula sobrecarga operativa en sistemas críticos."
+   ],
+   "senales": [
+    "system overload",
+    "se cayó el servidor",
+    "critical failure",
+    "alerta roja",
+    "rate limit"
+   ],
+   "con": "nuevo",
+   "como": "Desarrollar tablero SVG animado con interruptores, display 7 segmentos y luces estroboscópicas de alerta.",
+   "valor": 1,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "control-panel",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Congelado inicial con destello y círculo rojo",
+   "cat": "gancho",
+   "que": "Primeros tres segundos con imagen congelada, destello, zoom repentino o círculo rojo antes de pasar a edición limpia.",
+   "cuando": [
+    "Refuerza un inicio flojo para retener al espectador antes del desarrollo.",
+    "Señala un detalle llamativo desde el segundo cero."
+   ],
+   "senales": [
+    "look closely",
+    "fíjate bien",
+    "right here",
+    "justo aquí",
+    "did you see that"
+   ],
+   "con": "presenter:freeze",
+   "como": "Usar presenter:freeze en el primer segundo con contorno, destello y zoom antes de soltar la toma.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "hook-lab",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Estructura gancho-demo, análisis o suspenso",
+   "cat": "gancho",
+   "que": "Reacción inicial o clip de ejemplo seguido de demo, análisis comentado en dos pasadas o cierre en suspenso.",
+   "cuando": [
+    "Reacciona a una noticia o herramienta nueva antes de mostrar la demo.",
+    "Analiza anuncios virales paso a paso o envía tráfico a video largo."
+   ],
+   "senales": [
+    "you have to see this",
+    "why this video went viral",
+    "wait until the end",
+    "por qué funcionó esto",
+    "te cuento el resto en"
+   ],
+   "con": "guion",
+   "como": "Estructurar guion en reacción/ejemplo inicial con titular superior, desglose o demo y cierre CTA.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "blotato/contentskills",
+     "skill": "reaction-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "sepi2p/research-explainer-skill",
+     "skill": "youtube-shortmaker",
+     "license": "MIT"
+    },
+    {
+     "repo": "dovudhusan/viral-hook-reels-skill",
+     "skill": "hook-reel",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gancho sincronizado en los primeros 3 segundos",
+   "cat": "gancho",
+   "que": "Alinea desde el fotograma cero lo dicho, escrito y mostrado usando pruebas, postura contraria o brecha de curiosidad.",
+   "cuando": [
+    "Redacta las primeras tres palabras para frenar el desplazamiento al instante.",
+    "Sincroniza título de portada y arranque visual desde el primer segundo."
+   ],
+   "senales": [
+    "nobody tells you",
+    "nadie te dice esto",
+    "stop doing this",
+    "deja de hacer",
+    "here is proof"
+   ],
+   "con": "guion",
+   "como": "Definir frase gancho de apertura contraria o con prueba y alinear título y acción en el fotograma 0.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "blotato/contentskills",
+     "skill": "viral-hooks",
+     "license": "MIT"
+    },
+    {
+     "repo": "0xS4N4TG/papercut-explainer",
+     "skill": "papercut-hook",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Corredor 3D de marcas neón hacia pregunta gancho",
+   "cat": "gancho",
+   "que": "Cámara avanza por entorno 3D iluminado con nombres de marcas en neón hasta aterrizar en un gran titular.",
+   "cuando": [
+    "Abre un reel de análisis de mercado o competencia con tono cinematográfico.",
+    "Genera escala y curiosidad antes de lanzar la tesis."
+   ],
+   "senales": [
+    "why did X beat Y",
+    "qué tienen en común",
+    "the biggest companies",
+    "estas marcas",
+    "how they dominate"
+   ],
+   "con": "scene",
+   "como": "Distribuir textos 3D luminosos en profundidad y animar vuelo de cámara hasta el titular final.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "title-sequence-3d",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Gancho de pérdida con gráfico de caída",
+   "cat": "gancho",
+   "que": "Cifra de pérdida o dato impactante en primer plano seguido de tarjeta ticker con gráfico en caída.",
+   "cuando": [
+    "Abre una noticia financiera, quiebra o crisis de mercado con impacto.",
+    "Captura atención inmediata mediante un dato negativo concreto."
+   ],
+   "senales": [
+    "lost millions",
+    "perdió millones",
+    "crashed",
+    "se desplomó",
+    "costly mistake"
+   ],
+   "con": "callout",
+   "como": "Mostrar cifra negativa grande en primer plano con callout seguido de tarjeta de caída bursátil.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-money-news-3d",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Botón CTA o Seguir pulsado con confeti",
+   "cat": "interfaz",
+   "que": "Cursor grande se desliza hasta botón CTA o Seguir, hace clic con compresión, lanza confeti y pliega a logo.",
+   "cuando": [
+    "Invita al espectador a seguir la cuenta o registrarse al cierre del reel.",
+    "Remata un reel de producto dirigiendo a una acción concreta."
+   ],
+   "senales": [
+    "follow for more",
+    "sígueme para",
+    "click the link",
+    "regístrate",
+    "join now"
+   ],
+   "con": "nuevo",
+   "como": "Construir botón animado CTA/Seguir con cursor, efecto elástico de clic, partículas de confeti y cierre.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "cta-follow",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-launchmotion-cta-approach-call-action",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Capturas web o de app con foco y checklist",
+   "cat": "interfaz",
+   "que": "Grabación o captura web/GitHub estable con zoom directo, círculos de énfasis, tarjeta de comentario y checklist lateral.",
+   "cuando": [
+    "Guía un procedimiento operativo estándar (SOP) o presenta repositorios y webs.",
+    "Exige máxima legibilidad sin rebotes ni temblor."
+   ],
+   "senales": [
+    "open source",
+    "SOP",
+    "check this website",
+    "mira esta página",
+    "check this box"
+   ],
+   "con": "nuevo",
+   "como": "Falta una plantilla de captura de pantalla con foco, zoom y lista.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Agentchengfeng/chengfeng-videocut-skills",
+     "skill": "chengfeng-visual",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "nomicsadmin/editor-video-ia",
+     "skill": "editor-de-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "gquthier/autonomous-sop-video",
+     "skill": "sop-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "puntorigen/avatar-skills",
+     "skill": "broll-web-capture",
+     "license": "MIT"
+    },
+    {
+     "repo": "Nealsun1993/talk-workbench",
+     "skill": "neil-video",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Componentes y tarjetas UI con transiciones continuas",
+   "cat": "interfaz",
+   "que": "Elementos UI aislados (toggles, tarjetas NEW, buscadores, notificaciones) que mutan de un estado al siguiente.",
+   "cuando": [
+    "Anuncia lanzamientos o explica una función específica sin mostrar toda la pantalla.",
+    "Muestra distintas capacidades encadenadas de una plataforma digital."
+   ],
+   "senales": [
+    "new feature",
+    "nueva función",
+    "just launched",
+    "cuando haces clic",
+    "smart search"
+   ],
+   "con": "nuevo",
+   "como": "Construir componentes UI modulares aislados con morfing de estado y tarjetas de insignia NEW.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "motion-effects",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "feature-update",
+     "license": "MIT"
+    },
+    {
+     "repo": "gorkem-bwl/onboarding-video-generator",
+     "skill": "create-onboarding-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "mostafaibrahem847-sudo/motion-skill",
+     "skill": "saas-motion-promo",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Conversación de chat animada con burbujas",
+   "cat": "interfaz",
+   "que": "Burbujas de chat con puntos de escritura, rebote elástico, scroll automático o tics azules sincronizados al habla.",
+   "cuando": [
+    "Dramatiza mensajes de clientes, soporte, pruebas sociales o chats con IA.",
+    "Trata temas de mensajería y comunicación digital."
+   ],
+   "senales": [
+    "a client texted me",
+    "un cliente me escribió",
+    "I asked ChatGPT",
+    "le pregunté a la IA",
+    "DM me"
+   ],
+   "con": "nuevo",
+   "como": "Crear componente de chat animado con burbujas, indicador de escribiendo y ticks sincronizados.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "nexu-io/openmotion",
+     "skill": "chat-motion-overlay",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "chat-story",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "chat-wall",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cursor animado con auto-zoom, ondas y atajos",
+   "cat": "interfaz",
+   "que": "Cursor grande guía la vista, dispara ondas de clic, enfoca zonas con zoom automático y muestra teclas pulsadas.",
+   "cuando": [
+    "Demuestra flujos en apps o webs evitando que el cursor se pierda en móvil.",
+    "Enseña atajos de teclado o acciones exactas en pantalla."
+   ],
+   "senales": [
+    "click right here",
+    "haz clic aquí",
+    "press command",
+    "atajo de teclado",
+    "watch what happens"
+   ],
+   "con": "nuevo",
+   "como": "Construir sistema de cursor simulado con ondas de clic, seguimiento de zoom por zonas y badge de teclas.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "oversized-cursor",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "Avijit07x/cursorcam",
+     "skill": "cursorcam",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "product-walkthrough",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "tutorial-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "AlexAnsart/demo-studio",
+     "skill": "film-demo",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Demo SaaS o móvil 3D alternando frases y scroll",
+   "cat": "interfaz",
+   "que": "Maqueta móvil o web inclinada en 3D alternando frases cortas, toques, desplazamiento y filas recortadas al ritmo.",
+   "cuando": [
+    "Presenta una herramienta SaaS o app móvil destacando módulos y cifras.",
+    "Alterna afirmaciones breves de valor con interacción cercana del producto."
+   ],
+   "senales": [
+    "our new tool",
+    "mobile app",
+    "scroll down",
+    "en un clic",
+    "en la aplicación"
+   ],
+   "con": "scene",
+   "como": "Alternar tarjetas de texto 3D y maquetas inclinadas con desplazamiento de captura y placas numéricas.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Barty-Bart/motion-graphics",
+     "skill": "explainer-default",
+     "license": "ISC"
+    },
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "launch-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "every-app/video-skills",
+     "skill": "teaser-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "acooldora/launch-video-skills",
+     "skill": "launch-motion-library",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-ui",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "IDE, código y flujo de prompt o agente IA",
+   "cat": "interfaz",
+   "que": "Editor IDE con autocompletado, prompts tecleados seguidos por cámara, streaming de agentes, llamadas a herramientas y resultado.",
+   "cuando": [
+    "Habla de programación asistida, agentes de IA o flujos de prompt a producto.",
+    "Muestra procesos de servidores, logs o automatizaciones en tiempo real."
+   ],
+   "senales": [
+    "AI agent",
+    "type this prompt",
+    "escribe este prompt",
+    "vibe coding",
+    "mira lo que genera"
+   ],
+   "con": "nuevo",
+   "como": "Construir módulo IDE y barra de prompt con streaming de código, tool calls y transición al resultado.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "ythx-101/live-panel-skill",
+     "skill": "live-panel",
+     "license": "MIT"
+    },
+    {
+     "repo": "enraidev/lyricsenrai",
+     "skill": "lyricsenrai",
+     "license": "MIT"
+    },
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "launch-film",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-launchmotion-cta-finish-prompt-hand",
+     "license": "MIT"
+    },
+    {
+     "repo": "puntorigen/avatar-skills",
+     "skill": "broll-cursor",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Interfaz limpia reconstruida con cursor y ventanas",
+   "cat": "interfaz",
+   "que": "Pantallas de apps, URLs y escritorios simulados reconstruidos en limpio con clics suaves, scroll y orbital de integraciones.",
+   "cuando": [
+    "Demuestra funciones de una app cuando la grabación real queda pixelada.",
+    "Explica integraciones SaaS sin usar capturas desordenadas."
+   ],
+   "senales": [
+    "integrates with",
+    "se integra con",
+    "inside the dashboard",
+    "dentro de la plataforma",
+    "no messy recording"
+   ],
+   "con": "nuevo",
+   "como": "Construir kit de maquetas UI vectoriales animadas (navegador, escritorio, botones y conectores).",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "digitalsamba/agent-video-toolkit",
+     "skill": "synthetic-ui-demo",
+     "license": "MIT"
+    },
+    {
+     "repo": "hassancs91/claude-youtube-editor",
+     "skill": "fake-screencast",
+     "license": "MIT"
+    },
+    {
+     "repo": "kelano86/desktop-kit",
+     "skill": "desktop-kit",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-saas-ui",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Navegador 9:16 con seguimiento e insertado PiP",
+   "cat": "interfaz",
+   "que": "Grabación de navegador reencuadrada a 9:16 siguiendo interacciones con presentador en esquina y CTA de comentarios.",
+   "cuando": [
+    "Demuestra un flujo web en vertical sin que el espectador pierda el foco.",
+    "Promociona una herramienta pidiendo comentar para recibir el enlace."
+   ],
+   "senales": [
+    "comment the word",
+    "comenta la palabra",
+    "let me show you live",
+    "te envío el enlace",
+    "browser demo"
+   ],
+   "con": "nuevo",
+   "como": "Falta reencuadrar grabaciones de pantalla siguiendo el cursor, con la persona en recuadro.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "puntorigen/avatar-skills",
+     "skill": "broll-browser-recorder",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "launch-promo",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Paneles UI adaptativos sobre o junto al hablante",
+   "cat": "interfaz",
+   "que": "Paneles translúcidos de vidrio o papel cuadriculado sobre el hablante mostrando un artefacto de interfaz por frase.",
+   "cuando": [
+    "Cada oración describe una acción de software, flujo o automatización.",
+    "Muestra pruebas y métricas adaptadas al color de la escena."
+   ],
+   "senales": [
+    "automation",
+    "automatización",
+    "each step triggers",
+    "luego se aprueba",
+    "dashboard"
+   ],
+   "con": "presenter:panel",
+   "como": "Usar presenter:panel superponiendo tarjetas translúcidas o cuadriculadas con widgets animados por frase.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "alisadiq-ai/favstash-ai-video-editing-skills",
+     "skill": "adaptive-glass",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "alisadiq-ai/favstash-ai-video-editing-skills",
+     "skill": "paper-grid",
+     "license": "Apache-2.0"
+    }
+   ]
+  },
+  {
+   "tecnica": "Terminal de comandos con tecleo humano",
+   "cat": "interfaz",
+   "que": "Ventana de consola macOS sobria donde los comandos se teclean en vivo con correcciones, salida en colores y spinners.",
+   "cuando": [
+    "Presenta herramientas técnicas, scripts, instalaciones o flujos de desarrollo.",
+    "Muestra comandos reales en móvil sin brillos neón exagerados."
+   ],
+   "senales": [
+    "run this command",
+    "ejecuta este comando",
+    "in your terminal",
+    "install",
+    "CLI tool"
+   ],
+   "con": "nuevo",
+   "como": "Construir emulador animado de terminal con ritmo de escritura humano, colores ANSI y spinner.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "repo-launch-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Liamrjohnston/remotion-motion-graphics-skill",
+     "skill": "terminal-inserts",
+     "license": "MIT"
+    },
+    {
+     "repo": "AmazingAng/ccvideo",
+     "skill": "ccvideo",
+     "license": "MIT"
+    },
+    {
+     "repo": "puntorigen/avatar-skills",
+     "skill": "broll-terminal",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Widgets, notificaciones y paneles HUD de sistema",
+   "cat": "interfaz",
+   "que": "Notificaciones iOS/toast, notch expansivo, toggles, panel de No Molestar y HUD de estado que cambia a ámbar.",
+   "cuando": [
+    "Marca cambios de enfoque, alertas, ingresos o activación de ajustes.",
+    "Sigue el estado operativo de un sistema mientras explica qué falla."
+   ],
+   "senales": [
+    "turn on",
+    "activa esto",
+    "notification",
+    "alerta",
+    "system status"
+   ],
+   "con": "presenter:overload",
+   "como": "Avisos que se acumulan y salen volando con presenter:overload; interruptores y paneles del sistema aún no existen.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "charlie947/motion-graphics-skills",
+     "skill": "apple-launch-film",
+     "license": "MIT"
+    },
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "control-center",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-engineering-hud",
+     "license": "MIT"
+    },
+    {
+     "repo": "aiwalakapil/awk-studio",
+     "skill": "awk-effects",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "festive-ops",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Simulador de reproductor con búfer y latencia",
+   "cat": "interfaz",
+   "que": "Simulación de reproductor de video con barra de búfer, selector de calidad, spinner y bloques de señal.",
+   "cuando": [
+    "Explica streaming, latencia, compresión de video o redes de entrega (CDN).",
+    "Ilustra tiempos de carga y degradación de calidad."
+   ],
+   "senales": [
+    "buffering",
+    "latencia",
+    "video compression",
+    "CDN",
+    "slow loading"
+   ],
+   "con": "nuevo",
+   "como": "Construir interfaz simulada de reproductor con barra de carga/búfer, spinner y medidor de bitrate.",
+   "valor": 1,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "red-signal",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Arco persuasivo de venta y oferta (Hormozi)",
+   "cat": "narrativa",
+   "que": "Guion comercial en orden: Promesa, Dolor, Prueba, Plan, Diferencial único, ruptura de objeciones y un único CTA.",
+   "cuando": [
+    "Estructura un reel de venta directa, oferta de servicio o argumento comercial.",
+    "Convierte objeciones frecuentes en cierre con llamado único."
+   ],
+   "senales": [
+    "if you struggle with",
+    "si te cuesta",
+    "without having to",
+    "sin tener que",
+    "here is the plan"
+   ],
+   "con": "guion",
+   "como": "Organizar el guion siguiendo la secuencia promesa-dolor-prueba-plan-objeciones y un solo llamado final.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "hormozi-vsl",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Ingeniería de retención y una idea por oración",
+   "cat": "narrativa",
+   "que": "Guion en bloques «pero / por lo tanto» con re-gancho intermedio, auditoría de zonas muertas y prueba visual por oración.",
+   "cuando": [
+    "Redacta reels de 30-60s manteniendo tensión causal y micro-giros tardíos.",
+    "Decide qué gráfico añadir para persuadir en vez de solo decorar."
+   ],
+   "senales": [
+    "but here's the catch",
+    "pero entonces",
+    "por lo tanto",
+    "cada frase",
+    "visual proof"
+   ],
+   "con": "guion",
+   "como": "Estructurar conectores pero/por lo tanto, eliminar relleno y asignar una prueba visual a cada oración.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "0xS4N4TG/papercut-explainer",
+     "skill": "papercut-script",
+     "license": "MIT"
+    },
+    {
+     "repo": "Melvynx/video-agent-skills",
+     "skill": "studio-script",
+     "license": "MIT"
+    },
+    {
+     "repo": "BusyBee3333/animated-explainer-skills",
+     "skill": "retention-pass",
+     "license": "MIT"
+    },
+    {
+     "repo": "aaksa/facecammaxxing",
+     "skill": "facecammaxxing",
+     "license": "MIT"
+    },
+    {
+     "repo": "vincentventalon/claude-code-video-editing-skill",
+     "skill": "script",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Relato documental verídico sobre empresas o fundadores",
+   "cat": "narrativa",
+   "que": "Historia verídica de una compañía combinando metraje oficial, titulares reales y fotos con cortes al ritmo.",
+   "cuando": [
+    "Cuenta el auge, caída o escándalo de una empresa o figura tecnológica.",
+    "Construye narrativa periodística con pruebas reales."
+   ],
+   "senales": [
+    "how X collapsed",
+    "la historia de",
+    "in 2020 they",
+    "el escándalo",
+    "how they built"
+   ],
+   "con": "guion",
+   "como": "Estructurar relato cronológico real alternando metraje oficial, recortes de prensa y ritmo marcado.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "edotheDev/claude-video-kit",
+     "skill": "story-reel",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Escalera de problemas crecientes numerados",
+   "cat": "narrativa",
+   "que": "Escalera de problemas en aumento con número y solución temporal combinada con zooms de impacto y transición en letras.",
+   "cuando": [
+    "Explica un escenario hipotético de fallo en cadena o riesgo creciente.",
+    "Escala la gravedad de un problema antes de mostrar la solución definitiva."
+   ],
+   "senales": [
+    "it gets worse",
+    "y se pone peor",
+    "problem number two",
+    "en cadena",
+    "what happens next"
+   ],
+   "con": "steps",
+   "como": "Usar plantilla steps mostrando nivel creciente de problema y parche temporal con zooms de impacto.",
+   "valor": 2,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-infographics-show",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Alternancia entre rostro, pantalla dividida y gráficos",
+   "cat": "persona",
+   "que": "Alterna plano completo del hablante, pantalla dividida tipo cohost y gráficos a pantalla completa tras limpiar pausas.",
+   "cuando": [
+    "Combina opinión a cámara con demostraciones o reacciones en tiempo real.",
+    "Marca en qué líneas mostrar al hablante y en cuáles taparlo con apoyo visual."
+   ],
+   "senales": [
+    "let's react to",
+    "mira esto",
+    "here's my take",
+    "mi opinión",
+    "look at the screen"
+   ],
+   "con": "corte",
+   "como": "Alternar encuadre completo, split-screen y gráfico pleno frase por frase según el peso visual.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "talking-head-b-roll",
+     "license": "MIT"
+    },
+    {
+     "repo": "Melvynx/video-agent-skills",
+     "skill": "youtube-editing",
+     "license": "MIT"
+    },
+    {
+     "repo": "jasonlee-breadcrumb/motion-reel",
+     "skill": "motion-reel",
+     "license": "MIT"
+    },
+    {
+     "repo": "mrieck/demoday-claude-plugin",
+     "skill": "demo-shorts",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Antes y después sobre los hombros",
+   "cat": "persona",
+   "que": "Dos tarjetas a los lados de la cabeza: a la izquierda el estado viejo, a la derecha el nuevo.",
+   "cuando": [
+    "cuando contrasta cómo era y cómo es",
+    "cuando opone dos maneras de trabajar"
+   ],
+   "senales": [
+    "before and after",
+    "used to",
+    "now we",
+    "not this but that",
+    "antes y después",
+    "en vez de"
+   ],
+   "con": "presenter:shoulder",
+   "como": "presenter:shoulder con left y right anclados a las dos palabras del contraste.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "presenter:shoulder",
+     "license": "propia"
+    }
+   ]
+  },
+  {
+   "tecnica": "Avisos que se acumulan y salen volando",
+   "cat": "persona",
+   "que": "Mensajes y ventanas llenan el cuadro alrededor de la persona hasta que un gesto los barre.",
+   "cuando": [
+    "cuando habla de exceso de opiniones, herramientas o interrupciones",
+    "cuando dice que hay que descartar o dejar ir"
+   ],
+   "senales": [
+    "too many tools",
+    "opinions",
+    "noise",
+    "every trending",
+    "discard",
+    "let it go",
+    "demasiadas herramientas",
+    "déjalo ir"
+   ],
+   "con": "presenter:overload",
+   "como": "presenter:overload con clearOn en la palabra que descarta y gesture para seguir la mano.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "presenter:overload",
+     "license": "propia"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cambio directo de fondo detrás del hablante",
+   "cat": "persona",
+   "que": "Fondos fotográficos a pantalla completa cambian por corte directo detrás del hablante recortado que sigue hablando.",
+   "cuando": [
+    "Cambia rápidamente de escenario, empresa o ejemplo sin cortar la toma.",
+    "Mantiene fluidez visual mientras nombra distintos lugares o casos."
+   ],
+   "senales": [
+    "whether you're in",
+    "ya sea en",
+    "from A to B",
+    "another company",
+    "otra industria"
+   ],
+   "con": "presenter:backdrop",
+   "como": "Usar presenter:backdrop cambiando fotografías a pantalla completa detrás de la persona recortada al corte.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "scene-switch",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Hablante en burbuja PiP sobre demo o gráficos",
+   "cat": "persona",
+   "que": "Hablante encogido en burbuja circular o anillo tipo story sobre pantalla completa mientras clics o celdas ocurren al hablar.",
+   "cuando": [
+    "Narra tutoriales, demos o consultas de IA manteniendo contacto visual discreto.",
+    "Alterna entre opinión a cámara y pruebas documentales amplias."
+   ],
+   "senales": [
+    "watch my screen",
+    "mira mi pantalla",
+    "while I show you",
+    "mientras te muestro",
+    "let's test this"
+   ],
+   "con": "nuevo",
+   "como": "Falta la persona en burbuja circular sobre la demostración; se puede montar a mano en FilmCraft.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "HeyChengC/wallstreet-explainer",
+     "skill": "wallstreet-explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "every-app/video-skills",
+     "skill": "narrated-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-pip-chat-response",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "pip-grid",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Presentador lateral fijo junto a diagramas o maquetas",
+   "cat": "persona",
+   "que": "Presentador recortado a un lado mientras al otro aparecen diagramas, cintas 01-04, dos curvas o teléfono gigante.",
+   "cuando": [
+    "Explica sistemas complejos, compara dos métricas o destaca dos capacidades de una app.",
+    "Mantiene presencia constante del ponente mientras construye esquemas al lado."
+   ],
+   "senales": [
+    "two main features",
+    "dos capacidades",
+    "compare these two lines",
+    "detrás de este sistema",
+    "four parts"
+   ],
+   "con": "presenter:shoulder",
+   "como": "Usar presenter:shoulder ubicando al hablante en un lateral y desplegando tarjetas o diagramas en el opuesto.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-layer-stack",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-split-chart-swap",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-split-phone-callouts",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Presentador sobresaliendo de panel con tarjetas arriba",
+   "cat": "persona",
+   "que": "Hablante en panel inferior redondeado cuya cabeza sobresale del borde con tarjetas, pruebas, pasos o UI arriba.",
+   "cuando": [
+    "Alterna afirmaciones directas con comparaciones, tres pruebas o pasos arriba.",
+    "Mantiene presencia continua en cámara durante tutoriales o explicaciones UI."
+   ],
+   "senales": [
+    "three things",
+    "step by step",
+    "paso a paso",
+    "look up here",
+    "here's the difference"
+   ],
+   "con": "presenter:panel",
+   "como": "Usar presenter:panel con el hablante recortado sobresaliendo arriba del borde y tarjetas o UI encima.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "alisadiq-ai/favstash-ai-video-editing-skills",
+     "skill": "breakout-card",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "explainer",
+     "license": "MIT"
+    },
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "split-screen",
+     "license": "MIT"
+    },
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "storytelling",
+     "license": "MIT"
+    },
+    {
+     "repo": "UgurKeskekci/claude-video-kit",
+     "skill": "reels",
+     "license": "MIT"
+    },
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "tomato-app",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tarjetas en órbita alrededor del hablante",
+   "cat": "persona",
+   "que": "Tarjetas de imagen o ejemplos giran en anillo 3D pasando por delante y por detrás del hablante.",
+   "cuando": [
+    "Muestra varios ejemplos, portafolios, casos o referentes simultáneamente.",
+    "Destaca una colección de opciones sin sacar al ponente."
+   ],
+   "senales": [
+    "all these examples",
+    "todos estos casos",
+    "different options",
+    "varios referentes",
+    "from X to Y"
+   ],
+   "con": "presenter:orbit",
+   "como": "Usar presenter:orbit colocando tarjetas alrededor del hablante recortado con giro 3D continuo.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "orbit-reel",
+     "license": "MIT"
+    },
+    {
+     "repo": "Dryxio/effects-skill",
+     "skill": "effects",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Clones del hablante, congelado y ruptura de marco",
+   "cat": "persona",
+   "que": "Clones del hablante dialogando, congelado de imagen con rótulo de nombre, corte de última hora y efecto vértigo.",
+   "cuando": [
+    "Interpreta dos posturas opuestas, presenta a alguien o enfatiza un giro fuerte.",
+    "Anuncia un dato urgente o cambia de tema con energía."
+   ],
+   "senales": [
+    "breaking news",
+    "última hora",
+    "me vs me",
+    "dos posturas",
+    "plot twist"
+   ],
+   "con": "presenter:freeze",
+   "como": "Usar presenter:freeze para congelados con rótulo y combinar pantalla dividida para clones del hablante.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "jasonc00person/claude-video-effects",
+     "skill": "video-effects",
+     "license": "MIT"
+    },
+    {
+     "repo": "aiwalakapil/awk-studio",
+     "skill": "awk-effects",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cuadrícula bento dinámica con hablante en celda",
+   "cat": "persona",
+   "que": "Hablante se desliza suavemente entre pantalla completa y una celda de cuadrícula bento con tiras etiquetadas y glitch.",
+   "cuando": [
+    "Organiza varios bloques visuales simultáneos sin cortar al presentador.",
+    "Muestra múltiples vistas de producto en un mosaico ordenado."
+   ],
+   "senales": [
+    "all in one view",
+    "todo en uno",
+    "four pillars",
+    "cuatro bloques",
+    "inside the ecosystem"
+   ],
+   "con": "nuevo",
+   "como": "Construir layout animado tipo bento grid que escale y reubique la cámara del hablante en celdas.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "lime-bento",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Bucle infinito enlazando final con inicio",
+   "cat": "ritmo",
+   "que": "Diseña el fotograma y frase final para enlazar sin cortes con el arranque del reel maximizando repeticiones.",
+   "cuando": [
+    "Busca retener hasta el último segundo y fomentar reproducciones en bucle.",
+    "Cierra una idea conectando gramaticalmente con la primera frase."
+   ],
+   "senales": [
+    "and that is why",
+    "y por eso es que",
+    "which brings us back",
+    "y así volvemos a",
+    "looping ending"
+   ],
+   "con": "corte",
+   "como": "Empatar frase, posición y audio del último fotograma con el primero para lograr transición invisible.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "iart-ai/tiktok-video-skills",
+     "skill": "short-form-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "social-ad",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cortes J/L y B-roll para ocultar saltos",
+   "cat": "ritmo",
+   "que": "Oculta cortes en el habla usando B-roll y cortes en J o en L donde el audio se adelanta o continúa.",
+   "cuando": [
+    "Enlaza el discurso hablado con clips de B-roll sin saltos bruscos de imagen.",
+    "Une distintas tomas eliminando partes del discurso limpiamente."
+   ],
+   "senales": [
+    "for instance",
+    "por ejemplo",
+    "meanwhile",
+    "mientras tanto",
+    "as you can see"
+   ],
+   "con": "corte",
+   "como": "Tapar saltos de corte con B-roll adelantando o extendiendo la pista de audio 0.3-0.5s (J/L cut).",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "interview-doc",
+     "license": "MIT"
+    },
+    {
+     "repo": "kmilo93sd/agent-video-editor",
+     "skill": "editing-videos",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Entrada escalonada con curvas de aceleración",
+   "cat": "ritmo",
+   "que": "Tarjetas, títulos y listas entran en cascada escalonada con curvas lento-rápido-lento y ligero sobreimpulso elástico.",
+   "cuando": [
+    "Abre una nueva sección o lista varios elementos evitando movimientos robóticos.",
+    "Da tacto físico ágil a la entrada de gráficos en pantalla."
+   ],
+   "senales": [
+    "here are the steps",
+    "estos puntos",
+    "next section",
+    "siguiente punto",
+    "three things"
+   ],
+   "con": "list",
+   "como": "Configurar plantilla list con retraso escalonado por elemento y curva de easing con ligero overshoot.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "cut-the-curve",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "animation-principles",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Eventos visuales clavados al fotograma y picos de voz",
+   "cat": "ritmo",
+   "que": "Evento visual cada 0.4-0.6s clavado a la palabra acentuada o pico de audio con zoom y SFX.",
+   "cuando": [
+    "Narra biografías, casos empresariales o historias rápidas que exigen máxima retención.",
+    "Refuerza el énfasis vocal sincronizando golpes gráficos con la voz."
+   ],
+   "senales": [
+    "in 2022",
+    "first they",
+    "fast paced story",
+    "y entonces",
+    "every single word"
+   ],
+   "con": "corte",
+   "como": "Planificar eventos visuales sobre los picos de onda de la transcripción alineados al fotograma exacto.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "0xS4N4TG/papercut-explainer",
+     "skill": "papercut-storyboard",
+     "license": "MIT"
+    },
+    {
+     "repo": "HeyChengC/bighead-collage",
+     "skill": "bighead-collage",
+     "license": "MIT"
+    },
+    {
+     "repo": "kajisho5/remotion-ffmpeg-skill",
+     "skill": "remotion-ffmpeg-skill",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Limpieza de silencios, muletillas y zoom ágil",
+   "cat": "ritmo",
+   "que": "Corta silencios, muletillas y retomas conservando respiración y room tone con punch zooms sobre palabras clave.",
+   "cuando": [
+    "Limpia el crudo a cámara manteniendo ritmo ágil estándar sin sonar robótico.",
+    "Entrega consejos prácticos u opiniones directas."
+   ],
+   "senales": [
+    "talking head raw",
+    "toma continua",
+    "remove pauses",
+    "quick tips",
+    "consejos rápidos"
+   ],
+   "con": "corte",
+   "como": "Cortar silencios y muletillas con room tone continuo y añadir punch zooms en palabras clave.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "louisedesadeleer/cut-video",
+     "skill": "cut-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "halo-cut",
+     "license": "MIT"
+    },
+    {
+     "repo": "TheNoumanDev/zero-dollar-studio",
+     "skill": "edit-footage",
+     "license": "MIT"
+    },
+    {
+     "repo": "ekanshvcpkg/VBASE",
+     "skill": "vbase",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Montaje sincronizado al BPM con rampas de velocidad",
+   "cat": "ritmo",
+   "que": "Cortes al pulso del BPM, rampas de velocidad, destellos y drop musical coincidiendo con el corte principal.",
+   "cuando": [
+    "Condensa logros o funciones en ráfagas rápidas al compás musical.",
+    "Acelera el ritmo en el clímax o punto de inflexión narrativo."
+   ],
+   "senales": [
+    "and boom",
+    "de repente",
+    "all of this",
+    "en segundos",
+    "watch how fast"
+   ],
+   "con": "nuevo",
+   "como": "El motor no ajusta cortes al compás ni cambia la velocidad; se hace a mano en FilmCraft.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-design-skills",
+     "skill": "beat-sync-editing",
+     "license": "MIT"
+    },
+    {
+     "repo": "timscheuerai/launch-video-kit",
+     "skill": "launch-score",
+     "license": "MIT"
+    },
+    {
+     "repo": "ZiadAbdelkarim/beat-synced-edit",
+     "skill": "beat-sync-edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "inematds/hyperframes-student-kit",
+     "skill": "motion-showreel",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Ritmo y estética cinematográfica pausada",
+   "cat": "ritmo",
+   "que": "Bandas cinematográficas, etalonaje fílmico, etiquetas de lugar y cortes guiados por respiración dejando respiro emocional.",
+   "cuando": [
+    "Edita historias de fundadores, documentales breves o segmentos reflexivos.",
+    "Evita cortes mecánicos dando peso dramático a conclusiones."
+   ],
+   "senales": [
+    "San Francisco, 2019",
+    "me di cuenta de que",
+    "the founder story",
+    "lo más duro",
+    "todo empezó cuando"
+   ],
+   "con": "nuevo",
+   "como": "Faltan bandas de cine y color cinematográfico; el ritmo pausado ya sale con pacing calmado.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "doc-real",
+     "license": "MIT"
+    },
+    {
+     "repo": "autoip/dreamfab",
+     "skill": "emotional-beat-editing",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Atenuación musical (ducking) y limpieza vocal",
+   "cat": "sonido",
+   "que": "Atenúa automáticamente la música según la envolvente de la voz, recorta frecuencias que compiten y cierra limpio.",
+   "cuando": [
+    "Mezcla música instrumental bajo la narración manteniendo claridad profesional.",
+    "Silencia la base musical en el logotipo o frase final."
+   ],
+   "senales": [
+    "background music",
+    "música de fondo",
+    "clear voice",
+    "voz limpia",
+    "outro logo"
+   ],
+   "con": "sfx",
+   "como": "Aplicar ducking guiado por voz, recorte de presencia en la música y fade-out limpio al cierre.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "hyperframes-audio",
+     "license": "MIT"
+    },
+    {
+     "repo": "edotheDev/claude-video-kit",
+     "skill": "music-and-mix",
+     "license": "MIT"
+    },
+    {
+     "repo": "timscheuerai/launch-video-kit",
+     "skill": "launch-mix",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Edición musical por compás y silencio dramático",
+   "cat": "sonido",
+   "que": "Alinea cortes al bombo, edita la pista por compás y corta el audio en seco en el clímax dejando aire reverberante.",
+   "cuando": [
+    "Construye tensión creciente para rematar una frase clave con pausa dramática.",
+    "Adapta la música a la duración exacta del reel con mezcla a -16 LUFS."
+   ],
+   "senales": [
+    "dead silence",
+    "silencio absoluto",
+    "wait for it",
+    "y aquí viene el giro",
+    "the climax"
+   ],
+   "con": "sfx",
+   "como": "Ajustar música por compases, cortar en seco justo antes de la frase clave y normalizar a -16 LUFS.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Barty-Bart/motion-graphics",
+     "skill": "sound-effects",
+     "license": "ISC"
+    },
+    {
+     "repo": "wish-motion/skills",
+     "skill": "claude-promo",
+     "license": "MIT"
+    },
+    {
+     "repo": "wish-motion/skills",
+     "skill": "real-music",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Paleta coherente de SFX (whooshes, clics e impactos)",
+   "cat": "sonido",
+   "que": "Pila sonora con impactos en títulos, risers de tensión, whooshes en cortes y clics táctiles con una sola paleta tímbrica.",
+   "cuando": [
+    "Acompaña apariciones de tarjetas, transiciones o demos digitales sin saturar.",
+    "Aporta tactilidad sonora uniforme a interfaces y gráficos."
+   ],
+   "senales": [
+    "click",
+    "pop",
+    "transition",
+    "new card",
+    "interfaz"
+   ],
+   "con": "sfx",
+   "como": "Asignar un timbre coherente (vidrio, clic o madera) en sfx por cada tipo de evento visual.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "sub-level/marketing-videos",
+     "skill": "video-audio-stack",
+     "license": "MIT"
+    },
+    {
+     "repo": "soundza/soundkit",
+     "skill": "soundza-remotion",
+     "license": "MIT"
+    },
+    {
+     "repo": "timscheuerai/launch-video-kit",
+     "skill": "launch-sound",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Onda de audio reactiva a la voz con progreso",
+   "cat": "sonido",
+   "que": "Ondas de amplitud o barras de frecuencia reaccionan al audio junto a una barra de progreso temporal.",
+   "cuando": [
+    "Reproduce un fragmento de audio externo, llamada o cita de podcast sin video.",
+    "Acompaña notas de voz filtradas o entrevistas solo de audio."
+   ],
+   "senales": [
+    "listen to this call",
+    "escucha esta llamada",
+    "voice memo",
+    "audio clip",
+    "podcast quote"
+   ],
+   "con": "nuevo",
+   "como": "Construir visualizador de espectro/amplitud reactivo al volumen del clip de audio con barra de progreso.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/youtube-video-skills",
+     "skill": "audiogram",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Palabra gigante y conceptos detrás del hablante",
+   "cat": "texto",
+   "que": "Tipografía gigante, cifras o nube de términos aparecen detrás de la cabeza del hablante recortado sin tapar su rostro.",
+   "cuando": [
+    "Encadena sentencias contundentes, cifras o subtemas ligados a una idea central.",
+    "Pasa de la introducción al desarrollo o remata pidiendo comentar una palabra."
+   ],
+   "senales": [
+    "one word",
+    "una sola palabra",
+    "comment X",
+    "comenta la palabra",
+    "the big idea"
+   ],
+   "con": "presenter:word_behind",
+   "como": "Usar presenter:word_behind colocando tipografía gigante o nube de términos detrás de la silueta.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "embedded-captions",
+     "license": "MIT"
+    },
+    {
+     "repo": "0xpratzyy/subtle",
+     "skill": "subtle",
+     "license": "MIT"
+    },
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "behind-the-person",
+     "license": "MIT"
+    },
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "house-edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "depth-type",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-type-title-takeover",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-type-topic-cloud",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Palabra que se rompe en pedazos",
+   "cat": "texto",
+   "que": "La palabra aparece detrás de la persona y estalla en fragmentos cuando se dice que aquello se pierde.",
+   "cuando": [
+    "cuando algo se pierde, se rompe o deja de valer",
+    "cuando descarta una creencia o una promesa"
+   ],
+   "senales": [
+    "evaporates",
+    "falls apart",
+    "it's gone",
+    "breaks trust",
+    "se pierde",
+    "se rompe",
+    "desaparece"
+   ],
+   "con": "presenter:shatter",
+   "como": "presenter:shatter con breakOn en el verbo; con gesture, la rompe la mano.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "presenter:shatter",
+     "license": "propia"
+    }
+   ]
+  },
+  {
+   "tecnica": "Recorte de noticia, tuit o testimonio con subrayado",
+   "cat": "texto",
+   "que": "Recorte editorial limpio de noticia, tuit o cita de cliente revelada al ritmo con frase resaltada y atribución.",
+   "cuando": [
+    "Cita una noticia, publicación en redes o testimonio real como prueba social.",
+    "Aporta respaldo documental serio y legible en pantalla móvil."
+   ],
+   "senales": [
+    "this article says",
+    "our client said",
+    "tweet",
+    "un cliente nos dijo",
+    "testimonial"
+   ],
+   "con": "callout",
+   "como": "Mostrar captura limpia o tarjeta de cita en callout con subrayado y atribución debajo.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "edenfunf/reelmimic",
+     "skill": "motion-graphics",
+     "license": "MIT"
+    },
+    {
+     "repo": "Liamrjohnston/remotion-motion-graphics-skill",
+     "skill": "article-highlights",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "testimonial-video",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Subrayado, resaltador y tachado animado en texto",
+   "cat": "texto",
+   "que": "Palabras clave, citas, texto caligráfico o precios antiguos reciben resaltador amarillo o tachado hacia la oferta.",
+   "cuando": [
+    "Define términos técnicos, destaca reglas de negocio o presenta ofertas.",
+    "Enfatiza una palabra crítica o precio con descuento."
+   ],
+   "senales": [
+    "key takeaway",
+    "regla de oro",
+    "used to cost",
+    "antes costaba",
+    "discount code"
+   ],
+   "con": "presenter:marker",
+   "como": "Usar presenter:marker animando resaltador fluorescente, subrayado rojo o tachado de precio antiguo.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "highlighter-study",
+     "license": "MIT"
+    },
+    {
+     "repo": "iart-ai/ecommerce-video-skills",
+     "skill": "promo-video",
+     "license": "MIT"
+    },
+    {
+     "repo": "sanskarprajapati/parallax-doc",
+     "skill": "parallax-doc",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "highlight-quote",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Subtítulos bilingües y estilo vocal sin música",
+   "cat": "texto",
+   "que": "Subtítulos respetando sintagmas naturales y alternancia de idiomas, opcionalmente con ventana cambiante sin música.",
+   "cuando": [
+    "Mezcla términos en inglés y español evitando cortes de línea incómodos.",
+    "Prioriza máxima claridad vocal con tarjetas saturadas y ritmo limpio."
+   ],
+   "senales": [
+    "framework",
+    "product-market fit",
+    "listen closely",
+    "directo al grano",
+    "cash flow"
+   ],
+   "con": "captions",
+   "como": "Segmentar captions por sintagmas bilingües con estilo por idioma y ausencia de música si aplica.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "RoverEva/eva-video-style",
+     "skill": "eva-video-style",
+     "license": "MIT"
+    },
+    {
+     "repo": "edotheDev/claude-video-kit",
+     "skill": "captions",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Subtítulos dinámicos limpios en bloque seguro",
+   "cat": "texto",
+   "que": "Subtítulos sincronizados por palabra en bloque fijo sin saltos de línea, coloreando solo palabras clave en zona segura 9:16.",
+   "cuando": [
+    "Mantiene subtítulos de alta retención y máxima legibilidad sin tapar el encuadre.",
+    "Alterna entre habla discreta y resaltado puntual."
+   ],
+   "senales": [
+    "standard captions",
+    "subtítulos limpios",
+    "highlight key words",
+    "palabras clave",
+    "safe zone"
+   ],
+   "con": "captions",
+   "como": "Usar captions en modo bloque fijo dentro de zona segura 9:16 resaltando palabras clave con color acento.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "captions-overlay",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "iart-ai/tiktok-video-skills",
+     "skill": "caption-animation",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-type-keyword-caption",
+     "license": "MIT"
+    },
+    {
+     "repo": "puntorigen/avatar-skills",
+     "skill": "caption-word-reveal",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Subtítulos pop gigantes con emojis y acentos",
+   "cat": "texto",
+   "que": "Subtítulos enormes de 1 a 3 palabras rebotando al golpe de voz con zooms rápidos, destellos, onomatopeyas y emojis.",
+   "cuando": [
+    "Mantiene ritmo frenético en ventas, opiniones polémicas, humor o ganchos.",
+    "Asegura comprensión inmediata incluso viendo el reel sin sonido."
+   ],
+   "senales": [
+    "unpopular opinion",
+    "opinión polémica",
+    "crazy",
+    "sell more",
+    "vende más"
+   ],
+   "con": "captions",
+   "como": "Configurar captions con 1-3 palabras gigantes, animación pop/rebote, zooms rápidos y emojis.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "bold-bounce",
+     "license": "MIT"
+    },
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "chaos-stack",
+     "license": "MIT"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-variety-captions",
+     "license": "MIT"
+    },
+    {
+     "repo": "Neelshah1810/Claude-Video-Skills",
+     "skill": "social-ad",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-captions",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tachar una idea y escribir la correcta",
+   "cat": "texto",
+   "que": "Una frase en papel se tacha en rojo y la reemplaza la versión correcta.",
+   "cuando": [
+    "cuando corrige una creencia o replantea el problema"
+   ],
+   "senales": [
+    "isn't",
+    "it's not",
+    "don't",
+    "the real cost",
+    "no es",
+    "en realidad",
+    "el verdadero problema"
+   ],
+   "con": "presenter:marker",
+   "como": "presenter:marker con mark strike en la palabra negada y replacement con la alternativa.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "reels-craft-mcp",
+     "skill": "presenter:marker",
+     "license": "propia"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tarjeta de capítulo con contador de año o días",
+   "cat": "texto",
+   "que": "Tarjeta de capítulo documental con contador dorado girando hasta el año exacto o conteo de días acumulativo.",
+   "cuando": [
+    "Ubica un hito histórico en un año concreto o relata retos diarios por etapas.",
+    "Abre capítulos cronológicos en historias de negocio."
+   ],
+   "senales": [
+    "back in 2008",
+    "en el año",
+    "day one",
+    "for 30 days",
+    "todo cambió en"
+   ],
+   "con": "counter",
+   "como": "Usar plantilla counter con años dorados girando o contador de días con etiqueta de capítulo.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "history-title",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-fable-storybook",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tercio inferior animado con nombre o fuente",
+   "cat": "texto",
+   "que": "Cintillo o rótulo inferior con barra de acento, cargo, insignia en esquina, barra de progreso o recordatorio de suscripción.",
+   "cuando": [
+    "Presenta al hablante, a un invitado o cita la empresa y fuente de un dato.",
+    "Indica duración restante o invita a seguir la cuenta."
+   ],
+   "senales": [
+    "my name is",
+    "soy experto en",
+    "source:",
+    "fuente:",
+    "subscribe"
+   ],
+   "con": "callout",
+   "como": "Usar plantilla callout en tercio inferior con barra lateral de acento y entrada por barrido.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "iart-ai/motion-skills",
+     "skill": "lower-thirds",
+     "license": "MIT"
+    },
+    {
+     "repo": "Kimeur/motion-launch-videos",
+     "skill": "motion-overlays",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "lower-third",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tipografía protagonista en negro o dividida",
+   "cat": "texto",
+   "que": "Tipografía gruesa sobre negro palabra por palabra, retícula estilo póster suizo o titular contrastado en dos colores.",
+   "cuando": [
+    "Lanza una frase gancho, reflexión pausada o advertencia contundente.",
+    "Contrasta una premisa común frente a su conclusión al pulso."
+   ],
+   "senales": [
+    "everyone thinks",
+    "todos creen que",
+    "most people don't",
+    "la verdad es",
+    "here is the truth"
+   ],
+   "con": "title",
+   "como": "Usar plantilla title centrada en negro o dividida en dos mitades con color acento en el remate.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-kinetic-black",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "beat-cut",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-dark-parable",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-psa-reel",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-quote-collage-edit",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Frases integradas en soportes reales sucesivos",
+   "cat": "texto",
+   "que": "Cada frase aparece dentro de un soporte distinto: periódico, chat, recibo, libreta o barra de búsqueda web.",
+   "cuando": [
+    "Cita fuentes diversas o cambia de perspectiva rápidamente en una narración.",
+    "Mantiene frescura visual ilustrando el contexto de cada frase."
+   ],
+   "senales": [
+    "search for",
+    "busca en Google",
+    "in the newspaper",
+    "en el recibo",
+    "someone wrote"
+   ],
+   "con": "nuevo",
+   "como": "Crear biblioteca de plantillas de soportes cotidianos (recibo, búsqueda, prensa, libreta) con texto editable.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "abdullohazis/inimotion-lyrics",
+     "skill": "inimotion-lyrics",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Mosaico 3D de titular que voltea por celdas",
+   "cat": "texto",
+   "que": "Superficie de titular en mosaico voltea celda por celda bajo un barrido revelando otro titular detrás.",
+   "cuando": [
+    "Presenta un concepto tecnológico o revela una tesis contraria a la inicial.",
+    "Transforma una creencia en su opuesto en un solo movimiento."
+   ],
+   "senales": [
+    "plot twist",
+    "lo contrario es cierto",
+    "flip the script",
+    "cambia la perspectiva",
+    "actually"
+   ],
+   "con": "scene",
+   "como": "Construir rejilla de tarjetas 3D con dos caras volteando en oleada de un titular a otro.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "code-slice-hero",
+     "license": "Apache-2.0"
+    }
+   ]
+  },
+  {
+   "tecnica": "Muro de titulares, portadas y personajes recortados",
+   "cat": "texto",
+   "que": "Muro de logotipos, portadas de revista, personas B/N emergiendo de tarjetas o giro 3D de webs tras el sujeto.",
+   "cuando": [
+    "Comenta sobre empresas, fundadores, noticias, precios de mercado o sitios web.",
+    "Presenta protagonistas clave en casos de estudio empresariales."
+   ],
+   "senales": [
+    "major companies",
+    "meet the founder",
+    "in the news",
+    "portadas",
+    "this CEO"
+   ],
+   "con": "presenter:backdrop",
+   "como": "Usar presenter:backdrop proyectando muro de logos, portadas o tarjetas con recortes detrás del hablante.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "link-edit",
+     "license": "MIT"
+    },
+    {
+     "repo": "jasonc00person/claude-video-effects",
+     "skill": "video-effects",
+     "license": "MIT"
+    },
+    {
+     "repo": "celticmatheus/claude-motion-graphics-v3",
+     "skill": "motion-graphics-v3",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Texto glitch, decodificado, máquina y split-flap",
+   "cat": "texto",
+   "que": "Caracteres que ciclan glifos hasta decodificarse, separación RGB datamosh, máquina de escribir y tablero mecánico split-flap.",
+   "cuando": [
+    "Revela cifras ocultas, códigos, errores técnicos o disrupciones de industria.",
+    "Anuncia lanzamientos, ciudades o cambios de estado."
+   ],
+   "senales": [
+    "secret code",
+    "system error",
+    "launching in",
+    "lanzamiento",
+    "decrypted"
+   ],
+   "con": "nuevo",
+   "como": "Construir generadores de texto decodificador, split-flap, máquina de escribir y shader glitch RGB.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "GordenSun/react-bits-video",
+     "skill": "motion-video-maker",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "glitch-title",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "scramble",
+     "license": "MIT"
+    },
+    {
+     "repo": "Rudywizz/rudywizz-motion",
+     "skill": "split-flap",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Tipografía cinética variable y trazados curvos",
+   "cat": "texto",
+   "que": "Revelación por carácter, onda en fuente variable, letras en matriz de puntos y texto siguiendo un trazado curvo.",
+   "cuando": [
+    "Introduce titulares tecnológicos modernos o da énfasis gradual a una frase.",
+    "Crea transiciones tipográficas llamativas en cierres o capítulos."
+   ],
+   "senales": [
+    "technology",
+    "future",
+    "el futuro",
+    "design",
+    "next chapter"
+   ],
+   "con": "nuevo",
+   "como": "Añadir soporte para fuentes variables animadas, texto sobre curvas SVG y matriz de puntos.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "iart-ai/kinetic-typography-skills",
+     "skill": "kinetic-typography",
+     "license": "MIT"
+    },
+    {
+     "repo": "zhenwusw/orca-motion-skill",
+     "skill": "orca-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Comparador deslizante y pares antes/después",
+   "cat": "transicion",
+   "que": "Barra deslizante que revela el 'después' con timbre o etiquetas fijas anclando pares visuales que cambian juntos.",
+   "cuando": [
+    "Compara un diseño, resultado o métrica antes y después de optimizarlo.",
+    "Muestra varios ejemplos seguidos de transformación directa."
+   ],
+   "senales": [
+    "before vs after",
+    "antes y después",
+    "after optimizing",
+    "mira el cambio",
+    "look at the upgrade"
+   ],
+   "con": "comparison",
+   "como": "Usar plantilla comparison en modo divisor deslizante animado o pares sincronizados con sfx.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "Viprasol-Tech/claude-video-editing-skills",
+     "skill": "before-after",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-comparison-paired-swap",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Cortinilla geométrica con título de capítulo",
+   "cat": "transicion",
+   "que": "Planos angulares o apertura geométrica cubren la escena revelando un título de capítulo inclinado con número ordinal.",
+   "cuando": [
+    "Abre un nuevo bloque o punto numerado dentro de la explicación.",
+    "Marca separación visual clara entre dos temas del guion."
+   ],
+   "senales": [
+    "part two",
+    "punto número dos",
+    "chapter",
+    "ahora hablemos de",
+    "moving to"
+   ],
+   "con": "title",
+   "como": "Usar plantilla title con entrada de paneles geométricos cubriendo el cambio de bloque.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-chapter-title-stamp",
+     "license": "MIT"
+    },
+    {
+     "repo": "yihui-dev/skillry-skills",
+     "skill": "bs-creatormotion-transition-polygon-wipe",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Metamorfosis elástica entre formas y conceptos",
+   "cat": "transicion",
+   "que": "Una figura única se transforma continuamente en otra (cápsula a círculo, silueta a producto) mostrando estados intermedios.",
+   "cuando": [
+    "Encadena conceptos relacionados mutando visualmente cada idea en la siguiente.",
+    "Transforma una idea abstracta en una pantalla o métrica concreta."
+   ],
+   "senales": [
+    "turns into",
+    "se convierte en",
+    "evolves into",
+    "evoluciona hacia",
+    "from idea to product"
+   ],
+   "con": "presenter:shape_match",
+   "como": "Usar presenter:shape_match interpolando siluetas y proporciones de una figura hacia la siguiente.",
+   "valor": 3,
+   "hoy": "listo",
+   "fuentes": [
+    {
+     "repo": "Barty-Bart/motion-graphics",
+     "skill": "motion-broll",
+     "license": "ISC"
+    },
+    {
+     "repo": "satyaxbt/reel-skills",
+     "skill": "reel-skills-shape-morph",
+     "license": "MIT"
+    },
+    {
+     "repo": "mostafaibrahem847-sudo/motion-skill",
+     "skill": "card-montage-shape-morph",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Transición por velocidad, capas 2.5D y empuje",
+   "cat": "transicion",
+   "que": "Cortes empatando velocidad con desplazamiento del 12%, zoom inverso, rack-focus o objetos 2.5D cruzando frente al lente.",
+   "cuando": [
+    "Cambia de escena, época o bloque temático sin que el corte se sienta brusco.",
+    "Conecta ideas atravesando capas visuales de forma fluida."
+   ],
+   "senales": [
+    "moving on to",
+    "pasemos a",
+    "fast forward to",
+    "ahora veamos",
+    "meanwhile"
+   ],
+   "con": "nuevo",
+   "como": "El motor corta en seco; estas transiciones se añaden a mano en FilmCraft.",
+   "valor": 3,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "cut-the-curve",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "sanskarprajapati/parallax-doc",
+     "skill": "parallax-doc",
+     "license": "MIT"
+    },
+    {
+     "repo": "daiyixiang666/hat9-motion",
+     "skill": "hat9-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Zoom inverso desde pantalla o tarjeta hacia escena",
+   "cat": "transicion",
+   "que": "La escena actual se revela dentro de un móvil, espejo o tarjeta que retrocede o se expande y regresa.",
+   "cuando": [
+    "Conecta capturas, pruebas o ejemplos sucesivos con ritmo visual.",
+    "Desglosa distintas funciones de una app desde una vista principal."
+   ],
+   "senales": [
+    "on the inside",
+    "mira dónde estaba",
+    "zoom out",
+    "otra función",
+    "inside the app"
+   ],
+   "con": "scene",
+   "como": "Colocar captura en tarjeta o plano 3D y animar zoom inverso o expansión a pantalla completa.",
+   "valor": 3,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "screen-hop",
+     "license": "MIT"
+    },
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-clean-vector",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Continuidad vectorial con elemento puente sin cortes",
+   "cat": "transicion",
+   "que": "Una forma o vector guía continuo atraviesa escenas con desenfoque, resortes y golpes visuales sin cortes duros.",
+   "cuando": [
+    "Encadena características de producto o beneficios rápidos dentro de un marco HUD.",
+    "Evita que el reel parezca una presentación de diapositivas."
+   ],
+   "senales": [
+    "connects to",
+    "y esto lleva a",
+    "seamless flow",
+    "todo fluye hacia",
+    "benefit after benefit"
+   ],
+   "con": "scene",
+   "como": "Mantener un objeto o tarjeta puente en cámara 3D animando su dirección continua entre escenas.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "heygen-com/hyperframes",
+     "skill": "motion-doctrine",
+     "license": "Apache-2.0"
+    },
+    {
+     "repo": "Barty-Bart/motion-graphics",
+     "skill": "explainer-high-energy",
+     "license": "ISC"
+    },
+    {
+     "repo": "AbubakrChan/product-launch-motion",
+     "skill": "product-launch-motion",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Match cut geométrico alineando arcos o círculos",
+   "cat": "transicion",
+   "que": "Cortes duros al pulso alineando horizontes curvos, bordes tangentes o elementos circulares en los mismos píxeles.",
+   "cuando": [
+    "Conecta distintas épocas, industrias o logos en un punto visual constante.",
+    "Ejecuta montajes acelerados buscando continuidad geométrica de alto impacto."
+   ],
+   "senales": [
+    "throughout history",
+    "a lo largo del tiempo",
+    "every company",
+    "desde X hasta Y",
+    "evolution of"
+   ],
+   "con": "presenter:shape_match",
+   "como": "Con presenter:shape_match un objeto se vuelve otro; entre dos tomas de video habría que alinearlo a mano en FilmCraft.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "artemnovitckii/claude-animation-skills",
+     "skill": "anthropic",
+     "license": "MIT"
+    },
+    {
+     "repo": "wish-motion/skills",
+     "skill": "claude-promo",
+     "license": "MIT"
+    },
+    {
+     "repo": "artemnovitckii/claude-editing-skills",
+     "skill": "shape-shift",
+     "license": "MIT"
+    },
+    {
+     "repo": "y-wi/horizon-montage-generic",
+     "skill": "horizon-montage-generic",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Ráfaga rápida de fondos tras elemento central fijo",
+   "cat": "transicion",
+   "que": "Elemento, logo o palabras fijas en el centro mientras fondos claros, oscuros y tarjetas alternan cada 2-3 fotogramas.",
+   "cuando": [
+    "Abre con impacto visual sobre una marca o acelera logros antes del cierre.",
+    "Crea transición ultrarrápida entre conceptos manteniendo un ancla fija."
+   ],
+   "senales": [
+    "every single day",
+    "todos estos logros",
+    "from startups to",
+    "en cuestión de segundos",
+    "fast recap"
+   ],
+   "con": "corte",
+   "como": "Fijar logotipo o texto al centro y alternar fondos contrastados cada 2-3 fotogramas.",
+   "valor": 2,
+   "hoy": "parcial",
+   "fuentes": [
+    {
+     "repo": "kjagsadvisors/keeran.ai",
+     "skill": "match-frame",
+     "license": "MIT"
+    },
+    {
+     "repo": "designeraashish/skills",
+     "skill": "promo-teaser",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Transición estilo genio hacia ventanas de escritorio",
+   "cat": "transicion",
+   "que": "Alterna cámara completa del hablante con ventanas de terminal, editor o chat IA mediante deformación estilo genio.",
+   "cuando": [
+    "Muestra su flujo real de trabajo técnico pasando de hablar a enseñar el escritorio.",
+    "Enfatiza apertura y cierre rápido de herramientas en vivo."
+   ],
+   "senales": [
+    "in my workflow",
+    "en mi flujo diario",
+    "let me open",
+    "abro la terminal",
+    "switching to my screen"
+   ],
+   "con": "nuevo",
+   "como": "Implementar efecto de deformación tipo genio macOS para abrir y minimizar ventanas sobre la toma.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "srvjha/reel-animated-explainer",
+     "skill": "dev-desktop",
+     "license": "MIT"
+    }
+   ]
+  },
+  {
+   "tecnica": "Zoom por lupa hacia detalle y página pelada",
+   "cat": "transicion",
+   "que": "Zoom atraviesa una lupa hacia micro-detalles con rótulos y pasa mediante barrido de página pelada a modo collage.",
+   "cuando": [
+    "Pasa de explicar un concepto técnico general a su funcionamiento interno o historia.",
+    "Conecta vista macro con detalle minúsculo."
+   ],
+   "senales": [
+    "let's zoom in",
+    "veamos el detalle",
+    "at a micro level",
+    "si miras de cerca",
+    "deep dive"
+   ],
+   "con": "nuevo",
+   "como": "Construir transición combinada de lente lupa con aumento interno y deformación page-peel hacia collage.",
+   "valor": 2,
+   "hoy": "nuevo",
+   "fuentes": [
+    {
+     "repo": "Safiullah-Rahu/claude-video-skills",
+     "skill": "explainer-cleo-abram",
+     "license": "MIT"
+    }
+   ]
+  }
+ ]
+}

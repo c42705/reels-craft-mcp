@@ -1,0 +1,8 @@
+# Hand gestures (optional). Install with --no-deps: the rest of MediaPipe's dependencies are not used.
+mediapipe==0.10.21
+numpy==1.26.4
+absl-py==2.1.0
+attrs==24.2.0
+flatbuffers==24.3.25
+protobuf==4.25.5
+opencv-python-headless==4.11.0.86
