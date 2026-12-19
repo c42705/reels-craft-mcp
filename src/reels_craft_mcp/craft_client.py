@@ -32,12 +32,23 @@ class CraftClient:
         self._proc: Optional[subprocess.Popen[str]] = None
 
     def __enter__(self) -> "CraftClient":
+        try:
+            self._start({})
+        except CraftError as exc:
+            if "GPU" not in str(exc):
+                raise
+            # The graphics card is missing or full (other projects open): slower, but it works without it.
+            self._id, self._lines, self._stderr = 0, queue.Queue(), []
+            self._start({"REELS_CRAFT_NO_GPU": "1"})
+        return self
+
+    def _start(self, env: Dict[str, str]) -> None:
         cmd = os.environ.get(f"REELS_CRAFT_{self.app.upper()}_MCP") or str(REPO_ROOT / "bin" / f"{self.app}-mcp")
         self._proc = subprocess.Popen(
-            [cmd], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
+            [cmd], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1, env={**os.environ, **env},
         )
-        threading.Thread(target=self._pump_stdout, daemon=True).start()
-        threading.Thread(target=self._pump_stderr, daemon=True).start()
+        threading.Thread(target=self._pump_stdout, args=(self._proc, self._lines), daemon=True).start()
+        threading.Thread(target=self._pump_stderr, args=(self._proc, self._stderr), daemon=True).start()
         try:
             self._rpc("initialize", {
                 "protocolVersion": "2025-06-18", "capabilities": {},
@@ -47,7 +58,6 @@ class CraftClient:
         except BaseException:
             self.close()
             raise
-        return self
 
     def __exit__(self, *_exc: Any) -> None:
         self.close()
@@ -68,19 +78,19 @@ class CraftClient:
                 proc.kill()
                 proc.wait()
 
-    def _pump_stdout(self) -> None:
-        proc = self._proc
-        if proc and proc.stdout:
+    @staticmethod
+    def _pump_stdout(proc: "subprocess.Popen[str]", lines: "queue.Queue[Optional[str]]") -> None:
+        if proc.stdout:
             for line in proc.stdout:
-                self._lines.put(line)
-        self._lines.put(None)
+                lines.put(line)
+        lines.put(None)
 
-    def _pump_stderr(self) -> None:
-        proc = self._proc
-        if proc and proc.stderr:
+    @staticmethod
+    def _pump_stderr(proc: "subprocess.Popen[str]", kept: List[str]) -> None:
+        if proc.stderr:
             for line in proc.stderr:
-                self._stderr.append(line)
-                del self._stderr[:-40]
+                kept.append(line)
+                del kept[:-40]
 
     def _send(self, msg: Dict[str, Any]) -> None:
         if self._proc is None or self._proc.stdin is None:
