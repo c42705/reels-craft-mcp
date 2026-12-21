@@ -63,6 +63,7 @@ class _Assembler:
         self.items: Dict[Path, int] = {}
         self.changes: List[float] = [0.0]  # moments with a visual change, for QA
         self.graphics_track, self.alt_track = "V3", "V4"
+        self.end: Optional[float] = None  # the voice length: no sound may ring past it
 
     def item(self, path: Path) -> int:
         path = path.resolve()
@@ -251,9 +252,16 @@ class _Assembler:
                 continue
             sfx = SFX_DIR / ("pop.wav" if g["template"] in ("counter", "callout") else "whoosh.wav")
             if sfx.is_file():
-                self.place(self._into_project(sfx, "sfx"), "A2", start, start + probe_media(sfx)["duration"], f"SFX · {sfx.stem}")
+                self.sound(sfx, start, start + probe_media(sfx)["duration"], sfx.stem)
         for clip in sfx_library.lay_out(cues, str(self.m.get("projectId") or self.root.name)):
-            self.place(self._into_project(clip["path"], "sfx"), "A2", clip["start"], clip["end"], f"SFX · {clip['name']}", clip["in"])
+            self.sound(Path(clip["path"]), clip["start"], clip["end"], clip["name"], clip["in"])
+
+    def sound(self, path: Path, start: float, end: float, name: str, source_in: float = 0.0) -> None:
+        """A sound effect on A2, cut at the end of the reel so the export stays as long as the edit."""
+        if self.end is not None:
+            end = min(end, self.end)
+        if end - start > 0.03:
+            self.place(self._into_project(path, "sfx"), "A2", start, end, f"SFX · {name}", source_in)
 
     def scene(self, scene: Dict[str, Any]) -> None:
         """Rendered 3D layers, each on its own track, and their sound."""
@@ -427,6 +435,7 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
         if scene:
             fc.run("timeline.setTrack", track="A4", volumeDb=0.0)  # the mix is already at its level
         end = asm.voice_raw() if manifest["mode"] == "raw" else asm.voice_text(beats)
+        asm.end = end
         asm.alternatives()
         if scene:
             asm.scene(scene)

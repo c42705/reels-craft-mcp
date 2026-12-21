@@ -70,7 +70,8 @@ def _render(ec: CraftClient, comp: str, output: Path, alpha: bool = True) -> Non
         "renderQueue.add", comp=comp, format="prores", proresProfile="4444" if alpha else "lt",
         channels="rgba" if alpha else "rgb", color="straight", includeProjectLink=True, audio="off", output=str(output),
     )
-    res = ec.run("renderQueue.render", timeout=1800, wait=True)
+    # A long 3D scene on a machine without a graphics card can pass half an hour
+    res = ec.run("renderQueue.render", timeout=5400, wait=True)
     if res.get("failed") or not output.is_file():
         raise CraftError(f"EffectCraft no pudo renderizar {output.name}: {json.dumps(res)[:400]}")
 
