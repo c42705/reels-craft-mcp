@@ -1,10 +1,93 @@
-# Reels Craft MCP (`reels-craft` + ArtCraft)
+# reels-craft · tu estudio de reels con IA
 
-Suite ligera e independiente de **servidores MCP y skills** para automatizar edición de video vertical (`9:16`) con IA sobre **ArtCraft** (**FilmCraft** + **EffectCraft**), sin depender del navegador ni del editor web `reels-studio`.
+**De una grabación en bruto a un reel vertical listo para publicar, y editable de verdad.**
+Le das el número del SOC. El director creativo escucha el video, propone un plan con su propio mundo visual y te enseña
+un borrador. Cuando lo apruebas, construye el proyecto completo en **FilmCraft** y **EffectCraft**: cada texto, gráfico
+y escena 3D queda como una capa que puedes retocar a mano.
 
-> Visión, flujos objetivo y roadmap de iteración (`M0..M4`): [docs/SPECS.md](docs/SPECS.md)
->
-> ¿Eres un agente y te piden instalarlo? Ve a [Instalar con un agente](#instalar-con-un-agente-opencode-claude-code-antigravity).
+Todo se hace en una página en español, sin terminal y sin abrir ningún agente.
+
+<p align="center"><img src="docs/img/07-estudio.png" alt="El estudio: proyectos a la izquierda, chat con el director creativo y el borrador del reel a la derecha" width="900"></p>
+
+> Visión y roadmap (`M0..M4`): [docs/SPECS.md](docs/SPECS.md) · ¿Eres un agente y te piden instalarlo?
+> Ve a [Instalar con un agente](#instalar-con-un-agente-opencode-claude-code-antigravity).
+
+## Qué obtienes
+
+| | |
+|---|---|
+| **Un proyecto editable, no un MP4 cerrado** | Un `.fcproj` de FilmCraft con el corte, el audio y la música, y un `.ecproj` de EffectCraft por cada gráfico. Cambias un texto, vuelves a renderizar y el editor lo re-vincula solo. |
+| **Un director creativo, no una plantilla** | Cada video tiene su propio mundo visual, sacado del tema del guion. Elige entre más de 50 técnicas (texto detrás de la persona, tachados, listas que se marcan, objetos en la mano, B-roll, escenas 3D) según lo que dice el video. |
+| **Primero un borrador, después el trabajo** | Ves el plan y un borrador en movimiento antes de construir nada. Nada pesado se hace sin tu aprobación. |
+| **Calidad para publicar, vistas previas para WhatsApp** | El final sale a 1080×1920 en alta calidad. Las vistas previas son ligeras, para revisarlas en el móvil. |
+| **Proyectos ligeros** | Los gráficos se guardan en WebM con transparencia, o H.264 si son opacos. Un proyecto ocupa unos 250 MB en vez de 600 MB, y sigue siendo editable. |
+| **Trabajo en equipo sin pisarse** | Un registro común en Seafile dice quién lleva cada SOC. Si alguien ya lo tomó, puedes hacer una variante (B, C…) en vez de repetirlo. |
+
+## Cómo se trabaja
+
+1. **Empiezas un SOC.** Escribes el número. El estudio lo registra a tu nombre, descarga el video grabado de Seafile y abre la conversación.
+2. **El director propone.** Corta silencios, transcribe en tu equipo, corrige el texto y arma el plan segundo a segundo.
+3. **Revisas el borrador** en el mismo chat y pides cambios con tus palabras: «el gráfico de barras se ve cortado», «en el segundo 41 dice *isn't*».
+4. **Apruebas.** Construye los gráficos, monta el reel, exporta y pasa un control de calidad (sincronía, volumen, cortes).
+5. **Ajustes finos** en FilmCraft o EffectCraft, si quieres.
+6. **Subes a Seafile** con un botón. Solo sube lo que el proyecto usa, y borra las versiones viejas de los renders.
+
+## El asistente de instalación
+
+Al terminar el instalador se abre un asistente que pide solo lo necesario, explica para qué sirve cada cosa y prueba cada
+servicio con un botón. Las instrucciones cambian según tu sistema: Linux, macOS o Windows.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/01-sistema.png" alt="Paso 1: elegir el sistema operativo"><br><b>1. Sistema.</b> Elige tu sistema y las instrucciones se adaptan.</td>
+<td width="50%"><img src="docs/img/02-equipo.png" alt="Paso 2: revisión de las piezas del equipo"><br><b>2. Tu equipo.</b> Revisa cada pieza y, si falta algo, te da el comando exacto para instalarla.</td>
+</tr>
+<tr>
+<td><img src="docs/img/03-modelo.png" alt="Paso 4: elegir el modelo de lenguaje"><br><b>4. Modelo.</b> Tu clave de OpenRouter, un modelo principal y uno económico, con el precio de cada uno.</td>
+<td><img src="docs/img/04-revisor.png" alt="Paso 6: elegir el revisor"><br><b>6. Revisor.</b> Quién mira los fotogramas antes de entregar: Antigravity, un agente de OpenCode o ninguno.</td>
+</tr>
+<tr>
+<td><img src="docs/img/05-seafile.png" alt="Paso 8: conexión con Seafile"><br><b>8. Seafile.</b> De dónde salen los videos grabados y a dónde van los proyectos aprobados.</td>
+<td><img src="docs/img/06-listo.png" alt="Paso 9: resumen final"><br><b>9. Listo.</b> Un resumen de lo que funciona y de lo que falta, antes de entrar al estudio.</td>
+</tr>
+</table>
+
+Los otros pasos piden tu nombre (para el registro del equipo), Gemini y Nano Banana (visión y generación de imágenes,
+opcionales) y las claves de videos de stock (Pexels, Pixabay, Unsplash).
+
+## Privacidad
+
+- **Tus claves son tuyas.** Se guardan solo en tu `.env` local, con permisos privados. Nadie las comparte y nunca se suben al repositorio.
+- **El audio no sale de tu equipo.** La transcripción se hace en local (`faster-whisper`). Si configuras Gemini, solo recibe fotogramas sueltos para revisarlos.
+- **En el registro común** solo aparecen tu nombre, el SOC y su estado.
+- **El estudio solo escucha en tu equipo** (`127.0.0.1`) y solo muestra archivos de tus proyectos.
+- **La carpeta de videos grabados es de solo lectura.** Solo se sube lo aprobado, a la carpeta de destino.
+
+## Instalación
+
+Cada persona instala en su propio equipo, usa su propia potencia de cálculo y sus propias claves.
+
+| Sistema | Cómo |
+|---|---|
+| Linux | `./scripts/install.sh` (`--dry-run` para ver qué haría) |
+| macOS | doble clic en `scripts/install.command` |
+| Windows | clic derecho en `scripts\install.ps1` → «Ejecutar con PowerShell» |
+
+Para volver a abrir el estudio: `bin/reels-craft-studio` (Linux y macOS) o `reels-craft-studio.bat` (Windows).
+Detalles del estudio y del registro común: [docs/PLAN_ESTUDIO_WEB.md](docs/PLAN_ESTUDIO_WEB.md).
+
+**Necesitas:** ArtCraft (FilmCraft y EffectCraft), Python 3.10+, `ffmpeg`, OpenCode y una clave de OpenRouter.
+**Recomendado:** Node 18+ (context-mode y el puente de Antigravity), Gemini y claves de videos de stock. El asistente
+revisa todo esto por ti.
+
+**Límites actuales:** es una versión en pruebas en la rama `feat/m1-project-manager`. Las escenas 3D tardan varios
+minutos en renderizar y necesitan una tarjeta gráfica decente. Cada proyecto ocupa unos 250 MB.
+
+Las capturas de esta página se generan con datos de demostración: `python3 scripts/demo_screenshots.py`.
+
+---
+
+# Para técnicos
 
 ## Arquitectura
 
@@ -29,23 +112,6 @@ El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj
    pip install numpy onnxruntime pillow faster-whisper edge-tts
    ```
 4. Modelo `rvm_mobilenetv3_fp32.onnx` en `models/` (o variable `REELS_CRAFT_MODELS_DIR`; si existe `../reels-studio/ai-sidecar/models/rvm_mobilenetv3_fp32.onnx`, se reutiliza automáticamente en modo solo lectura).
-
-## Instalación en otra máquina
-
-Cada persona instala en su propio equipo y usa sus propias claves. Al terminar, el instalador abre en el navegador un
-asistente en español que pide lo necesario (modelo, Gemini y Nano Banana opcionales, videos de stock, Seafile) y prueba
-cada servicio. Después todo se hace en el **estudio web**: un chat con el director creativo, sin terminal ni agente abierto.
-
-| Sistema | Cómo |
-|---|---|
-| Linux | `./scripts/install.sh` (`--dry-run` para ver qué haría) |
-| macOS | doble clic en `scripts/install.command` |
-| Windows | clic derecho en `scripts\install.ps1` → «Ejecutar con PowerShell» |
-
-Para volver a abrir el estudio: `bin/reels-craft-studio` (Linux y macOS) o `reels-craft-studio.bat` (Windows).
-El estudio solo escucha en `127.0.0.1`. Los SOC se registran en Seafile (`REEL-IA-CRAFT/_registro`) para que dos personas
-no hagan el mismo video sin saberlo; si ya está tomado, se puede crear una variante (B, C…). Detalles en
-[docs/PLAN_ESTUDIO_WEB.md](docs/PLAN_ESTUDIO_WEB.md).
 
 ## Instalar con un agente (OpenCode, Claude Code, Antigravity…)
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -14,8 +15,20 @@ from typing import Any, Dict, List, Optional
 
 from reels_craft_mcp.studio import settings
 
-OUTPUTS = settings.REPO / "data" / "outputs"
-INBOX = settings.REPO / "data" / "inbox"
+# REELS_STUDIO_DATA points the studio at another data folder (a demo, for screenshots); paths shown keep the data/ form.
+DATA = Path(os.environ.get("REELS_STUDIO_DATA") or (settings.REPO / "data"))
+OUTPUTS = DATA / "outputs"
+INBOX = DATA / "inbox"
+
+
+def rel(path: Path) -> str:
+    """data/... form of a path under the data folder, as the page and the agent see it."""
+    return "data/" + Path(path).resolve().relative_to(DATA.resolve()).as_posix()
+
+
+def absolute(rel_path: str) -> Path:
+    rel_path = str(rel_path or "").replace("\\", "/")
+    return (DATA / rel_path[5:]) if rel_path.startswith("data/") else (settings.REPO / rel_path)
 LINK = "studio.json"  # in each project: which SOC and variant of the shared register it is
 
 
@@ -62,11 +75,11 @@ def list_projects() -> List[Dict[str, Any]]:
         exports = m.get("exports") or {}
         draft = project / "09_review" / "borrador.mp4"
         out.append({
-            "dir": project.relative_to(settings.REPO).as_posix(), "name": project.name, **link(project),
+            "dir": rel(project), "name": project.name, **link(project),
             "title": (m.get("editPlan") or {}).get("title") or "", "state": state_of(m), "updated": m.get("updatedAt") or "",
-            "draft": draft.relative_to(settings.REPO).as_posix() if draft.is_file() else "",
-            "preview": f"{project.relative_to(settings.REPO).as_posix()}/{exports['preview']}" if exports.get("preview") else "",
-            "final": f"{project.relative_to(settings.REPO).as_posix()}/{exports['final']}" if exports.get("final") else "",
+            "draft": rel(draft) if draft.is_file() else "",
+            "preview": f"{rel(project)}/{exports['preview']}" if exports.get("preview") else "",
+            "final": f"{rel(project)}/{exports['final']}" if exports.get("final") else "",
         })
     out.sort(key=lambda p: p["updated"], reverse=True)
     return out
@@ -79,7 +92,7 @@ def states_to_sync(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Projects started from the studio whose state in the shared register is behind the local one."""
     out = []
     for p in items:
-        project = settings.REPO / p["dir"]
+        project = absolute(p["dir"])
         info = link(project)
         wanted = REGISTER_STATE.get(p["state"])
         if info.get("folder") and wanted and info.get("registered") != wanted and info.get("registered") != "subido":
@@ -93,9 +106,9 @@ def mark_registered(project: Path, state: str) -> None:
     write_link(project, info)
 
 
-def safe_media(rel: str) -> Optional[Path]:
+def safe_media(rel_path: str) -> Optional[Path]:
     """A file under data/outputs or data/inbox, or None: the page cannot read anything else."""
-    path = (settings.REPO / rel).resolve()
+    path = absolute(rel_path).resolve()
     for allowed in (OUTPUTS.resolve(), INBOX.resolve()):
         if allowed in path.parents and path.is_file():
             return path
@@ -164,7 +177,6 @@ def upload(job: Job, project: Path, folder: str) -> None:
 
 
 def first_message(user: str, soc: str, letter: str, project: Path, video: Path, others: List[Dict[str, Any]]) -> str:
-    rel = lambda p: p.relative_to(settings.REPO).as_posix()  # noqa: E731
     note = ""
     if others:
         who = ", ".join(f"{k} ({v.get('user') or 'sin nombre'}, {v.get('state')})" for k, v in others)

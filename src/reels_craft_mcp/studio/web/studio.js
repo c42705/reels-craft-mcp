@@ -35,10 +35,16 @@ function md(text) {
 }
 
 function withMedia(html, text) {
+  // Each project file the director mentions becomes a player (or a picture) where its path is written.
   const found = [...new Set((text.match(MEDIA) || []))];
-  return html + found.map((p) => /\.(png|jpe?g)$/i.test(p)
-    ? `<img src="/media?path=${encodeURIComponent(p)}" alt="">`
-    : `<video controls preload="metadata" src="/media?path=${encodeURIComponent(p)}"></video>`).join("");
+  for (const p of found) {
+    const src = `/media?path=${encodeURIComponent(p)}`;
+    const el = /\.(png|jpe?g)$/i.test(p) ? `<img src="${src}" alt="">`
+      : `<video controls preload="auto" src="${src}#t=0.1"></video>`;  // #t=0.1 paints the first frame instead of black
+    const line = `<p>${esc(p)}</p>`;
+    html = html.includes(line) ? html.replace(line, el) : html + el;
+  }
+  return html;
 }
 
 function toolLine(p) {

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import re
 import signal
 import sys
@@ -42,6 +43,9 @@ class _Team:
         return Registry()
 
     def list(self, fresh: bool = False) -> Dict[str, Any]:
+        demo = os.environ.get("REELS_STUDIO_DEMO_TEAM")  # a JSON list instead of Seafile, for screenshots
+        if demo:
+            return {"items": json.loads(Path(demo).read_text(encoding="utf-8")), "error": ""}
         if fresh or time.time() - self.cache["t"] > 60:
             try:
                 self.cache = {"t": time.time(), "items": self.registry().list_all(), "error": ""}
@@ -95,7 +99,7 @@ def start_soc(soc_text: str, as_variant: bool) -> Dict[str, Any]:
         video = projects.download(job, soc)
         projects.write_link(project, {"soc": soc, "variant": letter, "folder": entry["variants"][letter]["folder"], "user": user})
         others = [(k, v) for k, v in entry["variants"].items() if k != letter]
-        session = AGENT.new_session(f"{soc} {letter}", project.relative_to(settings.REPO).as_posix())
+        session = AGENT.new_session(f"{soc} {letter}", projects.rel(project))
         AGENT.send(session["id"], projects.first_message(user, soc, letter, project, video, others))
         job.lines.append("El director creativo ya está trabajando: sigue en el chat.")
         return {"session": session}
@@ -106,7 +110,7 @@ def start_soc(soc_text: str, as_variant: bool) -> Dict[str, Any]:
 
 
 def upload_project(rel_dir: str) -> Dict[str, Any]:
-    project = (settings.REPO / rel_dir).resolve()
+    project = projects.absolute(rel_dir).resolve()
     if projects.OUTPUTS.resolve() not in project.parents or not (project / "edit_manifest.json").is_file():
         raise ValueError("Proyecto desconocido")
     info = projects.link(project)
