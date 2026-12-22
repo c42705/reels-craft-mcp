@@ -102,6 +102,9 @@ class SeafileClient:
                 if "HTTP 400" not in str(exc) and "HTTP 409" not in str(exc):  # already exists
                     raise
 
+    def delete_file(self, repo_id: str, remote_path: str) -> None:
+        self._request("DELETE", f"{self.base}/api2/repos/{repo_id}/file/?p={urllib.parse.quote(remote_path)}")
+
     def upload(self, repo_id: str, remote_dir: str, local: Path) -> Dict[str, Any]:
         link = self._request("GET", f"{self.base}/api2/repos/{repo_id}/upload-link/?p={urllib.parse.quote(remote_dir)}")
         boundary = uuid.uuid4().hex

@@ -73,6 +73,8 @@ def main(argv: List[str] | None = None) -> int:
     p.add_argument("--library", default=get("SEAFILE_EXPORT_LIBRARY", "Public"))
     p.add_argument("--root", default=get("SEAFILE_EXPORT_ROOT", "/REEL-IA-CRAFT"))
     p.add_argument("--yes", action="store_true", help="subir de verdad (sin esto solo se simula)")
+    p.add_argument("--prune-renders", action="store_true",
+                   help="borrar en el servidor los renders de gráficos que el proyecto ya no usa (solo carpetas renders/)")
     args = p.parse_args(argv)
 
     project = args.project.expanduser().resolve()
@@ -106,7 +108,7 @@ def main(argv: List[str] | None = None) -> int:
         for f in keep:
             remote_dir = f"{remote_base}/{f.parent.relative_to(project).as_posix()}".replace("/.", "").rstrip("/")
             folders.setdefault(remote_dir, []).append(f)
-        done, missing = 0, []
+        done, missing, pruned = 0, [], []
         for remote_dir, files in folders.items():
             _retry(lambda: client.ensure_dir(repo, remote_dir))
             before = _retry(lambda: remote_files(client, repo, remote_dir))
@@ -118,6 +120,11 @@ def main(argv: List[str] | None = None) -> int:
                     print(f"{done}/{len(keep)} {f.relative_to(project)}", flush=True)
             after = _retry(lambda: remote_files(client, repo, remote_dir))
             missing += [f for f in files if after.get(f.name, (-1, 0))[0] != f.stat().st_size]
+            if args.prune_renders and remote_dir.endswith("/renders") and not missing:
+                for name in sorted(set(after) - {f.name for f in files}):
+                    if RENDER.search(name):
+                        _retry(lambda: client.delete_file(repo, f"{remote_dir}/{name}"))
+                        pruned.append(name)
     except SeafileError as exc:
         print(f"Error: {exc}\nVuelve a lanzarlo: sigue donde se quedó.", file=sys.stderr)
         return 1
@@ -125,6 +132,8 @@ def main(argv: List[str] | None = None) -> int:
         print(f"Faltan o no coinciden {len(missing)} archivo(s): {', '.join(f.name for f in missing[:10])}", file=sys.stderr)
         return 1
     print(f"Listo: {len(keep)} archivo(s) en «{args.library}» {remote_base}/, tamaños comprobados")
+    if pruned:
+        print(f"Borrados en el servidor {len(pruned)} render(s) que ya no se usan: {', '.join(pruned[:20])}")
     return 0
 
 
