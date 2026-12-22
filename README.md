@@ -3,6 +3,8 @@
 Suite ligera e independiente de **servidores MCP y skills** para automatizar edición de video vertical (`9:16`) con IA sobre **ArtCraft** (**FilmCraft** + **EffectCraft**), sin depender del navegador ni del editor web `reels-studio`.
 
 > Visión, flujos objetivo y roadmap de iteración (`M0..M4`): [docs/SPECS.md](docs/SPECS.md)
+>
+> ¿Eres un agente y te piden instalarlo? Ve a [Instalar con un agente](#instalar-con-un-agente-opencode-claude-code-antigravity).
 
 ## Arquitectura
 
@@ -44,6 +46,64 @@ Para volver a abrir el estudio: `bin/reels-craft-studio` (Linux y macOS) o `reel
 El estudio solo escucha en `127.0.0.1`. Los SOC se registran en Seafile (`REEL-IA-CRAFT/_registro`) para que dos personas
 no hagan el mismo video sin saberlo; si ya está tomado, se puede crear una variante (B, C…). Detalles en
 [docs/PLAN_ESTUDIO_WEB.md](docs/PLAN_ESTUDIO_WEB.md).
+
+## Instalar con un agente (OpenCode, Claude Code, Antigravity…)
+
+Instrucciones para un agente que instala reels-craft en el equipo de una persona. Síguelas en orden.
+
+**Reglas**
+- No escribas claves (OpenRouter, Gemini, stock, Seafile) en archivos ni en comandos: las pega la persona en el asistente web.
+  Se guardan solo en su `.env` local, que nunca se sube.
+- No uses `sudo`, `winget` ni `brew` sin preguntar antes: instalan programas del sistema.
+- Dos pasos solo los puede hacer la persona: instalar ArtCraft (FilmCraft y EffectCraft) e iniciar sesión con Google en
+  Antigravity (`agy`). Explícale para qué sirven y espera a que termine.
+- No toques la config global de OpenCode (`~/.config/opencode`): el estudio usa la suya en `data/studio/`.
+
+**1. Simula primero** (no cambia nada) desde la raíz del repo:
+
+| Sistema | Simulación | Instalación sin abrir el navegador |
+|---|---|---|
+| Linux / macOS | `./scripts/install.sh --dry-run` | `./scripts/install.sh --no-studio` |
+| Windows (PowerShell) | `powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -DryRun` | `powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -NoStudio` |
+
+Sin `--no-studio` / `-NoStudio`, el instalador termina abriendo el estudio y se queda bloqueado sirviéndolo. Un agente debe
+usar siempre esa opción y abrir el estudio aparte (paso 4). `--hands` (solo Linux y macOS) añade el detector de manos
+opcional, unos 300 MB.
+
+**2. Lee la salida.** Cada línea empieza por una marca:
+- `[OK]`: listo.
+- `[RUN]` / `[DRY]`: lo que ejecuta o ejecutaría.
+- `[MISS]`: falta algo necesario. El texto entre paréntesis es el comando o la instrucción para instalarlo.
+- `[INFO]` / `[WARN]`: opcional, o un aviso.
+
+El script termina con `Instalación lista.` o con `Terminado con avisos`. **El código de salida no indica los fallos**: busca
+`[MISS]` en la salida. Resuelve cada `[MISS]` (preguntando antes si hace falta sudo o una instalación del sistema) y vuelve a
+ejecutar el instalador hasta que no quede ninguno. Ejecutarlo varias veces no rompe nada.
+
+Necesario: Python 3.10+, `ffmpeg`/`ffprobe`, FilmCraft y EffectCraft, y OpenCode (`curl -fsSL https://opencode.ai/install | bash`
+en Linux y macOS, `npm install -g opencode-ai` en Windows). Recomendado: Node 18+, que permite instalar context-mode (filtra
+las salidas largas y ahorra tokens) y el puente de Antigravity.
+
+**3. Comprueba** con `./scripts/doctor.sh` (Linux y macOS). Hace un handshake MCP real con `reels-craft`, `filmcraft` y
+`effectcraft`, y avisa si faltan context-mode o el revisor.
+
+**4. Abre el asistente** en segundo plano: `bin/reels-craft-studio --no-open` (Windows: `reels-craft-studio.bat`). Escucha en
+`http://127.0.0.1:8765` (`--port` para cambiarlo). Pide a la persona que abra
+`http://127.0.0.1:8765/setup` y complete los pasos:
+1. Sistema.
+2. Tu equipo: repite la revisión de piezas, con instrucciones para su sistema.
+3. Tú.
+4. Modelo de lenguaje: clave de OpenRouter, obligatoria.
+5. Visión e imágenes: Gemini, opcional.
+6. Revisor: Antigravity con cuenta de Google (recomendado), un agente de OpenCode con un modelo que ve imágenes, o ninguno.
+7. Videos de stock.
+8. Seafile.
+
+Cada paso tiene un botón «Guardar y probar». `?paso=N` abre directamente el paso N.
+
+**5. Listo** cuando todos los pasos marcan ✓ y `/studio` abre el chat. La primera vez que el estudio arranca OpenCode tarda
+unos 3–4 minutos, porque descarga el plugin context-mode y el puente de Antigravity. Después tarda segundos. Si falla, mira
+`data/studio/opencode.log`.
 
 ## Subir entregables a Seafile
 
