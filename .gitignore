@@ -37,3 +37,6 @@ tools/motion/out/
 tools/vision/.venv/
 tools/vision/.venv-hands/
 .claude-opencode/
+
+# Studio launcher made by install.ps1 (local paths)
+reels-craft-studio.bat

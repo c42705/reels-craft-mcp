@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Opens the reels-craft studio in the browser (Linux and macOS).
+set -euo pipefail
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="${ROOT_DIR}/src:${ROOT_DIR}/src/reels_craft_mcp:${ROOT_DIR}/src/reels_craft_mcp/migrated${PYTHONPATH:+:$PYTHONPATH}"
+PY="${ROOT_DIR}/.venv/bin/python"
+[[ -x "$PY" ]] || PY=python3
+exec "$PY" -m reels_craft_mcp.studio.server "$@"

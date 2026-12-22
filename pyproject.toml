@@ -21,9 +21,10 @@ ai = [
 
 [project.scripts]
 reels-craft-mcp = "reels_craft_mcp.mcp_server:main"
+reels-craft-studio = "reels_craft_mcp.studio.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-reels_craft_mcp = ["safe_zones.json", "data/*.json", "techniques/README.md", "migrated/prompts/*.md", "migrated/prompts/*.txt"]
+reels_craft_mcp = ["studio/web/*", "studio/*.md", "safe_zones.json", "data/*.json", "techniques/README.md", "migrated/prompts/*.md", "migrated/prompts/*.txt"]

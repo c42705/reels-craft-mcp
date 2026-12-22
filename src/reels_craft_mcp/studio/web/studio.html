@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio · reels-craft</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%23b2dd4c%22/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="studio">
+  <aside class="side">
+    <div class="row"><div class="brand"><i></i> reels-craft</div><span class="spacer"></span><a class="small" href="/setup">Ajustes</a></div>
+    <div class="card" style="padding:1em">
+      <h3>Empezar un SOC</h3>
+      <div class="row" style="flex-wrap:nowrap"><input id="soc" placeholder="Número, p. ej. 664" inputmode="numeric" aria-label="Número de SOC"><button class="primary" id="start">Empezar</button></div>
+      <p class="small muted" style="margin:.5em 0 0">Se registra a tu nombre en Seafile, se descarga el video y el director creativo empieza el plan.</p>
+    </div>
+    <div>
+      <div class="row"><h3 style="margin:0">Mis proyectos</h3><span class="spacer"></span><button class="icon-btn" id="refresh" aria-label="Actualizar proyectos y equipo" title="Actualizar">↻</button></div>
+      <div id="projects" style="display:flex;flex-direction:column;gap:.5em;margin-top:.5em"></div>
+    </div>
+    <div>
+      <h3>Equipo</h3>
+      <div id="team" class="small"></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1 id="title" style="font-size:1rem;margin:0">Conversación</h1><span class="spacer"></span>
+      <select id="model" style="width:auto" aria-label="Modelo de inteligencia artificial"><option value="">Modelo principal</option><option value="cheap">Modelo económico</option></select>
+      <span id="status" class="pill" aria-live="polite">…</span>
+    </div>
+    <div class="chat" id="chat">
+      <div class="empty"><h2>Hola</h2><p>Escribe un número en «Empezar un SOC» para comenzar, o abre uno de tus proyectos para seguir donde lo dejaste.</p></div>
+    </div>
+    <div class="composer">
+      <textarea id="text" rows="1" aria-label="Mensaje para el director creativo" placeholder="Escribe al director creativo… (Enter envía)"></textarea>
+      <button id="stop" class="icon-btn" aria-label="Detener la respuesta" title="Detener" disabled>■</button>
+      <button class="primary" id="send">Enviar</button>
+    </div>
+  </main>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/studio.js"></script>
+</body>
+</html>

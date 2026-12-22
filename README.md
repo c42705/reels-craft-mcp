@@ -30,10 +30,20 @@ El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj
 
 ## Instalación en otra máquina
 
-```bash
-./scripts/install.sh --dry-run   # muestra lo que haría
-./scripts/install.sh             # instala, registra los MCP y enlaza las skills
-```
+Cada persona instala en su propio equipo y usa sus propias claves. Al terminar, el instalador abre en el navegador un
+asistente en español que pide lo necesario (modelo, Gemini y Nano Banana opcionales, videos de stock, Seafile) y prueba
+cada servicio. Después todo se hace en el **estudio web**: un chat con el director creativo, sin terminal ni agente abierto.
+
+| Sistema | Cómo |
+|---|---|
+| Linux | `./scripts/install.sh` (`--dry-run` para ver qué haría) |
+| macOS | doble clic en `scripts/install.command` |
+| Windows | clic derecho en `scripts\install.ps1` → «Ejecutar con PowerShell» |
+
+Para volver a abrir el estudio: `bin/reels-craft-studio` (Linux y macOS) o `reels-craft-studio.bat` (Windows).
+El estudio solo escucha en `127.0.0.1`. Los SOC se registran en Seafile (`REEL-IA-CRAFT/_registro`) para que dos personas
+no hagan el mismo video sin saberlo; si ya está tomado, se puede crear una variante (B, C…). Detalles en
+[docs/PLAN_ESTUDIO_WEB.md](docs/PLAN_ESTUDIO_WEB.md).
 
 ## Subir entregables a Seafile
 
