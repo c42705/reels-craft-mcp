@@ -48,6 +48,25 @@ SECTIONS: List[Dict[str, Any]] = [
         ],
     },
     {
+        "id": "revisor", "title": "Revisor", "test": "reviewer",
+        "intro": "Un segundo agente mira los fotogramas y los renders antes de que tú apruebes: encuentra cortes bruscos, subtítulos "
+                 "desfasados y cosas fuera de cuadro que el control automático no ve. Lo mejor es Antigravity con tu cuenta de Google "
+                 "(no gasta saldo de OpenRouter). Si no lo tienes, un agente de OpenCode con un modelo que ve imágenes hace lo mismo con "
+                 "tu clave de OpenRouter. Sin revisor solo queda el control automático del motor.",
+        "fields": [
+            {"key": "REELS_REVIEWER", "label": "Quién revisa", "default": "antigravity", "choices": ["antigravity", "opencode", "ninguno"],
+             "choiceLabels": {"antigravity": "Antigravity con tu cuenta de Google (recomendado)",
+                              "opencode": "Agente de OpenCode con un modelo que ve imágenes",
+                              "ninguno": "Nadie: solo el control automático"},
+             "how": "Para Antigravity: instala Antigravity desde su web, abre una terminal, escribe agy e inicia sesión con tu cuenta de Google. "
+                    "Necesita también Node 18 o superior.",
+             "link": "https://antigravity.google/download", "howLabel": "Cómo instalar Antigravity"},
+            {"key": "REELS_REVIEW_MODEL", "label": "Modelo del revisor (solo para el agente de OpenCode)", "default": "openrouter/google/gemini-2.5-flash",
+             "models": True, "showWhen": {"key": "REELS_REVIEWER", "value": "opencode"},
+             "help": "Tiene que ver imágenes (por ejemplo «gemini»). Uno barato basta: solo mira y comenta."},
+        ],
+    },
+    {
         "id": "stock", "title": "Videos de stock", "test": "stock",
         "intro": "Para el B-roll, los videos de apoyo que se intercalan con la persona. Basta con una clave; con más hay más opciones. Las tres son gratuitas.",
         "fields": [

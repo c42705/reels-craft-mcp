@@ -29,6 +29,25 @@ Run "pip install -e .[ai]" { & $Py -m pip install -q --upgrade pip; & $Py -m pip
 Write-Host "=== 3. Detección de caras (local) ==="
 Run "pip install visión" { & $Py -m pip install -q -r (Join-Path $Root "tools\vision\requirements.txt") }
 
+Write-Host "=== 3b. Ahorro de tokens y revisor para el estudio (OpenCode) ==="
+# context-mode filtra las salidas largas antes de que lleguen al modelo: menos tokens, menos coste. El estudio lo activa solo.
+$nodeOk = $false
+if (Get-Command node -ErrorAction SilentlyContinue) { $nodeOk = [int]((& node -e "process.stdout.write(process.versions.node.split('.')[0])")) -ge 18 }
+if (Get-Command context-mode -ErrorAction SilentlyContinue) { Ok "context-mode (ahorro de tokens)" }
+elseif ($nodeOk -and (Get-Command npm -ErrorAction SilentlyContinue)) { Run "npm install -g context-mode" { & npm install -g context-mode --no-audit --no-fund --loglevel=error } }
+else { Write-Host "  [INFO] sin Node 18+: se omite context-mode (recomendado: ahorra tokens). winget install OpenJS.NodeJS.LTS y vuelve a ejecutar." }
+# El revisor mira fotogramas y renders antes de que apruebes. Preferido: Antigravity con tu cuenta de Google.
+$gem = Join-Path $HOME ".gemini"
+if (Get-Command agy -ErrorAction SilentlyContinue) {
+  if ((Test-Path (Join-Path $gem "oauth_creds.json")) -or (Test-Path (Join-Path $gem "google_accounts.json"))) { Ok "Antigravity (revisor) con sesión de Google" }
+  else { Write-Host "  [INFO] Antigravity instalado pero sin sesión: escribe agy en una terminal e inicia sesión con Google" }
+} else {
+  Write-Host "  [INFO] Revisor: un segundo agente revisa fotogramas y renders antes de aprobar (cortes, subtítulos, cosas fuera de cuadro)."
+  Write-Host "         Recomendado: Antigravity con tu cuenta de Google (https://antigravity.google/download), sin coste en OpenRouter."
+  Write-Host "         Alternativas: un agente de OpenCode con un modelo que ve imágenes (usa tu clave de OpenRouter), o sin revisor."
+  Write-Host "         Lo eliges en el asistente, paso «Revisor»."
+}
+
 Write-Host "=== 4. Acceso directo ==="
 $Bat = Join-Path $Root "reels-craft-studio.bat"
 Run "crear reels-craft-studio.bat" {

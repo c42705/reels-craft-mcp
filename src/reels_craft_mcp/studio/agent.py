@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional
 
 from reels_craft_mcp.studio import settings
-from reels_craft_mcp.studio.services import current_os, opencode_bin
+from reels_craft_mcp.studio.services import agy_bin, context_mode_bin, current_os, opencode_bin
 
 WORKSPACE = Path(os.environ.get("REELS_STUDIO_DIR") or (settings.REPO / "data" / "studio"))
 SESSIONS = WORKSPACE / "sessions.json"
@@ -50,27 +50,92 @@ def _global_mcp_names() -> List[str]:
     return names
 
 
-OURS = {"reels-craft", "filmcraft", "effectcraft"}
+ANTIGRAVITY_MCP = "@pymodel/antigravity-mcp@2.11.0"
+REVIEW_MODEL = "openrouter/google/gemini-2.5-flash"
+# The first start downloads the context-mode plugin and the Antigravity bridge (measured: ~200 s); later starts take seconds.
+FIRST_START = 420
+
+# The studio drives FilmCraft and EffectCraft headless: their live-window tools only cost tokens on every turn.
+HEADLESS_OFF = {"filmcraft_ui_*": False, "effectcraft_script_ui": False}
+# Tools the permissions already forbid still cost their description on every turn: take them out of the list.
+FORBIDDEN_OFF = {"edit": False, "write": False, "patch": False, "webfetch": False}
+# The reviewer only needs to look at files and give a second opinion; the rest of the Antigravity bridge is for delegating work.
+ANTIGRAVITY_KEEP = ("analyze_files", "adversarial_review", "agy_status")
+
+REVISOR_PROMPT = """Eres el revisor de reels-craft. No construyes ni editas nada: miras y comentas.
+Revisa los fotogramas (render_frame / render_preview de FilmCraft y EffectCraft) y el informe qa_report del proyecto que te indiquen.
+Busca: cortes bruscos o saltos, subtítulos desfasados o tapados, texto o caras fuera de cuadro, gráficos que no siguen el tema
+del video, el verde #B2DD4C mal aplicado y fallos de audio que el informe marque.
+Responde en español con una lista corta: qué está bien, qué falla (con el segundo exacto) y qué arreglarías. Sin jerga."""
+
+
+def link_skills(workspace: Path) -> Path:
+    """The repo's skills in the studio workspace, so OpenCode loads each one only when it needs it (fewer tokens per turn)."""
+    target = workspace / ".opencode" / "skills"
+    target.mkdir(parents=True, exist_ok=True)
+    for src in sorted((settings.REPO / "skills").glob("*/SKILL.md")):
+        dst = target / src.parent.name
+        if dst.is_symlink() and dst.resolve() == src.parent.resolve():
+            continue
+        if dst.is_symlink() or dst.is_file():
+            dst.unlink()
+        elif dst.is_dir():
+            shutil.rmtree(dst)
+        try:
+            dst.symlink_to(src.parent, target_is_directory=True)
+        except OSError:  # Windows without developer mode: a copy, refreshed on every start
+            shutil.copytree(src.parent, dst)
+    return target
+
+
+def _reviewer(env: Dict[str, str]) -> str:
+    choice = env.get("REELS_REVIEWER") or "antigravity"
+    if choice == "antigravity" and not (agy_bin() and shutil.which("npx")):
+        return "ninguno"  # not on this machine: the wizard's «Revisor» step explains the alternatives
+    return choice if choice in ("antigravity", "opencode") else "ninguno"
 
 
 def project_config(env: Dict[str, str], also_off: Iterable[str] = ()) -> Dict[str, Any]:
     main = env.get("REELS_MODEL_MAIN") or settings.CHEAP_MODEL
-    others = {name: {"enabled": False} for name in [*_global_mcp_names(), *also_off] if name not in OURS}
-    return {
+    reviewer = _reviewer(env)
+    ctx = context_mode_bin()
+    mcp: Dict[str, Any] = {
+        "reels-craft": {"type": "local", "command": [sys.executable, "-m", "reels_craft_mcp.mcp_server"],
+                        "environment": {"PYTHONPATH": _python_path()}, "enabled": True},
+        "filmcraft": {"type": "local", "command": _craft_command("filmcraft"), "enabled": True},
+        "effectcraft": {"type": "local", "command": _craft_command("effectcraft"), "enabled": True},
+    }
+    if reviewer == "antigravity":
+        mcp["antigravity"] = {"type": "local", "command": [shutil.which("npx") or "npx", "-y", ANTIGRAVITY_MCP], "enabled": True}
+    off = [*_global_mcp_names(), *also_off]
+    mcp.update({name: {"enabled": False} for name in off if name not in mcp})
+    config: Dict[str, Any] = {
         "$schema": "https://opencode.ai/config.json",
         "model": main,
         "small_model": env.get("REELS_MODEL_CHEAP") or settings.CHEAP_MODEL,
         "instructions": [str(RULES), str(settings.REPO / "skills" / "reels-craft" / "SKILL.md")],
-        "mcp": {
-            "reels-craft": {"type": "local", "command": [sys.executable, "-m", "reels_craft_mcp.mcp_server"],
-                            "environment": {"PYTHONPATH": _python_path()}, "enabled": True},
-            "filmcraft": {"type": "local", "command": _craft_command("filmcraft"), "enabled": True},
-            "effectcraft": {"type": "local", "command": _craft_command("effectcraft"), "enabled": True},
-            **others,
-        },
+        "mcp": mcp,
+        "tools": {**HEADLESS_OFF, **FORBIDDEN_OFF},
         # The engine does the work through its tools: no code edits, and any shell command needs the user's OK.
-        "permission": {"edit": "deny", "bash": "ask", "webfetch": "deny"},
+        # Only the reel skills are offered: skills from other tools on the machine would only add tokens to every turn.
+        "permission": {"edit": "deny", "bash": "ask", "webfetch": "deny", "skill": {"*": "deny", "reel*": "allow"}},
     }
+    if ctx:
+        # The plugin brings its own ctx_* tools and the hooks that route long output through the sandbox. Its MCP server
+        # would add the same tools a second time (more tokens every turn), so a global context-mode MCP stays switched off.
+        config["plugin"] = ["context-mode"]
+    if reviewer == "antigravity":
+        config["tools"].update({"antigravity_*": False, **{f"antigravity_{name}": True for name in ANTIGRAVITY_KEEP}})
+    if reviewer != "opencode":
+        config["tools"]["task"] = False  # no subagent to hand work to
+    if reviewer == "opencode":
+        config["agent"] = {"revisor": {
+            "description": "Revisa fotogramas, renders y el qa_report antes de pedir una aprobación. No edita nada.",
+            "mode": "subagent", "model": env.get("REELS_REVIEW_MODEL") or REVIEW_MODEL, "prompt": REVISOR_PROMPT,
+            "tools": {"edit": False, "write": False, "bash": False},
+        }}
+    config["instructions"].append(str(RULES.with_name(f"reviewer_{reviewer}.md")))
+    return config
 
 
 def _free_port() -> int:
@@ -100,7 +165,8 @@ class OpenCode:
                 return
             self._launch(())
             # MCP servers that come from elsewhere (plugins, other config files): switch them off and start again once.
-            extra = [name for name, st in (self._call("GET", "/mcp") or {}).items() if name not in OURS and (st or {}).get("status") != "disabled"]
+            mine = {n for n, c in json.loads((WORKSPACE / "opencode.json").read_text(encoding="utf-8"))["mcp"].items() if c.get("enabled")}
+            extra = [name for name, st in (self._call("GET", "/mcp", timeout=FIRST_START) or {}).items() if name not in mine and (st or {}).get("status") != "disabled"]
             if extra:
                 self._kill()
                 self._launch(extra)
@@ -120,6 +186,7 @@ class OpenCode:
             raise RuntimeError("OpenCode no está instalado: vuelve al asistente, paso «Tu equipo».")
         env = settings.environment()
         WORKSPACE.mkdir(parents=True, exist_ok=True)
+        link_skills(WORKSPACE)
         (WORKSPACE / "opencode.json").write_text(json.dumps(project_config(env, also_off), indent=2, ensure_ascii=False), encoding="utf-8")
         self.port = _free_port()
         log = open(WORKSPACE / "opencode.log", "ab")

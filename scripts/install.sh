@@ -65,6 +65,26 @@ if command -v npm >/dev/null && node -e 'process.exit(parseInt(process.versions.
   else do_ "(cd '$ROOT_DIR/tools/scene3d' && npm ci --no-audit --no-fund --loglevel=error)"; fi
 else echo "  [INFO] sin Node 18+: se omiten Remotion y las escenas 3D (opcionales)"; fi
 
+echo "=== 4b. Ahorro de tokens y revisor para el estudio (OpenCode) ==="
+# context-mode filtra las salidas largas antes de que lleguen al modelo: menos tokens, menos coste. El estudio lo activa solo.
+if command -v context-mode >/dev/null; then ok "context-mode (ahorro de tokens)"
+elif command -v npm >/dev/null && node -e 'process.exit(parseInt(process.versions.node) >= 18 ? 0 : 1)' 2>/dev/null; then
+  NPM_PREFIX="$(npm config get prefix 2>/dev/null || echo /usr)"
+  if [[ -w "$NPM_PREFIX/lib" || -w "$NPM_PREFIX" ]]; then do_ "npm install -g context-mode --no-audit --no-fund --loglevel=error"
+  else do_ "npm install -g --prefix '$HOME/.local' context-mode --no-audit --no-fund --loglevel=error"
+    echo "  [INFO] context-mode quedó en ~/.local/bin: asegúrate de que esa carpeta está en tu PATH"; fi
+else echo "  [INFO] sin Node 18+: se omite context-mode (recomendado: ahorra tokens). Instala Node y vuelve a ejecutar."; fi
+# El revisor mira fotogramas y renders antes de que apruebes. Preferido: Antigravity con tu cuenta de Google.
+if command -v agy >/dev/null || [[ -x "$HOME/.local/bin/agy" ]]; then
+  if [[ -f "$HOME/.gemini/oauth_creds.json" || -f "$HOME/.gemini/google_accounts.json" ]]; then ok "Antigravity (revisor) con sesión de Google"
+  else echo "  [INFO] Antigravity instalado pero sin sesión: escribe agy en una terminal e inicia sesión con Google"; fi
+else
+  echo "  [INFO] Revisor: un segundo agente revisa fotogramas y renders antes de aprobar (cortes, subtítulos, cosas fuera de cuadro)."
+  echo "         Recomendado: Antigravity con tu cuenta de Google (https://antigravity.google/download), sin coste en OpenRouter."
+  echo "         Alternativas: un agente de OpenCode con un modelo que ve imágenes (usa tu clave de OpenRouter), o sin revisor."
+  echo "         Lo eliges en el asistente, paso «Revisor»."
+fi
+
 echo "=== 5. Servidores MCP en Claude Code (solo si está instalado) ==="
 if command -v claude >/dev/null; then
 registered="$(claude mcp list 2>/dev/null || true)"
@@ -75,7 +95,7 @@ for pair in "reels-craft:bin/reels-craft-mcp" "filmcraft:bin/filmcraft-mcp" "eff
 done
 else echo "  [INFO] se omite: el estudio web registra las herramientas en OpenCode por su cuenta"; fi
 
-echo "=== 6. Skills en $SKILLS_DIR ==="
+echo "=== 6. Skills en $SKILLS_DIR (Claude Code; el estudio las carga en OpenCode por su cuenta) ==="
 [[ $DRY -eq 1 ]] || mkdir -p "$SKILLS_DIR"
 for dir in "$ROOT_DIR"/skills/*/; do
   [[ -f "$dir/SKILL.md" ]] || continue

@@ -32,6 +32,18 @@ if [[ -z "$missing3d" ]]; then
 else
   while IFS= read -r line; do echo "  [INFO] escenas 3D (opcional): $line"; done <<<"$missing3d"
 fi
+command -v context-mode >/dev/null 2>&1 && echo "  [OK] context-mode (ahorro de tokens en el estudio)" \
+  || echo "  [INFO] sin context-mode (recomendado): npm install -g context-mode"
+reviewer="$(grep -E '^REELS_REVIEWER=' "$ROOT_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' || true)"
+case "${reviewer:-antigravity}" in
+  antigravity)
+    if command -v agy >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/agy" ]]; then
+      [[ -f "$HOME/.gemini/oauth_creds.json" || -f "$HOME/.gemini/google_accounts.json" ]] && echo "  [OK] revisor: Antigravity con sesión de Google" \
+        || echo "  [INFO] revisor: Antigravity sin sesión; escribe agy e inicia sesión con Google"
+    else echo "  [INFO] revisor: Antigravity no instalado; el estudio trabaja sin revisor (paso «Revisor» del asistente)"; fi ;;
+  opencode) echo "  [OK] revisor: agente de OpenCode" ;;
+  *) echo "  [INFO] revisor: ninguno (solo qa_report)" ;;
+esac
 
 echo ""
 echo "=== 2. Handshake MCP (initialize + tools/list) ==="

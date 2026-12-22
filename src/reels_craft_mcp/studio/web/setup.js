@@ -73,7 +73,7 @@ function fieldHtml(f) {
   const id = `f-${f.key}`;
   const optional = f.required ? "" : ' <span class="muted small">(opcional)</span>';
   const help = `${f.help ? `<div class="small muted" id="${id}-help">${esc(f.help)}</div>` : ""}
-    ${f.how ? `<details><summary>Cómo obtenerla</summary><p class="small">${esc(f.how)}${f.link ? ` <a href="${esc(f.link)}" target="_blank" rel="noopener">Abrir la página</a>` : ""}</p></details>` : ""}`;
+    ${f.how ? `<details><summary>${esc(f.howLabel || "Cómo obtenerla")}</summary><p class="small">${esc(f.how)}${f.link ? ` <a href="${esc(f.link)}" target="_blank" rel="noopener">Abrir la página</a>` : ""}</p></details>` : ""}`;
   const described = f.help ? ` aria-describedby="${id}-help"` : "";
   if (f.secret) {
     return `<label for="${id}">${esc(f.label)}${optional} ${v.set ? '<span class="pill ok">✓ ya está guardada</span>' : ""}</label>
@@ -106,10 +106,17 @@ async function loadModels(panel) {
 
 function renderSection(panel, s) {
   panel.innerHTML = `<h2>${esc(s.title)}</h2><p class="muted">${esc(s.intro || "")}</p>
-    ${s.fields.map(fieldHtml).join("")}
+    ${s.fields.map((f) => (f.showWhen ? `<div data-show-key="${esc(f.showWhen.key)}" data-show-value="${esc(f.showWhen.value)}">${fieldHtml(f)}</div>` : fieldHtml(f))).join("")}
     <div class="row" style="margin-top:1.2em"><button type="button" class="primary" id="save">${s.test ? "Guardar y probar" : "Guardar"}</button><span class="muted small" id="saved" aria-live="polite"></span></div>
     <div id="test" aria-live="polite"></div>`;
   if (s.fields.some((f) => f.models)) loadModels(panel);
+  // A field that only matters for one choice of another field (e.g. the reviewer's model) shows only with that choice.
+  const syncShown = () => panel.querySelectorAll("[data-show-key]").forEach((box) => {
+    const ctl = panel.querySelector(`[data-key="${box.dataset.showKey}"]`);
+    box.hidden = !!ctl && ctl.value !== box.dataset.showValue;
+  });
+  panel.querySelectorAll("select[data-key]").forEach((el) => el.addEventListener("change", syncShown));
+  syncShown();
   panel.querySelectorAll("[data-key]").forEach((el) => el.addEventListener("input", () => (dirty = true)));
   panel.querySelectorAll("[data-clear]").forEach((b) => (b.onclick = () => {
     const m = modal(`<h3>¿Borrar «${esc(b.dataset.label)}»?</h3><p class="small muted">Se quita de tu archivo de configuración. Tendrás que pegarla de nuevo para usar ese servicio.</p>

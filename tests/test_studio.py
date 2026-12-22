@@ -12,7 +12,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from reels_craft_mcp.studio import projects, registry, server, settings  # noqa: E402
+from reels_craft_mcp.studio import agent, projects, registry, server, services, settings  # noqa: E402
 
 
 class SettingsTest(unittest.TestCase):
@@ -192,6 +192,94 @@ class ServerGuardTest(unittest.TestCase):
         code, data = self._req("/api/schema")
         self.assertEqual(code, 200)
         self.assertTrue(any(s["id"] == "seafile" for s in data["sections"]))
+
+
+class AgentConfigTest(unittest.TestCase):
+    """The studio's OpenCode gets what makes the setup work without Claude: token saver, skills, reviewer."""
+
+    def config(self, env, ctx=None, agy=None, npx="/usr/bin/npx", global_names=()):
+        which = lambda name: npx if name == "npx" else None  # noqa: E731
+        with mock.patch.object(agent, "context_mode_bin", return_value=ctx), mock.patch.object(agent, "agy_bin", return_value=agy), \
+                mock.patch.object(agent.shutil, "which", side_effect=which), \
+                mock.patch.object(agent, "_global_mcp_names", return_value=list(global_names)):
+            return agent.project_config(env)
+
+    def test_context_mode_when_installed(self):
+        cfg = self.config({}, ctx="/usr/bin/context-mode", global_names=["context-mode"])
+        self.assertEqual(cfg["plugin"], ["context-mode"])
+        self.assertEqual(cfg["mcp"]["context-mode"], {"enabled": False})  # the plugin has the tools; no duplicates
+
+    def test_no_context_mode_and_global_one_is_switched_off(self):
+        cfg = self.config({}, global_names=["context-mode", "pencil"])
+        self.assertEqual(cfg["mcp"]["context-mode"], {"enabled": False})
+        self.assertEqual(cfg["mcp"]["pencil"], {"enabled": False})
+        self.assertNotIn("plugin", cfg)
+
+    def test_headless_ui_tools_are_off(self):
+        cfg = self.config({})
+        self.assertIs(cfg["tools"]["filmcraft_ui_*"], False)
+        self.assertIs(cfg["tools"]["effectcraft_script_ui"], False)
+        self.assertEqual(cfg["permission"]["skill"], {"*": "deny", "reel*": "allow"})
+        self.assertIs(cfg["tools"]["edit"], False)
+        self.assertIs(cfg["tools"]["webfetch"], False)
+
+    def test_reviewer_antigravity(self):
+        cfg = self.config({"REELS_REVIEWER": "antigravity"}, agy="/home/x/.local/bin/agy")
+        self.assertEqual(cfg["mcp"]["antigravity"]["command"], ["/usr/bin/npx", "-y", agent.ANTIGRAVITY_MCP])
+        self.assertTrue(cfg["instructions"][-1].endswith("reviewer_antigravity.md"))
+        self.assertNotIn("agent", cfg)
+        self.assertIs(cfg["tools"]["antigravity_*"], False)
+        self.assertIs(cfg["tools"]["antigravity_analyze_files"], True)
+        self.assertIs(cfg["tools"]["task"], False)
+
+    def test_reviewer_antigravity_missing_falls_back_to_none(self):
+        cfg = self.config({"REELS_REVIEWER": "antigravity"}, global_names=["antigravity"])
+        self.assertEqual(cfg["mcp"]["antigravity"], {"enabled": False})
+        self.assertTrue(cfg["instructions"][-1].endswith("reviewer_ninguno.md"))
+
+    def test_reviewer_opencode_subagent(self):
+        cfg = self.config({"REELS_REVIEWER": "opencode", "REELS_REVIEW_MODEL": "openrouter/google/gemini-2.5-flash"})
+        rev = cfg["agent"]["revisor"]
+        self.assertEqual(rev["mode"], "subagent")
+        self.assertEqual(rev["model"], "openrouter/google/gemini-2.5-flash")
+        self.assertIs(rev["tools"]["edit"], False)
+        self.assertNotIn("task", cfg["tools"])  # the main agent needs it to call the reviewer
+        self.assertTrue(cfg["instructions"][-1].endswith("reviewer_opencode.md"))
+
+    def test_reviewer_none(self):
+        cfg = self.config({"REELS_REVIEWER": "ninguno"}, agy="/usr/bin/agy")
+        self.assertNotIn("antigravity", cfg["mcp"])
+        self.assertNotIn("agent", cfg)
+
+    def test_reviewer_instructions_exist(self):
+        for name in ("antigravity", "opencode", "ninguno"):
+            self.assertTrue(agent.RULES.with_name(f"reviewer_{name}.md").is_file(), name)
+
+    def test_skills_are_linked_into_the_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = agent.link_skills(Path(tmp))
+            agent.link_skills(Path(tmp))  # twice is fine
+            self.assertTrue((target / "reels-craft" / "SKILL.md").is_file())
+            self.assertTrue((target / "reels-seafile-upload" / "SKILL.md").is_file())
+
+
+class ReviewerTestTest(unittest.TestCase):
+    def test_none_is_ok(self):
+        self.assertTrue(services.test_reviewer({"REELS_REVIEWER": "ninguno"})["ok"])
+
+    def test_antigravity_missing_offers_alternatives(self):
+        with mock.patch.object(services, "agy_bin", return_value=None):
+            r = services.test_reviewer({"REELS_REVIEWER": "antigravity"})
+        self.assertFalse(r["ok"])
+        self.assertIn("OpenCode", r["detail"])
+
+    def test_opencode_needs_a_vision_model(self):
+        models = {"ok": True, "models": [{"id": "openrouter/a/texto", "vision": False}, {"id": "openrouter/google/gemini-2.5-flash", "vision": True}]}
+        with mock.patch.object(services, "list_models", return_value=models):
+            bad = services.test_reviewer({"REELS_REVIEWER": "opencode", "OPENROUTER_API_KEY": "k", "REELS_REVIEW_MODEL": "openrouter/a/texto"})
+            good = services.test_reviewer({"REELS_REVIEWER": "opencode", "OPENROUTER_API_KEY": "k"})
+        self.assertFalse(bad["ok"])
+        self.assertTrue(good["ok"])
 
 
 if __name__ == "__main__":

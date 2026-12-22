@@ -48,6 +48,36 @@ carpeta en Seafile y fechas. Solo datos de trabajo, nunca claves.
 4. Registro central en Seafile.
 5. Lanzadores por sistema operativo y guía de obtención de claves.
 
+## El mismo entorno sin Claude
+
+Quien instala solo tiene OpenCode: ni Claude Code ni sus plugins. El estudio escribe en `data/studio/opencode.json` (nunca en
+el OpenCode global de la persona) todo lo que hace falta para trabajar igual:
+
+| Pieza | Qué hace | Cómo llega |
+| --- | --- | --- |
+| reels-craft, FilmCraft, EffectCraft | Las herramientas del motor | MCP locales, como antes |
+| context-mode | Filtra las salidas largas en un sandbox antes de que lleguen al modelo | El instalador hace `npm install -g context-mode` (con Node 18+); el estudio activa el **plugin**, que ya trae sus herramientas `ctx_*`. No se registra también como MCP porque repetiría las mismas herramientas |
+| Skills | `reels-craft` va siempre en las instrucciones; las demás se cargan solo cuando hacen falta | Enlaces en `data/studio/.opencode/skills/`; `permission.skill` ofrece solo `reel*` |
+| Revisor | Mira fotogramas, renders y `qa_report` antes de pedir una aprobación | Paso «Revisor» del asistente (ver abajo) |
+
+**Revisor (`REELS_REVIEWER`)**, en este orden de preferencia; el asistente explica qué hace falta y por qué, y la prueba propone la
+siguiente opción cuando una no está disponible:
+
+1. `antigravity`: Antigravity con la cuenta de Google de la persona (no gasta saldo de OpenRouter). Necesita `agy` con la sesión
+   iniciada y Node para `npx @pymodel/antigravity-mcp`. Solo quedan activas `analyze_files`, `adversarial_review` y `agy_status`.
+2. `opencode`: subagente `revisor` con un modelo que ve imágenes (`REELS_REVIEW_MODEL`, por defecto `openrouter/google/gemini-2.5-flash`),
+   sin edición ni shell.
+3. `ninguno`: solo `qa_report` y la revisión de la persona.
+
+Si se elige Antigravity y no está en el equipo, el estudio arranca sin revisor en vez de fallar.
+
+**Tokens por turno** (mismo mensaje, DeepSeek flash, medido el 2026-12-22): la configuración anterior mandaba unos 41.6k
+tokens de entrada; la nueva unos 36.5k, ya con context-mode y el revisor. Lo que se quitó de cada turno: las herramientas de
+ventana de FilmCraft (`ui_*`, el estudio trabaja sin ventana), las que los permisos ya prohibían (`edit`, `write`, `patch`, `webfetch`),
+`task` cuando no hay subagente, las herramientas de delegación de Antigravity y las skills de otros programas.
+
+**Primer arranque**: descarga el plugin y el puente de Antigravity (unos 200 s); el estudio espera hasta 7 minutos. Después tarda segundos.
+
 ## Límites conocidos
 
 - El motor está verificado en Linux. En Windows y macOS depende de que FilmCraft y EffectCraft existan para ese
