@@ -99,7 +99,8 @@ def top_in_centre(video: Path) -> float:
     background replaces the shot on purpose, so it covers nothing."""
     import numpy as np
 
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(video), "-vf", "fps=6,alphaextract,crop=iw*0.4:ih,scale=54:192", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+    codec = ["-c:v", "libvpx-vp9"] if video.suffix == ".webm" else []  # the default decoder ignores the alpha
+    raw = subprocess.run(["ffmpeg", "-v", "error", *codec, "-i", str(video), "-vf", "fps=6,alphaextract,crop=iw*0.4:ih,scale=54:192", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
     solid = np.frombuffer(raw, np.uint8).reshape(-1, 192, 54) > 128
     if solid.mean() > 0.97:
         return 1920.0

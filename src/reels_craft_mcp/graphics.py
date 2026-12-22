@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -64,12 +66,28 @@ def _add_element(ec: CraftClient, el: Element, font: str, duration: float, visib
     ec.run("keys.setEase", layer=layer, path="transform/opacity", time=snap(duration - EXIT), side="out", speed=0, influence=80)
 
 
+RENDER_EXT = (".webm", ".mp4", ".mov")  # current formats first; .mov is the old ProRes
+RENDER_QUALITY = 90  # visually the same as ProRes in FilmCraft, about 50 times lighter
+
+
+def render_file(folder: Path, graphic_id: str, version: int, alpha: bool) -> Path:
+    """Where a render goes: WebM VP9 keeps the transparency, H.264 is enough for an opaque layer."""
+    return folder / f"{graphic_id}_v{version:03d}{'.webm' if alpha else '.mp4'}"
+
+
+def has_alpha(video: Path) -> bool:
+    """True when the render carries transparency (ProRes 4444 or WebM with an alpha channel)."""
+    info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=pix_fmt:stream_tags=alpha_mode",
+                           "-of", "json", str(video)], capture_output=True, text=True, check=True).stdout
+    stream = (json.loads(info).get("streams") or [{}])[0]
+    return bool(re.match(r"(yuva|rgba|argb|bgra|abgr|gbrap|ya)", str(stream.get("pix_fmt", "")))) or str((stream.get("tags") or {}).get("alpha_mode")) == "1"
+
+
 def _render(ec: CraftClient, comp: str, output: Path, alpha: bool = True) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
-    ec.run(
-        "renderQueue.add", comp=comp, format="prores", proresProfile="4444" if alpha else "lt",
-        channels="rgba" if alpha else "rgb", color="straight", includeProjectLink=True, audio="off", output=str(output),
-    )
+    kind = ({"format": "webm", "webmCodec": "vp9", "channels": "rgba", "color": "straight"} if alpha
+            else {"format": "h264", "rateControl": "quality", "channels": "rgb"})
+    ec.run("renderQueue.add", comp=comp, quality=RENDER_QUALITY, includeProjectLink=True, audio="off", output=str(output), **kind)
     # A long 3D scene on a machine without a graphics card can pass half an hour
     res = ec.run("renderQueue.render", timeout=5400, wait=True)
     if res.get("failed") or not output.is_file():
@@ -124,7 +142,7 @@ def resolve_reveals(params: Dict[str, Any], words: List[Dict[str, Any]], start: 
 
 
 def _next_version(renders: Path) -> int:
-    found = [int(p.stem.rsplit("_v", 1)[1]) for p in renders.glob("*_v*.mov") if p.stem.rsplit("_v", 1)[1].isdigit()]
+    found = [int(p.stem.rsplit("_v", 1)[1]) for p in renders.glob("*_v*.*") if p.suffix in RENDER_EXT and p.stem.rsplit("_v", 1)[1].isdigit()]
     return max(found, default=0) + 1
 
 
@@ -281,10 +299,11 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             ecproj = folder / f"{gid}.ecproj"
             ec.tool("save_project", {"path": str(ecproj)})
             version = _next_version(folder / "renders")
-            render = folder / "renders" / f"{gid}_v{version:03d}.mov"
-            _render(ec, gid, render, alpha=not (fx or board))
+            alpha = not (fx or board)
+            render = render_file(folder / "renders", gid, version, alpha)
+            _render(ec, gid, render, alpha=alpha)
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
-                "template": spec["template"], "params": params, "planParams": spec.get("params") or {},
+                "template": spec["template"], "alpha": alpha, "params": params, "planParams": spec.get("params") or {},
                 "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else techniques.moments(board) if board else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
                 **({"cues": presenter_fx.cues(fx) if fx else techniques.cues(board)} if fx or board else {}),
                 **({"footageKey": media["key"]} if media else {}),
@@ -318,9 +337,9 @@ def build_background(project_dir: str, duration: float) -> Dict[str, Any]:
         ecproj = folder / f"{BACKGROUND_ID}.ecproj"
         ec.tool("save_project", {"path": str(ecproj)})
         version = _next_version(folder / "renders")
-        render = folder / "renders" / f"{BACKGROUND_ID}_v{version:03d}.mov"
+        render = render_file(folder / "renders", BACKGROUND_ID, version, False)
         _render(ec, BACKGROUND_ID, render, alpha=False)
-    return _record(root, BACKGROUND_ID, "bg", ecproj, render, version, [0.0, duration], {"template": "background", "params": {}, "boxes": []})
+    return _record(root, BACKGROUND_ID, "bg", ecproj, render, version, [0.0, duration], {"template": "background", "alpha": False, "params": {}, "boxes": []})
 
 
 def refresh_graphic_render(project_dir: str, graphic_id: str) -> Dict[str, Any]:
@@ -333,11 +352,13 @@ def refresh_graphic_render(project_dir: str, graphic_id: str) -> Dict[str, Any]:
     ecproj, old = root / entry["ecproj"], root / entry["currentRender"]
     edited = human_edited(root, entry)
     version = _next_version(old.parent)
-    render = old.parent / f"{graphic_id}_v{version:03d}.mov"
+    alpha = entry["alpha"] if "alpha" in entry else (has_alpha(old) if old.is_file() else entry.get("template") != "background")
+    render = render_file(old.parent, graphic_id, version, alpha)
     with CraftClient("effectcraft") as ec:
         ec.tool("open_project", {"path": str(ecproj)})
-        _render(ec, graphic_id, render, alpha=entry.get("template") != "background")
-    extra = {k: entry[k] for k in ("template", "params", "planParams", "boxes", "reveals") if k in entry}
+        _render(ec, graphic_id, render, alpha=alpha)
+    extra = {k: entry[k] for k in ("template", "params", "planParams", "boxes", "reveals", "cues", "footageKey") if k in entry}
+    extra["alpha"] = alpha
     if entry.get("template") == "scene":
         extra.update(sceneTop=native_scene.top_in_centre(render), faceBottom=entry.get("faceBottom"))
     if edited:

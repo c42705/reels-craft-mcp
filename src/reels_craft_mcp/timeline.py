@@ -461,20 +461,39 @@ def assemble_reel(project_dir: str, overwrite_edited: bool = False) -> Dict[str,
 
 def relink_media(root: Path, old: Path, new: Path) -> None:
     """Point every clip that uses `old` at `new`, keeping position and length."""
+    relink_many(root, [(old, new)])
+
+
+def relink_many(root: Path, pairs: Sequence[Tuple[Path, Path]]) -> None:
+    """relink_media for several files in one FilmCraft session."""
     manifest = pm.load_manifest(root)
     fcproj = root / manifest["edit"]["fcproj"]
     untouched = pm.file_sha256(fcproj) == manifest["edit"].get("sha256")
     with CraftClient("filmcraft") as fc:
         fc.run("file.open", path=str(fcproj))
-        match = [m["item"] for m in fc.run("media.status") if Path(m["path"]).resolve() == old.resolve()]
-        if not match:
-            raise RuntimeError(f"{old.name} no está en {fcproj.name}")
-        for item in match:
-            fc.run("media.relink", item=item, path=str(new), force=True, relinkOthers=False)
+        status = fc.run("media.status")
+        for old, new in pairs:
+            match = [m["item"] for m in status if Path(m["path"]).resolve() == old.resolve()]
+            if not match:
+                raise RuntimeError(f"{old.name} no está en {fcproj.name}")
+            for item in match:
+                fc.run("media.relink", item=item, path=str(new), force=True, relinkOthers=False)
         fc.run("file.save")
     if untouched:
+        manifest = pm.load_manifest(root)
         manifest["edit"]["sha256"] = pm.file_sha256(fcproj)
         pm.save_manifest(root, manifest)
+
+
+def media_in_edit(root: Path) -> List[Path]:
+    """Files the current .fcproj uses (empty when there is no edit yet)."""
+    manifest = pm.load_manifest(root)
+    fcproj = (manifest.get("edit") or {}).get("fcproj")
+    if not fcproj or not (root / fcproj).is_file():
+        return []
+    with CraftClient("filmcraft") as fc:
+        fc.run("file.open", path=str(root / fcproj))
+        return [Path(m["path"]).resolve() for m in fc.run("media.status")]
 
 
 def export_reel(project_dir: str, kind: str = "preview") -> Dict[str, Any]:

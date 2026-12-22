@@ -16,7 +16,7 @@ Suite ligera e independiente de **servidores MCP y skills** para automatizar edi
 
 `init_project` → (`auto_cut_raw` con vídeo) → `save_edit_plan` → `preflight_check` → **aprobación del usuario** → `approve_edit_plan` → (`synthesize_plan_voice` desde texto) → `build_graphics` → `assemble_reel` → `export_reel` → `qa_report`.
 
-El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj` editable por gráfico y su render ProRes 4444 con alfa. Si editas un `.ecproj`, `refresh_graphic_render` genera la versión siguiente y la re-vincula. Guía para agentes: [skills/reels-craft/SKILL.md](skills/reels-craft/SKILL.md).
+El resultado es una carpeta portátil con el `.fcproj` de FilmCraft, un `.ecproj` editable por gráfico y su render ligero (WebM VP9 con transparencia, o H.264 si es opaco). Si editas un `.ecproj`, `refresh_graphic_render` genera la versión siguiente y la re-vincula; `lighten_project` aligera proyectos antiguos sin perder la edición. Guía para agentes: [skills/reels-craft/SKILL.md](skills/reels-craft/SKILL.md).
 
 ## Requisitos
 

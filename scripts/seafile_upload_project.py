@@ -26,7 +26,7 @@ from seafile_upload import SeafileClient, SeafileError, _read_dotenv  # noqa: E4
 
 REPO = Path(__file__).resolve().parent.parent
 SECRETS = re.compile(r"(?i)(^\.env|ai_config|gemini_config|credential|secret|token)")
-RENDER = re.compile(r"_v\d{3}\.mov$")
+RENDER = re.compile(r"_v\d{3}\.(mov|mp4|webm)$")
 
 
 def select(project: Path) -> Tuple[List[Path], List[Tuple[Path, str]]]:

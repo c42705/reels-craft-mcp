@@ -11,7 +11,7 @@ Pipeline con validación humana obligatoria. La IA propone, el usuario aprueba, 
 
 `health_and_doctor`, `init_project`, `get_project_manifest`, `probe_media`,
 `save_edit_plan`, `preflight_check`, `approve_edit_plan`,
-`synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`,
+`synthesize_plan_voice`, `build_graphics`, `assemble_reel`, `refresh_graphic_render`, `lighten_project`,
 `export_reel`, `qa_report`, `set_music`, `add_credit`, `search_creative_index`, `analyze_gestures`, `search_sounds`, `graphic_stills`, `draft_preview`.
 Las sub-skills añaden: `auto_cut_raw`, `correct_transcript`, `transcribe_media`, `person_cutout_alpha`,
 `auto_reframe_9x16`, `voice_enhance_lufs`, `search_broll`. Solo si el guion pide 3D: `scene3d_catalog`, `scene3d_stills`, `scene3d_render`.
