@@ -255,4 +255,7 @@ $("#text").addEventListener("input", (e) => { e.target.style.height = "auto"; e.
   if (!new URLSearchParams(location.search).has("sinvivo")) listen();  // ?sinvivo: for screenshots, without the live stream
   loadTeam(false);
   $("#status").textContent = "listo"; $("#status").className = "pill ok";
+  const chat = new URLSearchParams(location.search).get("chat");  // ?chat=<id> opens that conversation
+  const s0 = chat && sessions.find((x) => x.id === chat);
+  if (s0) openSession(s0);
 })().catch((e) => alert(e.message));

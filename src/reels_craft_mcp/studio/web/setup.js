@@ -8,6 +8,8 @@ async function load() {
   const s = await api("/api/settings");
   values = s.values;
   os = (values.REELS_OS && values.REELS_OS.value) || schema.os;
+  const paso = parseInt(new URLSearchParams(location.search).get("paso") || "", 10);  // ?paso=4 opens that step
+  if (paso >= 1) step = Math.min(stepNames().length, paso) - 1;
   render();
 }
 
