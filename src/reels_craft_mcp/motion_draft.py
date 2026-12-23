@@ -120,6 +120,8 @@ def draft_preview(project_dir: str, beat_ids: Optional[Iterable[str]] = None, qu
                     if chin is not None and want["spec"]["template"] in FULLSCREEN:
                         params = {"faceBottom": chin, **params}
                     made = graphics._compose(ec, root, manifest, gid, want, params, words, chin, brand)
+                    seed = graphics.seed_key(root, manifest, gid, want, params, words, chin, brand)
+                    graphics.save_seed(ec, root, manifest, gid, seed, made, want["spec"], params)
                     opaque = bool(made["fx"] or made["board"])
                     layer = folder / ("capa.mp4" if opaque else "capa.mov")
                     _graphic(ec, gid, layer, opaque, quality)
@@ -171,6 +173,7 @@ def draft_preview(project_dir: str, beat_ids: Optional[Iterable[str]] = None, qu
     out = root / manifest["layout"]["review"] / "borrador.mp4"
     _ff(*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-map", "[a]", *X264, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-shortest", out)
     if not wanted:
+        graphics.prune_seeds(root, manifest)
         for old in folder.iterdir():
             if old.name not in keep:
                 old.unlink()

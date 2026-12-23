@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -235,6 +236,71 @@ def _compose(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, wa
     return {"elements": elements, "native": native, "fx": fx, "board": board, "media": media}
 
 
+SEEDS = "semillas"  # under 09_review: graphics the draft composed, saved so the build does not compose them again
+
+
+def _code_hash(spec: Dict[str, Any]) -> str:
+    """Changes when the code that composes this graphic changes, so an old seed is never reused."""
+    module = {"presenter": presenter_fx, "scene": native_scene, "creative": techniques.catalog().get((spec.get("params") or {}).get("technique"))}.get(spec.get("template"))
+    files = [Path(__file__), Path(build_elements.__code__.co_filename)] + ([Path(module.__file__)] if module else [])
+    return hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()
+
+
+def seed_key(root: Path, manifest: Dict[str, Any], gid: str, want: Dict[str, Any], params: Dict[str, Any], words: List[Dict[str, Any]], chin: Optional[float], brand_id: str) -> str:
+    """Everything the composition of one graphic depends on."""
+    start, end = want["range"]
+    spoken = [w for w in words if start - 0.5 <= w["start"] < end + 0.5]
+    footage = presenter_fx.footage_key(root, manifest, start, end) if manifest["mode"] == "raw" else ""
+    parts = [gid, want["spec"], want["range"], want["beat"].get("intent"), params, spoken, chin, brand_id, manifest["mode"],
+             manifest.get("gestures"), footage, _code_hash(want["spec"])]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def _extra(made: Dict[str, Any], spec: Dict[str, Any], params: Dict[str, Any], gid: str) -> Dict[str, Any]:
+    """What the manifest keeps about a composed graphic (all but what depends on its render)."""
+    native, fx, board, elements, media = made["native"], made["fx"], made["board"], made["elements"], made["media"]
+    return {
+        "template": spec["template"], "alpha": not (fx or board), "params": params, "planParams": spec.get("params") or {},
+        "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else techniques.moments(board) if board else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
+        **({"cues": presenter_fx.cues(fx) if fx else techniques.cues(board)} if fx or board else {}),
+        **({"footageKey": media["key"]} if media else {}),
+        "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
+        "native": bool(native),
+    }
+
+
+def save_seed(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, key: str, made: Dict[str, Any], spec: Dict[str, Any], params: Dict[str, Any]) -> None:
+    """Keep the graphic just composed (call it before queueing any render)."""
+    folder = root / manifest["layout"]["review"] / SEEDS
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob(f"{gid}__*"):
+        old.unlink()
+    ec.tool("save_project", {"path": str(folder / f"{gid}__{key}.ecproj")})
+    (folder / f"{gid}__{key}.json").write_text(json.dumps(_extra(made, spec, params, gid), ensure_ascii=False), encoding="utf-8")
+
+
+def take_seed(ec: CraftClient, root: Path, manifest: Dict[str, Any], gid: str, key: str) -> Optional[Dict[str, Any]]:
+    """Open the draft's composition of this graphic if nothing it depends on changed; None otherwise."""
+    folder = root / manifest["layout"]["review"] / SEEDS
+    project, meta = folder / f"{gid}__{key}.ecproj", folder / f"{gid}__{key}.json"
+    if not (project.is_file() and meta.is_file()):
+        return None
+    try:
+        ec.tool("open_project", {"path": str(project)})
+    except CraftError:
+        return None
+    return json.loads(meta.read_text(encoding="utf-8"))
+
+
+def prune_seeds(root: Path, manifest: Dict[str, Any]) -> None:
+    """Delete the seeds of graphics the plan no longer has."""
+    folder = root / manifest["layout"]["review"] / SEEDS
+    planned = set(planned_graphics(manifest))
+    for old in folder.glob("*__*.*") if folder.is_dir() else []:
+        if old.stem.split("__")[0] not in planned:
+            old.unlink()
+
+
 def graphic_stills(project_dir: str, beat_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
     """Storyboard of the planned graphics, to show with the plan before its approval. Builds nothing in the project."""
     root = Path(project_dir).expanduser().resolve()
@@ -265,14 +331,14 @@ def graphic_stills(project_dir: str, beat_ids: Optional[Iterable[str]] = None) -
 
 
 def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, overwrite_edited: bool = False) -> Dict[str, Any]:
-    """Create `.ecproj` + ProRes 4444 alpha render for every planned graphic."""
+    """Create `.ecproj` + light render for every planned graphic, opening the draft's composition when it is still valid."""
     root = Path(project_dir).expanduser().resolve()
     manifest = pm.load_manifest(root)
     plan = manifest.get("editPlan") or {}
     edit_plan.require_approved(plan)
     brand_id = str(manifest.get("brandKit") or "stargety")
     wanted = set(beat_ids or [])
-    built, skipped = [], []
+    built, skipped, reused = [], [], []
     todo = {gid: g for gid, g in planned_graphics(manifest).items() if not wanted or g["beat"]["id"] in wanted}
     unknown = wanted - {g["beat"]["id"] for g in todo.values()}
     if unknown:
@@ -291,27 +357,29 @@ def build_graphics(project_dir: str, beat_ids: Optional[Iterable[str]] = None, o
             params = resolve_reveals(params, words, start, end)
             if chin is not None and spec["template"] in FULLSCREEN and "faceBottom" not in params:
                 params = {**params, "faceBottom": chin}
-            made = _compose(ec, root, manifest, gid, want, params, words, chin, brand_id)
-            elements, native, fx, media = made["elements"], made["native"], made["fx"], made["media"]
-            board = made["board"]
+            key = seed_key(root, manifest, gid, want, params, words, chin, brand_id)
+            extra = take_seed(ec, root, manifest, gid, key)
+            if extra:
+                reused.append(gid)
+            else:
+                extra = _extra(_compose(ec, root, manifest, gid, want, params, words, chin, brand_id), spec, params, gid)
+            native = extra.pop("native")
             folder = graphics_dir / gid
             folder.mkdir(parents=True, exist_ok=True)
             ecproj = folder / f"{gid}.ecproj"
             ec.tool("save_project", {"path": str(ecproj)})
             version = _next_version(folder / "renders")
-            alpha = not (fx or board)
+            alpha = extra["alpha"]
             render = render_file(folder / "renders", gid, version, alpha)
             _render(ec, gid, render, alpha=alpha)
             entry = _record(root, gid, beat["id"], ecproj, render, version, [start, end], {
-                "template": spec["template"], "alpha": alpha, "params": params, "planParams": spec.get("params") or {},
-                "reveals": native_scene.moments(native) if native else presenter_fx.moments(fx) if fx else techniques.moments(board) if board else sorted({round(el.at, 2) for el in elements if el.at > 0.5}),
-                **({"cues": presenter_fx.cues(fx) if fx else techniques.cues(board)} if fx or board else {}),
-                **({"footageKey": media["key"]} if media else {}),
-                **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
-                "boxes": [{"id": f"{gid}/{el.name}", "bbox": [round(v, 1) for v in el.bbox]} for el in elements if not el.backdrop],
+                **extra, **({"sceneTop": native_scene.top_in_centre(render), "faceBottom": chin} if native else {}),
             })
+            for used in (root / manifest["layout"]["review"] / SEEDS).glob(f"{gid}__{key}.*"):
+                used.unlink()
             built.append({"graphicId": gid, "ecproj": entry["ecproj"], "render": entry["currentRender"], "range": [start, end]})
-    return {"ok": not skipped, "built": built, "skipped": skipped, "templates": sorted(TEMPLATES)}
+    # reusedFromDraft: graphics opened as the draft composed them, instead of composing them again
+    return {"ok": not skipped, "built": built, "skipped": skipped, "reusedFromDraft": reused, "templates": sorted(TEMPLATES)}
 
 
 def build_background(project_dir: str, duration: float) -> Dict[str, Any]:
