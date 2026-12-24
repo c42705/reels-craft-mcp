@@ -13,7 +13,7 @@ Biblioteca opcional de objetos, movimientos y ambiente. Se usa solo cuando el gu
 | `camera` | `fov`, `sway` (`x`, `y`, `z`, `speed`), `keys` (`at`, `pos`, `look`, `ease`) |
 | `presenter` | `frames` (carpeta con alfa; sin él, en modo raw, el motor recorta a la persona del video), `tint`, `shadow`, `poses` (`at`, `scale`, `x`, `y`, `tilt`, `ease`: 0 corta en seco), `drift` (acercamiento lento), `actions` (gestos, p. ej. `recoil`) |
 | `words` | `style` (`anim`: pop, slide, rise, none; `y`, `z`, `font`, `size`, `width`, `height`, `leading`, `tracking`, `upper`…) y `pages` (`"LÍNEA\|LÍNEA"` o `text`, `size`, `y`, `leading`); sin `pages` se generan solas. `native: false` las deja dentro del render |
-| `objects` | `type`, `params`, `pos`, `rot`, `scale`, `on` (`floor` o `free`), `enter`, `exit`, `actions`, `tracks`, `idle` (vaivén continuo: `x`, `y`, `ry`, `rz`, `speed`, `phase`, `hop`), `repeat`, `impact` |
+| `objects` | `mute` (sin sonido automático), `type`, `params`, `pos`, `rot`, `scale`, `on` (`floor` o `free`), `enter`, `exit`, `actions`, `tracks`, `idle` (vaivén continuo: `x`, `y`, `ry`, `rz`, `speed`, `phase`, `hop`), `repeat`, `impact` |
 | `particles` | `at`, `pos`, `count`, `colors`, `speed`, `shape`; `move: "settle"` es polvo que cae y se queda hasta `until` |
 | `impacts` | `at`, `strength`: golpes de cámara sueltos |
 | `lamps` | `pos`, `color`, `reach`, `keys` (`at`, `value`): luces puntuales |

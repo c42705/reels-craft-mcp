@@ -34,7 +34,7 @@ const GRADE = `
 uniform sampler2D tDiffuse; uniform float exposure, saturation, contrast, warmth, tone, keepPresenter; varying vec2 vUv;
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 void main() {
-  vec4 c = texture2D(tDiffuse, vUv); vec3 g = c.rgb * exposure;
+  vec4 c = texture2D(tDiffuse, vUv); c.a = min(c.a, 1.); vec3 g = c.rgb * exposure;
   if (tone > .5) g = aces(g);
   float l = dot(g, vec3(.2126, .7152, .0722)); g = mix(vec3(l), g, saturation);
   g = .18 * pow(max(g, 0.) / .18, vec3(contrast)); g *= vec3(1. + warmth * .07, 1., 1. - warmth * .07);

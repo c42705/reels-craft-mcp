@@ -86,6 +86,8 @@ def events(resolved: dict) -> list[dict]:
         out.append({"at": round(max(0.0, at), 3), "sound": sound, "gain": gain, **args})
 
     for n, obj in enumerate(resolved.get("objects") or []):
+        if obj.get("mute"):  # one of many pieces that move at once
+            continue
         step = obj.get("index", n) % 8
         enter, leave = obj.get("enter"), obj.get("exit")
         if enter and enter.get("move") != "none":

@@ -68,12 +68,43 @@ def _graphic(ec: CraftClient, comp: str, out: Path, opaque: bool, resolution: st
         raise CraftError(f"EffectCraft no pudo dibujar el borrador de {comp}: {json.dumps(res)[:300]}")
 
 
-def draft_preview(project_dir: str, beat_ids: Optional[Iterable[str]] = None, quality: str = "third") -> Dict[str, Any]:
+def _voice_draft(root: Path, manifest: Dict[str, Any], voice: Optional[str]) -> Dict[str, Any]:
+    """Draft of a reel that only has the voice: its 3D scene at 480p with the real voice and the sounds of the scene."""
+    from reels_craft_mcp import scene_build, scene_sfx
+    from reels_craft_mcp.voice_track import synthesize_plan_voice
+
+    plan = manifest.get("editPlan") or {}
+    missing = [b["id"] for b in plan.get("beats") or [] if b["id"] not in scene_build.scene_beats(plan)]
+    if missing or not plan.get("scene3d"):
+        raise ValueError(f"El borrador en movimiento sin video necesita la escena 3D en todos los beats (faltan: {', '.join(missing) or 'scene3d'}); para el resto usa graphic_stills")
+    current = {c["voice"] for c in (manifest.get("voiceClips") or {}).values()}
+    spoken = synthesize_plan_voice(str(root), voice or (current.pop() if len(current) == 1 else "es-MX-DaliaNeural"), draft=True)
+    done = scene_build.render(str(root), "preview")
+    manifest = pm.load_manifest(root)
+    folder = root / manifest["layout"]["review"] / "borrador"
+    folder.mkdir(parents=True, exist_ok=True)
+    listing, sounds, out = folder / "escena.txt", folder / "sonidos.wav", root / manifest["layout"]["review"] / "borrador.mp4"
+    listing.write_text("".join(f"file '{(root / p['videos']['single']).as_posix()}'\n" for p in done["parts"]), encoding="utf-8")
+    scene_sfx.write_wav(scene_build.Scene(root, manifest).resolved, sounds)
+    inputs: List[Any] = ["-f", "concat", "-safe", 0, "-i", listing, "-i", sounds]
+    graph, mix = [], "[1:a]"
+    for i, (bid, at) in enumerate(manifest["beatTimes"].items()):
+        clip = manifest["voiceClips"][bid]
+        inputs += ["-i", root / clip["path"]]
+        graph.append(f"[{i + 2}:a]atrim={clip['sourceIn']}:{clip['sourceOut']},asetpts=PTS-STARTPTS,adelay={round(at['start'] * 1000)}:all=1[v{i}]")
+        mix += f"[v{i}]"
+    graph.append(f"{mix}amix=inputs={mix.count('[')}:duration=first:normalize=0,alimiter=limit=0.9[a]")
+    _ff(*inputs, "-filter_complex", ";".join(graph), "-map", "0:v", "-map", "[a]", *X264, "-crf", "26", "-maxrate", "4M", "-bufsize", "8M", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out)
+    return {"ok": True, "draft": out.relative_to(root).as_posix(), "seconds": spoken["duration"], "segments": done["segments"], "rendered": done["rendered"], "gl": done.get("gl"),
+            "next": "Enséñalo con la tabla del plan y espera la aprobación explícita"}
+
+
+def draft_preview(project_dir: str, beat_ids: Optional[Iterable[str]] = None, quality: str = "third", voice: Optional[str] = None) -> Dict[str, Any]:
     """Build ``09_review/borrador.mp4`` from the current plan, approved or not."""
     root = Path(project_dir).expanduser().resolve()
     manifest = pm.load_manifest(root)
     if manifest["mode"] != "raw":
-        raise ValueError("El borrador en movimiento necesita un video grabado; en modo texto usa graphic_stills")
+        return _voice_draft(root, manifest, voice)
     if quality not in SIZES:
         raise ValueError(f"quality debe ser {' o '.join(SIZES)}")
     w, h = SIZES[quality]

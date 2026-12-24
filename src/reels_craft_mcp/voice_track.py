@@ -48,15 +48,19 @@ def align_script_words(script: str, heard: List[Dict[str, Any]], duration: float
     return [{"word": w, "start": round(t[0], 3), "end": round(t[1], 3)} for w, t in zip(words, times) if t]
 
 
-def synthesize_plan_voice(project_dir: str, voice: str = "es-ES-AlvaroNeural", beat_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
-    """Create or replace the voice clips of the approved plan and lay the beats out in time."""
+def synthesize_plan_voice(project_dir: str, voice: str = "es-ES-AlvaroNeural", beat_ids: Optional[Iterable[str]] = None, draft: bool = False) -> Dict[str, Any]:
+    """Create or replace the voice clips of the approved plan and lay the beats out in time.
+
+    ``draft`` is for ``draft_preview``: the user hears the voice before approving. Building and exporting still need the approval.
+    """
     sync_migrated_env()
     from reels_craft_mcp.migrated.tts_engine import synthesize_speech
 
     root = Path(project_dir).expanduser().resolve()
     manifest = pm.load_manifest(root)
     plan = manifest.get("editPlan") or {}
-    edit_plan.require_approved(plan)
+    if not draft:
+        edit_plan.require_approved(plan)
     if plan.get("mode") != "text":
         raise ValueError("synthesize_plan_voice solo se usa en modo texto")
     cfg = load_ai_config()
@@ -70,7 +74,7 @@ def synthesize_plan_voice(project_dir: str, voice: str = "es-ES-AlvaroNeural", b
     made = []
     for beat in plan["beats"]:
         bid, current = beat["id"], clips.get(beat["id"])
-        fresh = current and current["text"] == beat["text"] and (root / current["path"]).is_file()
+        fresh = current and current["text"] == beat["text"] and (not draft or current["voice"] == voice) and (root / current["path"]).is_file()
         if fresh and bid not in wanted:
             continue
         raw = out_dir / f".{bid}_tts.mp3"

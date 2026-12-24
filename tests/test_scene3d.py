@@ -74,7 +74,7 @@ class Validation(unittest.TestCase):
     def test_python_catalogue_matches_the_library(self):
         lib = s3.TOOL_DIR / "lib"
         body = (lib / "objects.js").read_text(encoding="utf-8").split("export const objects = {")[1].split("\n};")[0]
-        extra = set(re.findall(r"^export function (\w+)\(p\)", (lib / "type3d.js").read_text(encoding="utf-8"), re.M))  # registered next to objects.js
+        extra = {n for f in ("type3d.js", "vehicles.js") for n in re.findall(r"^export function (\w+)\(p\)", (lib / f).read_text(encoding="utf-8"), re.M)}  # registered next to objects.js
         self.assertEqual(set(re.findall(r"^  (\w+)\(", body, re.M)) | extra, set(s3.OBJECTS))
         moves = (lib / "moves.js").read_text(encoding="utf-8")
         for name, names in (("enter", s3.ENTER), ("exit", s3.EXIT), ("action", s3.ACTION)):

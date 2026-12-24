@@ -9,11 +9,12 @@ import {backdrop} from '/lib/sdf.js';
 import {swarm, beam} from '/lib/fx.js';
 import * as physics from '/lib/physics.js';
 import {word3d, loadFont, fontsOf} from '/lib/type3d.js';
+import {vehicle, pump, tank, roadsign} from '/lib/vehicles.js';
 const {at, box, group, keyed, label, lerp, lerp3, mat, mesh, prog, ease, rnd, inkOn} = util;
 const RAD = Math.PI / 180;
 
 export async function createStage(job) {
-  const registry = {objects: {...objects, word3d}, enter: {...moves.enter}, exit: {...moves.exit}, action: {...moves.action}};
+  const registry = {objects: {...objects, word3d, vehicle, pump, tank, roadsign}, enter: {...moves.enter}, exit: {...moves.exit}, action: {...moves.action}};
   if (job.module) { // project-specific pieces: export default function (kit) { kit.object('name', fn); kit.move('enter', 'name', fn) }
     const extra = await import('/project/' + job.module);
     await extra.default({T, ...util, object: (n, f) => { registry.objects[n] = f; }, move: (kind, n, f) => { registry[kind][n] = f; }});
@@ -71,7 +72,8 @@ function buildWorld(spec, job, registry, env) {
   const wallZ = st.wallZ ?? -5; let wall = null, floors = [];
   if (st.wall !== false) { wall = tag(at(mesh(new T.PlaneGeometry(90, 90), mat('#fff', 'paper')), 0, 0, wallZ), 'back'); wall.castShadow = false; if (st.pattern) scene.add(tag(pattern(st, wallZ, textures), 'back')); }
   const F = st.floor === false ? null : {y: -6.35, front: 5.6, back: .4, height: 8, width: 40, finish: 'matte', ...(st.floor || {})};
-  if (F) { const part = (z0, z1, pass, r_) => { const m = box(F.width, F.height, z1 - z0, mat('#fff', F.finish), r_); m.position.set(0, F.y - F.height / 2, (z0 + z1) / 2); floors.push(tag(m, pass)); };
+  if (F?.finish === 'shadow') { const m = mesh(new T.PlaneGeometry(60, 40), new T.ShadowMaterial({opacity: F.opacity ?? .32, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.position.set(0, F.y + .12, -6); tag(m, 'back'); m.castShadow = false; } // invisible ground: only the shadows show, over an sdf world
+  else if (F) { const part = (z0, z1, pass, r_) => { const m = box(F.width, F.height, z1 - z0, mat('#fff', F.finish), r_); m.position.set(0, F.y - F.height / 2, (z0 + z1) / 2); floors.push(tag(m, pass)); };
     part(-F.back, 0, 'back', .02); part(0, F.front, 'front', .2); } // split at the presenter's plane so layers composite correctly
   // --- presenter card
   const P = spec.presenter; let me = null, seq = null;
@@ -87,7 +89,7 @@ function buildWorld(spec, job, registry, env) {
   // --- words on the wall
   const ws = spec.words?.style || {}, words = (spec.words?.pages || []).map(p => {
     const act = acts.filter(a => p.at >= a.at - .01).at(-1) || acts[0], bg = wallC[acts.indexOf(act)].value;
-    const c = p.color || act.text || ws.color || inkOn(bg), m = label(p.lines, ws.width ?? W * 1.88, ws.height ?? 3.4, {color: c, font: ws.font, weight: ws.weight ?? 900, size: p.size ?? ws.size, leading: p.leading ?? ws.leading, align: ws.align, tracking: ws.tracking});
+    const c = p.color || act.text || ws.color || inkOn(bg), m = label(p.lines, ws.width ?? W * 1.88, ws.height ?? 3.4, {color: c, font: ws.font, weight: ws.weight ?? 900, size: p.size ?? ws.size, leading: p.leading ?? ws.leading, align: ws.align, tracking: ws.tracking, stroke: ws.stroke, strokeWidth: ws.strokeWidth});
     m.renderOrder = 5; tag(m, ws.front ? 'front' : 'back'); if (ws.front) m.renderOrder = 12; return {m, ...p};
   });
   // --- objects

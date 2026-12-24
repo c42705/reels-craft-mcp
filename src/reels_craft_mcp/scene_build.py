@@ -179,7 +179,7 @@ def render(project_dir: str, mode: str = "preview", scale: Optional[float] = Non
         spec = {k: v for k, v in spec.items() if k != "words"}  # the timeline adds them as FilmCraft text
     done = scene3d.render_scene(root, spec, scene.words, scene.duration, scene.out, mode=mode, scale=factor, ranges=scene.spans, gl="auto")
     parts = [{"from": p["from"], "to": p["to"], "videos": {k: _rel(root, v) for k, v in p["videos"].items()}} for p in done["parts"]]
-    result = {"ok": True, "mode": mode, "parts": parts, "spans": _seconds(scene.spans), "cutout": cut, **{k: done[k] for k in ("segments", "rendered", "reused", "frames")}}
+    result = {"ok": True, "mode": mode, "parts": parts, "spans": _seconds(scene.spans), "cutout": cut, "gl": done.get("gl"), **{k: done[k] for k in ("segments", "rendered", "reused", "frames")}}
     if mode == "final":
         from reels_craft_mcp import scene_sfx
 

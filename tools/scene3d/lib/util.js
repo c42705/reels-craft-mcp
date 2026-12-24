@@ -50,7 +50,7 @@ export const extrude = (shape, depth, m, bevel = .05) => mesh(new T.ExtrudeGeome
 export const poly = pts => { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); s.closePath(); return s; };
 
 /** Flat text on a transparent plane of w x h units. All lines share one size so the block reads as one. */
-export function label(text, w, h, {size, color = '#111111', font = 'Inter, "Space Grotesk", Arial, sans-serif', weight = 800, align = 'center', tracking = -.03, leading = .98} = {}) {
+export function label(text, w, h, {size, color = '#111111', font = 'Inter, "Space Grotesk", Arial, sans-serif', weight = 800, align = 'center', tracking = -.03, leading = .98, stroke, strokeWidth = .16} = {}) {
   const lines = Array.isArray(text) ? text.map(String) : String(text ?? '').split('|');
   const c = document.createElement('canvas'), px = 100; c.width = Math.max(2, Math.round(w * px)); c.height = Math.max(2, Math.round(h * px));
   const x = c.getContext('2d'), fit = c.height / lines.length / leading * .92;
@@ -59,6 +59,7 @@ export function label(text, w, h, {size, color = '#111111', font = 'Inter, "Spac
   set(); const widest = Math.max(1, ...lines.map(l => x.measureText(l).width)); if (widest > c.width * .97) { s *= c.width * .97 / widest; set(); }
   x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = align;
   const ax = align === 'left' ? c.width * .015 : align === 'right' ? c.width * .985 : c.width / 2;
+  if (stroke) { x.strokeStyle = stroke; x.lineJoin = 'round'; x.lineWidth = s * strokeWidth; lines.forEach((l, i) => x.strokeText(l, ax, c.height / 2 + (i - (lines.length - 1) / 2) * s * leading + s * .04)); }
   lines.forEach((l, i) => x.fillText(l, ax, c.height / 2 + (i - (lines.length - 1) / 2) * s * leading + s * .04));
   const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
   const m = mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: tex, transparent: true, toneMapped: false, depthWrite: false}));

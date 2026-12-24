@@ -33,6 +33,8 @@ OBJECTS = {
     "checklist": "lista con marcas; items; pista value", "text": "palabras sueltas", "icon": "check, cross, plus, play, arrow, cursor",
     "ring": "aro", "cone": "cono", "gem": "gema facetada", "path": "tubo entre puntos (cable, ruta, línea); points; pista value", "picture": "secuencia de imágenes",
     "word3d": "texto 3D real: letras con volumen y material, animadas una a una (anim: cascade, spin, type, slam, drag); text, fontSize, depth, finish, accent (lados), wave",
+    "vehicle": "vehículo de juguete; kind (car, sport, truck, scooter, bus), text (costados), plate, speed (giro de ruedas), lights; mira a cámara, gíralo con rot",
+    "pump": "surtidor de gasolina; text; pista value (nivel)", "tank": "depósito de vidrio con líquido; color, text; pista value (nivel)", "roadsign": "señal de tráfico; shape (diamond, board, arrow), side, text",
 }
 ENTER = ("none", "drop", "rise", "pop", "slide", "snap", "spin", "zoom", "float")
 EXIT = ("none", "trap", "fall", "collapse", "pop", "sink", "slide", "compress", "zoom")
@@ -45,7 +47,8 @@ CURVES = ("out", "linear", "in", "inOut", "back")
 SOUNDS = ("thud", "whoosh", "pop", "click", "tone", "chime")
 MAX_PARTICLES = 400
 SDF_KINDS = {"tiles": "campo infinito de tarjetas de app que suben y bajan; algunas se encienden", "tunnel": "anillos en profundidad, la cámara los atraviesa",
-             "blobs": "esferas blandas que se funden en una", "gyroid": "red porosa, compleja pero ordenada", "grid": "suelo infinito con líneas de luz"}
+             "blobs": "esferas blandas que se funden en una", "gyroid": "red porosa, compleja pero ordenada", "grid": "suelo infinito con líneas de luz",
+             "city": "calle infinita entre edificios de juguete y árboles; night (0..1) enciende las ventanas, road = media anchura"}
 SWARM_KINDS = {"flow": "corriente de puntos de from a to (datos, avisos, atención)", "dust": "motas flotando en una caja (aire, calma, luz visible)",
                "burst": "explosión desde pos que frena y cae", "orbit": "anillo girando alrededor de pos (distracción)", "rain": "rayas que caen (saturación, ruido)"}
 FINISHES = ("matte", "paper", "gloss", "rubber", "metal", "satin", "glass", "crystal", "frosted", "iridescent", "chrome", "lacquer")
@@ -674,7 +677,10 @@ def _gpu_matches(resolved: dict, root: Path, work: Path, scale: float, passes: S
     probes = []
     for i, seg in enumerate(picks):
         f = (seg["from"] + seg["to"]) // 2
-        probes.append({"key": f"probe_{i}", "from": f, "to": f + 1, "spec": segment_spec(resolved, f / fps, (f + 1) / fps)})
+        spec = segment_spec(resolved, f / fps, (f + 1) / fps)
+        if spec.get("post"):  # film grain and glitch are noise: each card draws its own, and that is not a fault
+            spec["post"] = {**{k: v for k, v in spec["post"].items() if k not in ("keys", "hits")}, "grain": 0, "glitch": 0}
+        probes.append({"key": f"probe_{i}", "from": f, "to": f + 1, "spec": spec})
     for gl in ("software", "vulkan"):
         (work / gl).mkdir(parents=True, exist_ok=True)
         try:
@@ -684,7 +690,7 @@ def _gpu_matches(resolved: dict, root: Path, work: Path, scale: float, passes: S
                 raise
             return False
     for good in sorted((work / "software").glob("probe_*/*")):
-        a, b = (np.asarray(Image.open(p).convert("RGBA"), dtype=np.int16) for p in (good, work / "vulkan" / good.parent.name / good.name))
+        a, b = (np.asarray(Image.open(p).convert("RGBA").reduce(3), dtype=np.int16) for p in (good, work / "vulkan" / good.parent.name / good.name))
         if a.shape != b.shape or (np.abs(a - b).max(axis=2) > 40).mean() > GPU_TOLERANCE:
             return False
     return True

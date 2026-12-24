@@ -14,7 +14,7 @@ const lines = (n, w, y0, step, z, m) => Array.from({length: n}, (_, i) => { cons
 
 export const objects = {
   /** Plain solid, optional text on its front face; stripe = colour of a small bar, for pieces that only suggest content. */
-  block(p) { const [w, h, d] = size(p, 1.8, 1.8, 1.8); return group(box(w, h, d, M(p), p.round ?? .22), p.stripe ? at(box(w * .5, .16, .1, M(p, p.stripe), .04), -w * .11, h * .13, d / 2 + .02) : null, at2(text(p, p.text, w * .94, h * .9, p.color), 0, 0, d / 2 + .015)); },
+  block(p) { const [w, h, d] = size(p, 1.8, 1.8, 1.8); return group(box(w, h, d, M(p), p.round ?? .22), p.stripe ? at(box(w * .5, .16, .1, M(p, p.stripe), .04), -w * .11, h * .13, d / 2 + .02) : null, ...(p.faces ? [[0, 0, 0, 0, d], [0, Math.PI / 2, 1, 0, w], [0, Math.PI, 0, 0, -d], [0, -Math.PI / 2, -1, 0, w], [-Math.PI / 2, 0, 0, 1, h], [Math.PI / 2, 0, 0, -1, h]].map(([rx, ry, sx, sy, k]) => { const m = text(p, p.text, w * .94, h * .9, p.color); m.rotation.set(rx, ry, 0); const o = k / 2 + Math.sign(k) * .015; return at(m, sx * o, sy * o, sx || sy ? 0 : o); }) : [at2(text(p, p.text, w * .94, h * .9, p.color), 0, 0, d / 2 + .015)])); },
   sphere(p) { const [w] = size(p, 1.6); return group(ball(w / 2, M(p))); },
   cylinder(p) { const [w, h] = size(p, 1.6, 2); return group(cyl(w / 2, w / 2, h, M(p))); },
   /** Stack of discs (data, savings, layers); track `value` 0..1 fills it up. */
