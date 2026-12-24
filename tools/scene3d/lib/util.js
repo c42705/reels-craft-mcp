@@ -28,7 +28,18 @@ export const FINISHES = {
   metal: {roughness: .28, metalness: .9}, satin: {roughness: .45, metalness: .35},
   glass: {roughness: .08, metalness: .1, transparent: true, opacity: .38},
 };
-export function mat(color, finish = 'matte', extra = {}) { return new T.MeshStandardMaterial({color, ...(FINISHES[finish] || FINISHES.matte), ...extra}); }
+// Physical finishes: real refraction (crystal, frosted), thin-film colour (iridescent), mirror metal (chrome) and lacquer.
+export const PHYSICAL = {
+  crystal: {roughness: .04, metalness: 0, transmission: 1, thickness: .9, ior: 1.46, clearcoat: 1, clearcoatRoughness: .03, attenuationDistance: 6},
+  frosted: {roughness: .42, metalness: 0, transmission: 1, thickness: 1.4, ior: 1.38},
+  iridescent: {roughness: .18, metalness: .2, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 620], clearcoat: 1, clearcoatRoughness: .08},
+  chrome: {roughness: .06, metalness: 1, envMapIntensity: 1.6},
+  lacquer: {roughness: .32, metalness: 0, clearcoat: 1, clearcoatRoughness: .04, sheen: .4},
+};
+export function mat(color, finish = 'matte', extra = {}) {
+  if (PHYSICAL[finish]) { const m = new T.MeshPhysicalMaterial({color, ...PHYSICAL[finish], ...extra}); if (m.attenuationDistance < Infinity) m.attenuationColor = new T.Color(color); return m; }
+  return new T.MeshStandardMaterial({color, ...(FINISHES[finish] || FINISHES.matte), ...extra});
+}
 export const at = (m, x = 0, y = 0, z = 0) => (m.position.set(x, y, z), m);
 export const group = (...c) => { const g = new T.Group(); c.flat(9).filter(Boolean).forEach(m => g.add(m)); return g; };
 export const mesh = (g, m) => new T.Mesh(g, m);

@@ -18,6 +18,11 @@ Biblioteca opcional de objetos, movimientos y ambiente. Se usa solo cuando el gu
 | `impacts` | `at`, `strength`: golpes de cámara sueltos |
 | `lamps` | `pos`, `color`, `reach`, `keys` (`at`, `value`): luces puntuales |
 | `sounds` | `auto: false` apaga los sonidos automáticos; `cues`: `at`, `sound` (thud, whoosh, pop, click, tone, chime), `gain`, `f`, `d`, `repeat` |
+| `post` | Acabado de cine: `tone` (aces), `exposure`, `saturation`, `contrast`, `warmth`, `bloom` (`strength`, `threshold`), `dof` (`focus`: z del plano nítido, 0 = la persona; `aperture`), `grain`, `vignette`, `chroma`, `keys` (`at` + cualquiera de esos números, cada uno se mezcla solo) y `hits` (`at`, `dur`, `chroma`, `glitch`, `bloom`, `exposure`: golpes cortos). En el preview la piel de la persona no se toca |
+| `sdf` | Mundos infinitos dibujados por rayos, detrás de todo: `kind` (`tiles`, `tunnel`, `blobs`, `gyroid`, `grid`), `at`, `until`, `color`, `accent`, `sky` ([arriba, abajo]), `speed`, `y`, `z`, `step`, `height`, `glow`, `fog`. Quita `stage.wall` para verlos |
+| `swarms` | Miles de puntos de luz en la tarjeta gráfica (hasta 30 000): `kind` (`flow` de `from` a `to`, `dust`, `burst`, `orbit`, `rain`), `at`, `until`, `count`, `size`, `colors`, `pos`, `box`, `radius`, `tilt`, `speed`, `dur`, `power` |
+| `beams` | Haz de luz volumétrica: `from`, `to`, `radius`, `color`, `power`, `keys` (`at`, `value`: se enciende y se apaga) |
+| `physics` | Física real (Rapier) para los objetos con `physics` (`drop`, `velocity`, `spin`, `bounce`, `friction`, `density`, `shape`: box o ball; aparecen en `enter.at`, con `move: "none"`): `gravity`, `ground`, `walls`, `front` (pared invisible para que no pasen delante de la persona) y `kicks` (`at`, `pos`, `strength`, `radius`, `up`: empujones) |
 | `module` | Piezas propias del video: `export default kit => { kit.object('nombre', p => malla); kit.move('enter', 'nombre', (o, u, k) => {}) }` |
 
 Los tipos, entradas, salidas, gestos y pistas disponibles están en `OBJECTS`, `ENTER`, `EXIT`, `ACTION` y `TRACKS` de `scene3d.py`. Parámetros comunes: `color`, `accent`, `paper`, `ink`, `text`, `size`, `finish` (matte, paper, gloss, rubber, metal, satin, glass), `glow`. `text` puede cambiar con el tiempo: `[{"at": …, "text": …}]`. Las claves de pistas y poses admiten `curve` (out, linear, in, inOut, back).
@@ -35,5 +40,9 @@ Los tipos, entradas, salidas, gestos y pistas disponibles están en `OBJECTS`, `
 - **Editar en FilmCraft sin renderizar:** textos de la pared (texto, fuente, color, tamaño, posición, duración), posición, escala, color y efectos de cada capa, y volumen. Los textos que van sobre objetos, los colores y los movimientos de las piezas exigen volver a renderizar.
 - **Repetir:** solo se dibujan los tramos que cambian. Si cambian los cortes, el recorte de la persona se rehace.
 - **Disco:** el motor se detiene antes de empezar si no hay sitio.
+
+**Persona sólida:** `presenter.collide` (`true` o `{columns, depth, z}`) convierte su silueta, cuadro a cuadro, en un cuerpo para la física: lo que cae choca con su cabeza y sus hombros y rueda.
+**Texto 3D real:** el objeto `word3d` (letras con volumen, bisel y material, animadas una a una con `anim`: cascade, spin, type, slam, drag; `wave` las mece). Con `physics`, cada letra puede caer y apilarse. Fuente Inter (OFL) incluida; `font3d` admite una .ttf, .otf o .woff del proyecto.
+**Materiales nuevos:** `finish` admite también `crystal` y `frosted` (vidrio que refracta), `iridescent`, `chrome` y `lacquer`.
 
 `module` es código que se ejecuta en el navegador local: usa solo archivos revisados.

@@ -3,6 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "description": "Combinable 3D objects, moves and ambience for reels, driven by a JSON scene spec",
-  "engines": { "node": ">=18" },
-  "dependencies": { "puppeteer-core": "23.11.1", "three": "0.170.0" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@fontsource/inter": "5.1.1",
+    "puppeteer-core": "23.11.1",
+    "three": "0.170.0"
+  }
 }

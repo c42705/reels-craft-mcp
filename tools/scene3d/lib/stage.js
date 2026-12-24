@@ -4,11 +4,16 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import * as util from '/lib/util.js';
 import {objects, defaults} from '/lib/objects.js';
 import * as moves from '/lib/moves.js';
+import {createPost} from '/lib/post.js';
+import {backdrop} from '/lib/sdf.js';
+import {swarm, beam} from '/lib/fx.js';
+import * as physics from '/lib/physics.js';
+import {word3d, loadFont, fontsOf} from '/lib/type3d.js';
 const {at, box, group, keyed, label, lerp, lerp3, mat, mesh, prog, ease, rnd, inkOn} = util;
 const RAD = Math.PI / 180;
 
 export async function createStage(job) {
-  const registry = {objects: {...objects}, enter: {...moves.enter}, exit: {...moves.exit}, action: {...moves.action}};
+  const registry = {objects: {...objects, word3d}, enter: {...moves.enter}, exit: {...moves.exit}, action: {...moves.action}};
   if (job.module) { // project-specific pieces: export default function (kit) { kit.object('name', fn); kit.move('enter', 'name', fn) }
     const extra = await import('/project/' + job.module);
     await extra.default({T, ...util, object: (n, f) => { registry.objects[n] = f; }, move: (kind, n, f) => { registry[kind][n] = f; }});
@@ -19,10 +24,20 @@ export async function createStage(job) {
   r.setPixelRatio(job.scale); r.setSize(job.width, job.height); document.body.append(r.domElement);
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.setClearColor(0, 0);
   const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
-  let world = null;
+  let world = null, post = null; const last = {}, probe = document.createElement('canvas'); probe.width = probe.height = 8; const px = probe.getContext('2d', {willReadFrequently: true});
+  const mean = () => { px.clearRect(0, 0, 8, 8); px.drawImage(r.domElement, 0, 0, 8, 8); const d = px.getImageData(0, 0, 8, 8).data, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; } return m.map(v => v / 64); };
   return {
-    load(spec) { if (world) world.dispose(); world = buildWorld(spec, job, registry, env); },
-    async frame(f, pass) { await world.pose(f / job.fps, f); world.show(pass); r.render(world.scene, world.camera); return r.domElement.toDataURL(pass === 'single' || pass === 'back' ? 'image/jpeg' : 'image/png', .96); },
+    async load(spec) { if (world) world.dispose(); for (const k in last) delete last[k]; if ((spec.objects || []).some(o => o.physics)) await physics.init(); await Promise.all(fontsOf(spec).map(loadFont)); world = buildWorld(spec, job, registry, env); },
+    async frame(f, pass) {
+      const t = f / job.fps; await world.pose(t, f); world.show(pass);
+      if (world.post && pass !== 'presenter') {
+        // Some graphics drivers now and then return a frame with a colour channel missing: draw it again.
+        for (let n = 0; n < 3; n++) { (post = post || createPost(r, job)).render(world.scene, world.camera, world.post, t, f, pass); const m = mean();
+          const bad = pass !== 'front' && last[pass] && m.some((v, k) => last[pass][k] > 24 && v < last[pass][k] * .45 && m[(k + 1) % 3] > last[pass][(k + 1) % 3] * .6);
+          if (!bad || n === 2) { last[pass] = m; break; } }
+      } else r.render(world.scene, world.camera);
+      return r.domElement.toDataURL(pass === 'single' || pass === 'back' ? 'image/jpeg' : 'image/png', .96);
+    },
   };
 }
 
@@ -35,7 +50,7 @@ function loadImage(url) {
 function buildWorld(spec, job, registry, env) {
   const scene = new T.Scene(), textures = [], st = spec.stage || {}, W = job.width / 200, H = job.height / 200;
   const url = p => '/project/' + p.split('/').map(encodeURIComponent).join('/');
-  const tag = (o, pass) => { o.traverse(n => { if (n.isMesh) { n.userData.pass = pass; n.userData.dw = n.material.depthWrite; if (!n.userData.flat) n.castShadow = n.receiveShadow = true; } }); scene.add(o); return o; };
+  const tag = (o, pass) => { o.traverse(n => { if (n.isMesh || n.isPoints) { n.userData.pass = pass; for (const x of [n.material].flat()) x.userData.dw ??= x.depthWrite; if (!n.userData.flat) n.castShadow = n.receiveShadow = true; } }); scene.add(o); return o; };
   const sequence = (dir, fps, t0) => {
     const files = job.media[dir] || [], texture = new T.Texture(); texture.colorSpace = T.SRGBColorSpace; texture.generateMipmaps = false; texture.minFilter = T.LinearFilter; textures.push(texture);
     return {texture, tick: async t => { if (!files.length) return; const i = Math.max(0, Math.floor((t - t0) * fps + 1e-6)) % files.length; texture.image = await loadImage(url(dir + '/' + files[i])); texture.needsUpdate = true; }};
@@ -64,6 +79,7 @@ function buildWorld(spec, job, registry, env) {
     const files = job.media[P.frames] || []; seq = sequence(P.frames, job.fps, 0);
     const m = new T.MeshBasicMaterial({map: seq.texture, transparent: true, alphaTest: .04, toneMapped: false, color: new T.Color(...(P.tint || [1, 1, 1]))});
     me = mesh(new T.PlaneGeometry(W * 2, H * 2), m); me.userData.flat = true; me.renderOrder = 6; tag(me, 'presenter');
+    if (spec.post) Object.assign(m, {blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor}); // marks her pixels so the grade leaves them alone
     if (P.shadow !== false) { me.castShadow = true; me.customDepthMaterial = new T.MeshDepthMaterial({depthPacking: T.RGBADepthPacking, map: seq.texture, alphaTest: .5}); }
     seq.files = files;
   }
@@ -78,17 +94,27 @@ function buildWorld(spec, job, registry, env) {
   const items = (spec.objects || []).map(o => {
     const build = registry.objects[o.type]; if (!build) throw new Error(`Objeto desconocido: ${o.type}`);
     const raw = o.params || {}, p = {...defaults, ...raw, at0: raw.at0 ?? o.enter?.at ?? 0}, made = build(p, {T, ...util, sequence}), q = made.isObject3D ? {object: made} : made;
-    const b = new T.Box3().setFromObject(q.object), s = new T.Vector3(); b.getSize(s); const holder = group(q.object);
+    const b = new T.Box3().setFromObject(q.object), s = new T.Vector3(), center = new T.Vector3(); b.getSize(s); b.getCenter(center); const holder = group(q.object);
     const base = q.centered === false || !isFinite(b.min.y) ? 0 : b.min.y, mats = []; q.object.traverse(n => { if (n.isMesh && n.material.isMeshStandardMaterial) mats.push({m: n.material, main: n.material.color.equals(new T.Color(p.color)), c: n.material.color.clone()}); });
     const pass = o.layer || ((o.pos?.[2] ?? 3) > 0 ? 'front' : 'back'); tag(holder, pass);
     const trs = {}; for (const [k, v] of Object.entries(o.tracks || {})) trs[k] = v.map(e => ({at: e.at, ease: e.ease ?? .4, curve: e.curve, value: k === 'color' ? new T.Color(e.value) : e.value}));
     let hole = null; if (F && o.exit?.move === 'trap' && o.on !== 'free' && o.exit.hole !== false) { const [hw, hd] = o.exit.hole || [Math.max(1.5, s.x * 1.3), Math.max(1.6, s.z * 1.8)]; hole = mesh(new T.PlaneGeometry(hw, hd), new T.MeshBasicMaterial({color: '#0B0918'})); hole.rotation.x = -Math.PI / 2; hole.userData.flat = true; tag(hole, pass); }
     const timed = []; q.object.traverse(n => { if (n.userData.from !== undefined) timed.push(n); });
-    return {o, q, holder, base, mats, trs, hole, size: s, timed};
+    return {o, q, holder, base, mats, trs, hole, size: s, center, timed};
   });
+  // --- new looks: raymarched backdrops, GPU swarms, light beams, rigid-body physics
+  const side = z => z > 0 ? 'front' : 'back';
+  const backs = (spec.sdf || []).map(d => { const b = backdrop(d, L.from); tag(b.mesh, 'back'); return b; });
+  const swarms = (spec.swarms || []).map(x => { const w = swarm(x, job.height * job.scale / 2); tag(w.mesh, x.layer || side((x.pos || x.to || [0, 0, 2])[2])); return w; });
+  const beams = (spec.beams || []).map(x => { const w = beam(x); tag(w.mesh, x.layer || 'front'); return w; });
+  // Where the presenter's card is at time t (poses and slow push; gestures are left out), for the physics.
+  const cardAt = t => { const [x, y, s] = keyed(poses, t, lerp3), last = poses.filter(k => t >= k.at).at(-1) || poses[0], prev = poses[poses.indexOf(last) - 1], slow = k => (P?.drift ?? 0) * Math.min(6, Math.max(0, t - k.at));
+    return {x, y, s: s + slow(last) + (prev && last.ease ? slow(prev) * (1 - (ease[last.curve] || ease.out)(prog(t, last.at, last.ease))) : 0)}; };
+  const body = me && P.collide && P.profile ? {...P.profile, ...(typeof P.collide === 'object' ? P.collide : {}), fps: job.fps, W, H, at: cardAt} : null;
+  const sim = physics.simulation(items, spec.physics || {}, F?.y, st.wall === false ? -40 : wallZ, body);
   const bits = (spec.particles || []).flatMap((p, g) => Array.from({length: p.count ?? 36}, (_, i) => { const c = p.colors || ['#B2DD4C', '#FFFBF0'], z = (p.size ?? .1) * (.6 + rnd(g, i, 3)); const m = tag(mesh(p.shape === 'square' ? new T.BoxGeometry(z * 1.8, z * 1.8, z * .5) : new T.IcosahedronGeometry(z, 1), mat(c[i % c.length])), (p.pos?.[2] ?? 4) > 0 ? 'front' : 'back'); return {m, p, a: rnd(p.seed ?? 0, i, 1) * 6.283, v: (p.speed ?? 10) * (.4 + .7 * rnd(p.seed ?? 0, i, 2)), i}; }));
 
-  const passes = (pass) => scene.traverse(n => { if (n.isMesh) { const on = pass === 'single' || n.userData.pass === pass; n.material.colorWrite = on; n.material.depthWrite = on && n.userData.dw; } });
+  const passes = (pass) => { if (me && spec.post) me.material.blending = pass === 'single' ? T.CustomBlending : T.NormalBlending; scene.traverse(n => { if (n.isMesh || n.isPoints) { const on = pass === 'single' || n.userData.pass === pass; for (const x of [n.material].flat()) { x.colorWrite = on; x.depthWrite = on && x.userData.dw; } } }); };
   const val = (it, k, t, d) => it.trs[k] ? keyed(it.trs[k], t, lerp, d) : d;
 
   async function pose(t, f) {
@@ -122,9 +148,11 @@ function buildWorld(spec, job, registry, env) {
         const land = p.at + rnd(p.seed ?? 0, i, 4) * (p.dur ?? 1), c = p.pos || [0, 0, 4]; m.visible = t > land - .3 && t < (p.until ?? 1e9); m.position.set(c[0] + (rnd(p.seed ?? 0, i, 5) - .5) * (p.width ?? 6), c[1] + Math.max(0, land - t) * 1.6, c[2] + (rnd(p.seed ?? 0, i, 6) - .5) * .8); continue;
       }
       const u = t - p.at, d = p.dur ?? 1.1, c = p.pos || [0, 0, 4]; m.visible = u > 0 && u < d; m.position.set(c[0] + Math.cos(a) * v * u, c[1] + Math.abs(Math.sin(a)) * v * u - (p.gravity ?? 9) * u * u, c[2] + Math.sin(a * 3) * u * 2); m.rotation.set(u * 5 + i, u * 7, 0); m.scale.setScalar(Math.max(.001, 1 - ease.in(prog(u, d * .6, d * .4)))); }
+    for (const x of [...backs, ...swarms, ...beams]) x.pose(t);
+    if (sim) sim.place(t);
     await Promise.all(wait);
   }
-  return {scene, camera, pose, show: pass => passes(pass), dispose() { scene.traverse(n => { if (n.isMesh) { n.geometry.dispose(); n.material.map?.dispose(); n.customDepthMaterial?.dispose(); n.material.dispose(); } }); key.shadow.map?.dispose(); textures.forEach(x => x.dispose()); }};
+  return {scene, camera, pose, post: spec.post, show: pass => passes(pass), dispose() { sim?.dispose(); scene.traverse(n => { if (n.isMesh || n.isPoints) { n.geometry.dispose(); for (const x of [n.material].flat()) { x.map?.dispose(); x.dispose(); } n.customDepthMaterial?.dispose(); } }); key.shadow.map?.dispose(); textures.forEach(x => x.dispose()); }};
 }
 
 /** Repeating wall pattern: dots | grid | stripes. */

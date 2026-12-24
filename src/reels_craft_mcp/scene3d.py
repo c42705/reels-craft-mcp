@@ -32,6 +32,7 @@ OBJECTS = {
     "gauge": "medidor; pista value", "chair": "silla", "figure": "persona esquemática", "bubble": "globo de chat", "chart": "panel de barras; values, stand, low; pista value", "board": "tablero de tareas; columns", "plug": "conector con dos clavijas",
     "checklist": "lista con marcas; items; pista value", "text": "palabras sueltas", "icon": "check, cross, plus, play, arrow, cursor",
     "ring": "aro", "cone": "cono", "gem": "gema facetada", "path": "tubo entre puntos (cable, ruta, línea); points; pista value", "picture": "secuencia de imágenes",
+    "word3d": "texto 3D real: letras con volumen y material, animadas una a una (anim: cascade, spin, type, slam, drag); text, fontSize, depth, finish, accent (lados), wave",
 }
 ENTER = ("none", "drop", "rise", "pop", "slide", "snap", "spin", "zoom", "float")
 EXIT = ("none", "trap", "fall", "collapse", "pop", "sink", "slide", "compress", "zoom")
@@ -43,6 +44,12 @@ EXIT_HOLD = 1.2  # seconds an object stays drawable after its exit starts; same 
 CURVES = ("out", "linear", "in", "inOut", "back")
 SOUNDS = ("thud", "whoosh", "pop", "click", "tone", "chime")
 MAX_PARTICLES = 400
+SDF_KINDS = {"tiles": "campo infinito de tarjetas de app que suben y bajan; algunas se encienden", "tunnel": "anillos en profundidad, la cámara los atraviesa",
+             "blobs": "esferas blandas que se funden en una", "gyroid": "red porosa, compleja pero ordenada", "grid": "suelo infinito con líneas de luz"}
+SWARM_KINDS = {"flow": "corriente de puntos de from a to (datos, avisos, atención)", "dust": "motas flotando en una caja (aire, calma, luz visible)",
+               "burst": "explosión desde pos que frena y cae", "orbit": "anillo girando alrededor de pos (distracción)", "rain": "rayas que caen (saturación, ruido)"}
+FINISHES = ("matte", "paper", "gloss", "rubber", "metal", "satin", "glass", "crystal", "frosted", "iridescent", "chrome", "lacquer")
+MAX_SWARM = 30000
 MAX_OBJECTS = 400
 CUTOUT_MARK = "cutout.json"  # written by presenter_cutout next to the frames
 _TIME_KEYS = {"at", "until"}
@@ -216,10 +223,10 @@ def validate_spec(spec: Any, root: Path | None = None) -> list[str]:
     if not isinstance(spec, dict):
         return ["La escena debe ser un objeto JSON."]
     errors: list[str] = []
-    unknown = set(spec) - {"version", "stage", "acts", "camera", "presenter", "words", "objects", "particles", "fonts", "module", "fps", "width", "height", "impacts", "lamps", "sounds"}
+    unknown = set(spec) - {"version", "stage", "acts", "camera", "presenter", "words", "objects", "particles", "fonts", "module", "fps", "width", "height", "impacts", "lamps", "sounds", "post", "sdf", "swarms", "beams", "physics"}
     if unknown:
         errors.append(f"Campos desconocidos en la escena: {', '.join(sorted(unknown))}.")
-    for key, kind in (("stage", dict), ("camera", dict), ("presenter", dict), ("words", dict), ("acts", list), ("objects", list), ("particles", list), ("fonts", list), ("impacts", list), ("lamps", list), ("sounds", dict)):
+    for key, kind in (("stage", dict), ("camera", dict), ("presenter", dict), ("words", dict), ("acts", list), ("objects", list), ("particles", list), ("fonts", list), ("impacts", list), ("lamps", list), ("sounds", dict), ("post", dict), ("sdf", list), ("swarms", list), ("beams", list), ("physics", dict)):
         if spec.get(key) is not None and not isinstance(spec[key], kind):
             errors.append(f'"{key}" debe ser {"una lista" if kind is list else "un objeto"}.')
     if errors:
@@ -313,6 +320,24 @@ def validate_spec(spec: Any, root: Path | None = None) -> list[str]:
             errors.append(f'particles[{i}]: necesita "at" y, si lleva "pos", 3 números.')
         elif not (isinstance(p.get("count", 36), int) and 0 < p.get("count", 36) <= MAX_PARTICLES):
             errors.append(f"particles[{i}]: entre 1 y {MAX_PARTICLES} partículas.")
+    for i, d in enumerate(spec.get("sdf") or []):
+        if not isinstance(d, dict) or d.get("kind") not in SDF_KINDS:
+            errors.append(f'sdf[{i}]: "kind" debe ser {", ".join(SDF_KINDS)}.')
+    for i, w in enumerate(spec.get("swarms") or []):
+        if not isinstance(w, dict) or w.get("kind") not in SWARM_KINDS or "at" not in w:
+            errors.append(f'swarms[{i}]: necesita "at" y "kind" ({", ".join(SWARM_KINDS)}).')
+        elif not (isinstance(w.get("count", 2000), int) and 0 < w.get("count", 2000) <= MAX_SWARM) or any(k in w and not _vec(w[k]) for k in ("pos", "from", "to", "box")):
+            errors.append(f"swarms[{i}]: entre 1 y {MAX_SWARM} puntos; pos, from, to y box son listas de 3 números.")
+    for i, b in enumerate(spec.get("beams") or []):
+        if not isinstance(b, dict) or any(k in b and not _vec(b[k]) for k in ("from", "to")):
+            errors.append(f'beams[{i}]: "from" y "to" son listas de 3 números.')
+    for i, k in enumerate((spec.get("physics") or {}).get("kicks") or []):
+        if not isinstance(k, dict) or "at" not in k or ("pos" in k and not _vec(k["pos"])):
+            errors.append(f'physics.kicks[{i}]: necesita "at" y, si lleva "pos", 3 números.')
+    post = spec.get("post") or {}
+    for group_ in ("keys", "hits"):
+        if any(not isinstance(k, dict) or "at" not in k for k in post.get(group_) or []):
+            errors.append(f'post.{group_}: cada fila necesita "at".')
     if root is not None:
         def need(rel: Any, where: str, folder: bool) -> None:
             full = _inside(root, rel)
@@ -449,6 +474,18 @@ def segment_spec(resolved: dict, a: float, b: float) -> dict:
     out["objects"] = [o for o in resolved["objects"] if _life(o)[0] < b and _life(o)[1] > a]
     out["particles"] = [p for p in resolved.get("particles") or [] if p["at"] < b and (p.get("until", math.inf) if p.get("move") == "settle" else p["at"] + p.get("dur", 1.1)) > a]
     out["impacts"] = [i for i in resolved["impacts"] if i[0] < b and i[0] + 1 > a]
+    # A physical object pushes the others until the end: every one that has appeared goes in, so a frame is the same in any segment.
+    physical = [o for o in resolved["objects"] if o.get("physics") is not None and (o.get("enter") or {}).get("at", 0) < b]
+    if physical:
+        out["objects"] = [o for o in resolved["objects"] if o in physical or (o.get("physics") is None and o in out["objects"])]
+        out["physics"] = copy.deepcopy(resolved.get("physics") or {})
+    if resolved.get("post"):
+        out["post"] = copy.deepcopy(resolved["post"])
+    for key in ("sdf", "beams"):
+        if resolved.get(key):
+            out[key] = [x for x in resolved[key] if x.get("at", -math.inf) < b and x.get("until", math.inf) > a]
+    if resolved.get("swarms"):
+        out["swarms"] = [x for x in resolved["swarms"] if x["at"] < b and x.get("until", x["at"] + x.get("dur", 2.5) if x.get("kind") == "burst" else math.inf) > a]
     return out
 
 
@@ -470,6 +507,30 @@ def _media(resolved: dict, root: Path) -> dict[str, list[str]]:
     if frames and (root / frames / CUTOUT_MARK).is_file():  # made by presenter_cutout: names are frame numbers, with gaps
         media[frames] = _dense(media[frames], max(1, round(resolved["duration"] * resolved["fps"])))
     return media
+
+
+def attach_silhouette(resolved: dict, root: Path) -> None:
+    """With ``presenter.collide``, the height of her outline in columns, every other frame: the physics treats her as solid.
+
+    ``profile.tops`` holds, per sampled frame, the top of each column from 0 (top of the frame) to 1 (empty column).
+    """
+    presenter = resolved.get("presenter") or {}
+    if not presenter.get("collide") or not presenter.get("frames"):
+        return
+    from PIL import Image
+
+    cfg = presenter["collide"] if isinstance(presenter["collide"], dict) else {}
+    columns, every, rows = int(cfg.get("columns", 24)), int(cfg.get("every", 2)), 96
+    names, cache, tops = _media(resolved, root)[presenter["frames"]], {}, []
+    for f in range(0, len(names), every):
+        name = names[f]
+        if name not in cache:
+            with Image.open(root / presenter["frames"] / name) as img:
+                alpha = img.convert("RGBA").getchannel("A").resize((columns, rows), Image.BOX)
+            px = alpha.load()
+            cache[name] = [round(next((y / rows for y in range(rows) if px[c, y] > 115), 1.0), 3) for c in range(columns)]
+        tops.append(cache[name])
+    presenter["profile"] = {"columns": columns, "every": every, "tops": tops}
 
 
 def _dense(files: Sequence[str], total: int) -> list[str]:
@@ -646,6 +707,7 @@ def render_scene(root: Path, spec: dict, words: Sequence[dict], duration: float,
     if not (resolved.get("presenter") or {}).get("frames"):
         resolved.pop("presenter", None)
     passes = [p for p in MODES[mode] if p != "presenter" or resolved.get("presenter")]
+    attach_silhouette(resolved, root)
     auto, gl = gl == "auto", "vulkan" if gl == "auto" else gl
     segments = plan_segments(resolved, root, mode=mode, scale=scale, gl=gl, ranges=ranges)
     if not segments:
@@ -701,6 +763,7 @@ def render_stills(root: Path, spec: dict, words: Sequence[dict], duration: float
     if not (resolved.get("presenter") or {}).get("frames"):
         resolved.pop("presenter", None)
     passes = [p for p in MODES[mode] if p != "presenter" or resolved.get("presenter")]
+    attach_silhouette(resolved, root)
     fps, segments = resolved["fps"], []
     for i, t in enumerate(times):
         f = min(max(0, round(t * fps)), max(0, round(duration * fps) - 1))
